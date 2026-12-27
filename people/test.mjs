@@ -1,0 +1,3 @@
+import{build}from'./make.mjs';import{CAST}from'./cast.mjs';
+const r=build(CAST.lad,'raw'),f=r.parts.find(p=>p.name=='face');const a=[9,9,-9,-9];for(let i=0;i<f.UV.length;i+=2){a[0]=Math.min(a[0],f.UV[i]);a[1]=Math.min(a[1],f.UV[i+1]);a[2]=Math.max(a[2],f.UV[i]);a[3]=Math.max(a[3],f.UV[i+1])}console.log('face uv',a.map(x=>x.toFixed(3)),'tris',f.I.length/3);console.log(JSON.stringify(r.info,(k,v)=>typeof v=='number'?+v.toFixed(3):v));
+for(const k in CAST){const t=Date.now();try{const q=build(CAST[k]);console.log(k,'h',q.info.height.toFixed(2),q.packs.map(p=>p.I.length/3+'t/'+p.n+'v').join('  '),q.parts.map(p=>p.name.split('/').pop()+':'+p.I.length/3).join(' '),Date.now()-t+'ms')}catch(e){console.log(k,e.stack.split('\n').slice(0,3).join(' | '))}}
