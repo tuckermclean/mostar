@@ -109,7 +109,7 @@ function draw(P){fr++;renderer.info.reset();cam.updateMatrixWorld();cam.matrixWo
  aimSun();const cp=cam.position;for(const m of FINE)m.visible=cp.distanceTo(m.userData.c.center)-m.userData.c.radius<(m.userData.D==2?42:m.userData.D==1?70:200)*(Q.msaa?1:.7)&&(m.userData.D<3||(m.userData.D==3?warmF()>.35:(ramazan(S.doy)||bajramOf(S.doy))&&nightF>.3));U.uPom.value=qName=='High'||qName=='Medium'&&!coarse?1:0;
  renderer.shadowMap.needsUpdate=fr<4||fr%(Q.sh<2000?2:1)==0;
  const under=cam.position.y<.02;const sm=()=>{if(sun.shadow.map){U.tShadow.value=sun.shadow.map.texture;U.uShM.value.copy(sun.shadow.matrix);U.uShOn.value=1}};
- U.tPud.value=blackTex;U.uPudOn.value=0;river.visible=W.stream.visible=false;cam.layers.disable(1);const hid=[...FINE.filter(m=>m.visible),...Object.entries(CROWD).filter(([k,c])=>k!='diver'&&c.im.visible).map(e=>e[1].im)];const vis=v=>hid.forEach(m=>m.visible=v);vis(false);
+ U.tPud.value=blackTex;U.uPudOn.value=0;river.visible=W.stream.visible=false;cam.layers.disable(1);const hid=[...FINE.filter(m=>m.visible),...Object.entries(CROWD).filter(([k,c])=>k!='diver').map(e=>e[1].im)];const vis=v=>hid.forEach(m=>m.visible=v);vis(false);
  const high=cam.position.y>9,every=Q.msaa==0?3:high?2:1;let did=0;if(!under&&fr%every==0&&seesRiver()){mirror(0,mir.a,W.uRM.value);did=1;sm()}
  vis(true);if(Q.pud&&wet>.3&&(!did||every==1)&&P.y>1){U.uPudY.value=P.y;mirror(P.y+.03,mir.b,U.uPudM.value);sm();hasPud=1}if(!Q.pud||wet<=.3)hasPud=0;
  river.visible=W.stream.visible=true;cam.layers.enable(1);if(hasPud){U.tPud.value=mir.b.texture;U.uPudOn.value=1}

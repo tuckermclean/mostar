@@ -144,7 +144,7 @@ function loop(now){if(!loop.stop)requestAnimationFrame(loop);const raw=(now-last
  acc+=raw;if(++nf==45){const ms=acc/45*1000;$('oFps').textContent=Math.round(1000/ms)+' fps';acc=0;nf=0;if(ms<400){if(ms>31&&dyn>.55){dyn=Math.max(.55,dyn*.86);sizeAll()}else if(ms>48&&dyn<=.56&&qName!='Low'){setQ(qName=='High'?'Medium':'Low');dyn=.8;sizeAll()}else if(ms<17.5&&dyn<1){dyn=Math.min(1,dyn*1.1);sizeAll()}}}}
 const BAR=(p,t)=>{document.querySelector('#bar i').style.width=p*100+'%';$('go').textContent=t;return new Promise(r=>setTimeout(r,16))};
 async function boot(saved){
- try{const dir=coarse?'lo':'hi';makeNoise();makeSurf('copper',256);let dn=0;await BAR(.04,'Cutting the stone…');await Promise.all(SCAN.concat('linen').map(n=>scanSurf(n,dir).then(()=>BAR(.04+.36*++dn/13,'Cutting the stone…'))));if(!TEX.linen)TEX.linen=TEX.copper;TEX.cloth=TEX.linen
+ try{const dir=coarse?'lo':'hi';makeNoise();makeSurf('copper',256);let dn=0;await BAR(.04,'Cutting the stone…');await Promise.all([loadBodies('ppl/',coarse).then(t=>peopleT=t),...SCAN.concat('linen').map(n=>scanSurf(n,dir).then(()=>BAR(.04+.36*++dn/13,'Cutting the stone…')))]);if(!TEX.linen)TEX.linen=TEX.copper;TEX.cloth=TEX.linen
   makeMats();await BAR(.42,'Raising the bridge…');landmarks();await BAR(.52,'Building the bazaar…');placeHouses();buildTerrain();await BAR(.66,'Setting out the copper…');streetLife();buildCars();plant();await BAR(.76,'Planting the figs…');beyond();B.flush();people();airLife();buildWater();makeMap();await BAR(.88,'Waiting for the light…');
   if(saved&&saved.S){Object.assign(S,saved.S);Object.assign(ME,saved.P);if(saved.q)Q=QUAL[qName=saved.q]}  else S.min=prayers(S.doy).find(e=>e.k=='bajram').pr-13;
   sizeAll();ui();sky(0,0,true);tick(.016);

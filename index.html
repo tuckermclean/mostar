@@ -836,7 +836,7 @@ const HGT={lad:1.80,lad2:1.78,worker:1.75,coat:1.77,elder:1.70,officer:1.82,imam
 const BODY={},UPB=[-1,0,1,2,3,4,3,6,7,8,3,10,11,12,0,14,15,0,17,18]; // parent of each bone
 const v3=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),mB=new THREE.Matrix4(),mC=new THREE.Matrix4();
 function frameQ(q,dir,ax){const x=frameQ.x.copy(dir).normalize(),z=frameQ.z.crossVectors(x,ax);if(z.lengthSq()<1e-8)z.set(0,0,1);z.normalize();const y=frameQ.y.crossVectors(z,x);return q.setFromRotationMatrix(mB.makeBasis(x,y,z))}frameQ.x=v3();frameQ.y=v3();frameQ.z=v3();
-async function loadBodies(dir='ppl/',lo){const[j,b]=await Promise.all([fetch(dir+'people.json').then(r=>r.json()),fetch(dir+'people.bin').then(r=>r.arrayBuffer())]);
+async function loadBodies(dir='ppl/',lo){const j=await fetch(dir+'people.json').then(r=>r.json()),tx=atob(j.bin),by=new Uint8Array(tx.length);for(let i=0;i<tx.length;i++)by[i]=tx.charCodeAt(i);const b=by.buffer;j.bin=0;
  for(const k in j.types){const t=j.types[k],J=[];for(let i=0;i<20;i++)J.push(v3(t.J[i*3],t.J[i*3+1],t.J[i*3+2]));const o={J,h:t.h,wide:{coat:.07,imam:.09,shawl:.08,nana:.06,mum:.06,lad2:.03,kid:.05}[k]||0,off:J.map((p,i)=>i?p.clone().sub(J[UPB[i]]):p.clone())};
   const X=v3(1,0,0),fr=(a,c,ax)=>frameQ(new THREE.Quaternion(),J[c].clone().sub(J[a]),ax).invert();o.arm=[10,6].map((c,s)=>{const u=c+1,ax=v3().crossVectors(J[u+1].clone().sub(J[u]),J[u+2].clone().sub(J[u+1])).normalize(),h=t.hand[1-s];return{c,u,lu:J[u].distanceTo(J[u+1]),lf:J[u+1].distanceTo(J[u+2]),iu:fr(u,u+1,ax),if:fr(u+1,u+2,ax),ih:frameQ(new THREE.Quaternion(),v3(h[0],h[1],h[2]),v3(h[3],h[4],h[5])).invert(),hl:h[6]}});
   o.leg=[17,14].map(c=>({t:c,lt:J[c].distanceTo(J[c+1]),ls:J[c+1].distanceTo(J[c+2]),it:fr(c,c+1,X),is:fr(c+1,c+2,X),ank:J[c+2].y}));
