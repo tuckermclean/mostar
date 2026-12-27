@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Mostar, 1978</title>
+<meta name="claude:search" content="A first-person 3D walk through the old town of Mostar around the Stari Most bridge in 1978, opening on Ramazan Bajram morning in real time. You explore the bazaar, step into a mosque at prayer time, hear the ezan from every minaret, drive cars, dive into a cold and dangerous river, and change the time, date, weather and film look. An open-world walking simulator in the browser.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600;700&display=swap">
+<style>
+/* Colours: Neretva green, tenelija stone, vermilion, ink. The 3D view is the picture; the panel is a printed card. */
+:root{color-scheme:light;--stone:#f3ead8;--ink:#1c2421;--river:#0f5b4f;--red:#c9371f;--line:#cdbf9f;
+--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#0b2a26;color:var(--stone);font:500 16px/1.4 Jost,Futura,"Century Gothic",sans-serif;overscroll-behavior:none}
+canvas{display:block}button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid #ffd9a0;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#view{position:fixed;inset:0;touch-action:none;user-select:none;-webkit-user-select:none}
+#view canvas{width:100%;height:100%}
+.hud{position:fixed;z-index:5;transition:opacity .3s}
+.photo .hud{opacity:0;pointer-events:none}
+.pre .hud{display:none!important}
+#top{top:calc(12px + var(--t));left:calc(14px + var(--l));text-shadow:0 1px 6px #000a}
+#clock{display:flex;align-items:center;gap:7px;min-height:44px;margin:-6px 0 0;text-shadow:inherit;text-align:left}#clock svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;flex:none}
+#place{max-width:calc(100vw - 222px);font-weight:700;font-size:21px;line-height:1.1}#clockT{font-size:16px;font-variant-numeric:tabular-nums}
+#sunbox{top:calc(10px + var(--t));right:calc(68px + var(--r));width:128px;height:64px;pointer-events:none}
+.rb{width:48px;height:48px;border-radius:50%;background:#10231fb8;border:1.5px solid #f3ead866;color:var(--stone);display:grid;place-items:center}
+.rb svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.rb:active,.rb[aria-pressed=true]{background:var(--red)}
+#menuB{top:calc(10px + var(--t));right:calc(12px + var(--r))}
+#acts{right:calc(16px + var(--r));bottom:calc(22px + var(--b));display:grid;grid-template-columns:64px 64px;gap:12px}
+#acts .rb{width:64px;height:64px}
+#stick{left:calc(22px + var(--l));bottom:calc(26px + var(--b));width:124px;height:124px;border-radius:50%;border:1.5px solid #f3ead855;background:#10231f55;pointer-events:none}
+#knob{position:absolute;left:37px;top:37px;width:50px;height:50px;border-radius:50%;background:#f3ead8cc}
+#say{left:50%;transform:translateX(-50%);bottom:calc(172px + var(--b));width:min(520px,calc(100vw - 32px));text-align:center;pointer-events:none}
+#say div{display:inline-block;background:var(--stone);color:var(--ink);padding:10px 16px;border-radius:4px;text-align:left;max-width:100%}
+#say b{color:var(--red);font-weight:600}#say i{font-style:normal;display:block;color:#4c564f;font-size:15px}
+#hint{left:50%;transform:translateX(-50%);bottom:calc(172px + var(--b));white-space:nowrap}
+#hint button{background:var(--stone);color:var(--ink);padding:11px 18px;border-radius:24px;font-weight:600;min-height:44px}
+#map{left:calc(14px + var(--l));top:calc(98px + var(--t));width:112px;height:112px;border-radius:50%;border:2px solid var(--stone);pointer-events:none;background:#d9cdb0}
+#cap{left:50%;transform:translateX(-50%);top:calc(220px + var(--t));width:min(560px,calc(100vw - 40px));text-align:center;font-size:19px;line-height:1.3;text-shadow:0 1px 3px #000,0 1px 14px #000c;pointer-events:none}
+#cp{position:fixed;z-index:8;left:calc(10px + var(--l));top:calc(94px + var(--t));width:min(360px,calc(100vw - 20px));max-height:calc(100vh - 130px);overflow-y:auto;background:#f3ead8f5;color:var(--ink);padding:14px 16px 16px;border-radius:4px;display:none}#cp.on{display:block}#cp h2{font-size:18px;margin:0 0 8px;font-weight:600}#cp p{margin:-4px 0 8px;color:var(--red);font-weight:600}#cp ul{list-style:none;margin:12px 0;padding:0}#cp li{display:flex;justify-content:space-between;padding:5px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}#cp li.past{opacity:.5}#cp li b{font-weight:600}
+#end{position:fixed;inset:0;z-index:15;background:#050b0b;display:none;flex-direction:column;justify-content:center;padding:32px;opacity:0}#end.on{display:flex;opacity:1;animation:f 2s}@keyframes f{from{opacity:0}}#end h2{font-size:clamp(34px,8vw,60px);line-height:1.05;margin:0 0 14px;font-weight:600}#end p{max-width:32em;margin:0 0 28px;font-size:18px;color:#c9cfc6}#end button{align-self:flex-start;border:1.5px solid #f3ead8;border-radius:4px;min-height:50px;padding:0 24px;font-weight:600}
+#keys{left:50%;transform:translateX(-50%);bottom:20px;font-size:15px;text-shadow:0 1px 4px #000;white-space:nowrap;pointer-events:none}
+@media (pointer:coarse){#keys{display:none}}@media (hover:hover) and (pointer:fine){#stick,#acts{display:none}#say,#hint{bottom:70px}}
+</style>
+<div id="view" aria-label="3D view of Mostar"></div>
+<div class="hud" id="top"><div id="place">Stari Most</div><button id="clock" aria-label="Time, prayer times and clock speed"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.4 2"/></svg><span id="clockT"></span></button></div><div id="cp" role="dialog" aria-label="Clock"></div><div class="hud" id="cap" role="status"></div><div id="end"><h2 id="endT"></h2><p id="endP"></p><button id="again">Begin again</button></div>
+<canvas class="hud" id="map" width="224" height="224" aria-label="Map"></canvas>
+<canvas class="hud" id="sunbox" width="256" height="128" aria-label="Path of the sun today"></canvas>
+<button class="hud rb" id="menuB" aria-label="Time, weather and settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
+<div class="hud" id="stick"><div id="knob"></div></div>
+<div class="hud" id="acts">
+<button class="rb" id="aPhoto" aria-label="Photo mode"><svg viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.6"/></svg></button>
+<button class="rb" id="aRun" aria-label="Run" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="14" cy="4.5" r="1.8"/><path d="M8 9l4-2 3 3 3 1M12 8l-2 6 4 2v5M10 14l-2 3H4"/></svg></button>
+<button class="rb" id="aTalk" aria-label="Talk"><svg viewBox="0 0 24 24"><path d="M4 5h16v11h-9l-4 4v-4H4z"/></svg></button>
+<button class="rb" id="aJump" aria-label="Jump or dive"><svg viewBox="0 0 24 24"><path d="M12 20V5M6 11l6-6 6 6"/></svg></button></div>
+<div class="hud" id="say" role="status"></div><div class="hud" id="hint"></div>
+<div class="hud" id="keys">WASD to walk, drag or click to look, Shift to run, Space to jump, E to talk or drive, T for the clock, M for settings</div>
+<style>
+#panel{position:fixed;z-index:9;right:0;top:0;bottom:0;width:min(400px,100vw);background:#f3ead8f5;color:var(--ink);transform:translateX(102%);transition:transform .28s;overflow-y:auto;padding:calc(16px + var(--t)) calc(18px + var(--r)) calc(24px + var(--b)) 18px;visibility:hidden}
+#panel.on{transform:none;visibility:visible}
+@media(max-width:600px){#panel{top:auto;left:0;width:100%;max-height:64vh;transform:translateY(102%);padding-top:14px}}
+#panel h2{font-size:17px;font-weight:600;margin:18px 0 8px;display:flex;justify-content:space-between;gap:12px}#panel h2:first-of-type{margin-top:0}
+#panel h2 span{font-weight:500;color:var(--river);font-variant-numeric:tabular-nums;text-align:right}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{min-height:44px;padding:0 14px;border-radius:4px;background:#e4d7ba;font-weight:500}
+.chips button[aria-pressed=true]{background:var(--river);color:#fff}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--red);display:block}
+#close{position:sticky;float:right;top:0;width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--stone);font-size:24px;line-height:1;z-index:2;margin:-4px 0 0 12px}
+.up{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:0 14px;margin-top:8px;background:#e4d7ba;border-radius:4px;cursor:pointer;font-weight:500}.up i{font-style:normal;color:var(--river);font-size:15px}.up input{position:absolute;width:1px;height:1px;opacity:0}.up:focus-within{outline:3px solid var(--red)}
+#panel p{margin:8px 0 0;font-size:15px;color:#4c564f}
+#intro{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:flex-end;padding:calc(24px + var(--t)) calc(24px + var(--r)) calc(34px + var(--b)) calc(24px + var(--l));background:linear-gradient(#0b2a2600 30%,#0b2a26e6);transition:opacity .6s}
+#intro.dark{background:#0b2a26}
+#intro h1{font-weight:700;font-size:clamp(44px,11vw,92px);line-height:.98;margin:0}
+#intro p{margin:12px 0 20px;max-width:36em;font-size:18px}
+#go{align-self:flex-start;background:var(--red);color:#fff;font-weight:600;font-size:19px;min-height:54px;padding:0 30px;border-radius:4px}
+#go[disabled]{background:#f3ead833;color:var(--stone)}
+#bar{height:4px;background:#f3ead833;margin:0 0 18px;max-width:420px}#bar i{display:block;height:100%;width:2%;background:var(--stone);transition:width .2s}
+</style>
+<div id="panel" role="dialog" aria-label="Settings">
+<button id="close" aria-label="Close">×</button>
+<h2>Time of day <span id="oTime"></span></h2><input type="range" id="iTime" min="0" max="1439" step="1" aria-label="Time of day">
+<h2>Date in 1978 <span id="oDate"></span></h2><input type="range" id="iDate" min="1" max="365" step="1" aria-label="Date">
+<p id="oSun"></p>
+<h2>Clock speed</h2><div class="chips" id="cSpeed"></div>
+<h2>Weather</h2><div class="chips" id="cWeather"></div>
+<h2>Film look</h2><div class="chips" id="cFilm"></div>
+<h2>Go to</h2><div class="chips" id="cGo"></div>
+<h2>Detail <span id="oFps"></span></h2><div class="chips" id="cQual"></div>
+<h2>Sound</h2><div class="chips" id="cSnd"></div>
+<h2>Your own recordings</h2><p>The voices on the minarets are a sung stand-in made by computer. Choose a real recording and every mosque will use it. It stays on this device.</p>
+<label class="up"><span>Ezan</span><i id="u_ezan">stand-in</i><input type="file" id="f_ezan" accept="audio/*"></label><label class="up"><span>Sabah ezan</span><i id="u_sabah">stand-in</i><input type="file" id="f_sabah" accept="audio/*"></label><label class="up"><span>Bajram tekbiri</span><i id="u_tekbiri">stand-in</i><input type="file" id="f_tekbiri" accept="audio/*"></label>
+<p>Stone, wood and plaster surfaces: Poly Haven and ambientCG, public domain.</p>
+</div>
+<div id="intro" class="dark"><h1>Mostar,<br>1978</h1>
+<p>It is the morning of Ramazanski bajram. The fast is over, the tekbiri carry across the river, and the namaz is about to begin.</p>
+<div id="bar"><i></i></div><button id="go" disabled>Laying the cobbles…</button></div>
+<script type="module">

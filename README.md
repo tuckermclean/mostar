@@ -1,0 +1,35 @@
+# Mostar, 1978
+
+A walk around Stari Grad and Stari Most in the browser, on Ramazanski bajram, 1398 / 3 September 1978. It runs in real time by default: the sun, the prayer times and the ezan from every minaret follow the clock over Mostar.
+
+## Run it
+
+It has to be served, not opened as a file:
+
+    python3 -m http.server
+
+then open http://localhost:8000. Three.js 0.169 loads from jsDelivr. PCs start on High, phones on Medium with smaller textures, and quality drops by itself if the frame rate does.
+
+## What's where
+
+| Path | What it is |
+| --- | --- |
+| `index.html` | The built game. Don't edit it by hand |
+| `src/` | The parts it is built from, in order: core and materials, terrain and streets, geometry builder, bridge and mosque, houses and cars, plants and birds, people, prayers, sky and weather, water and film look, movement, sound and controls |
+| `build.sh` | Joins `src/` into `index.html` and checks the script parses |
+| `tex/hi`, `tex/lo` | Surface scans, two sizes |
+| `snd/` | Voices |
+| `audio/sing.py` | Makes the stand-in voices |
+| `tools/textures.py` | Turns the source scans into `tex/` (expects them in `/tmp/ph`) |
+| `shot.py`, `q.sh`, `sheet.py` | Takes test screenshots with Playwright (`npm install` first) |
+
+## Known stand-ins
+
+- **Voices** are synthesised. Real recordings can be loaded under Settings and stay on that device.
+- **Qur'an recitation** is left silent until there is a real recording.
+- **Weather** is invented, not the 1978 record.
+
+## Credits
+
+- Surface scans: [Poly Haven](https://polyhaven.com) and [ambientCG](https://ambientcg.com) (RoofingTiles007), CC0.
+- [Three.js](https://threejs.org), MIT.
