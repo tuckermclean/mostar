@@ -49,6 +49,9 @@ yy,xx=np.mgrid[0:R,0:R]/R-.5+.5/R;r=np.hypot(xx,yy)*2*1.0;an=np.arctan2(yy,xx);e
 def suit(k,p,gain=1):
     im=rs(g(p)[...,:3])[...,::-1];l=im.mean(2);mx,mn=im.max(2),im.min(2);sat=(mx-mn)/(mx+1e-3);base=np.median(l[(l<.45)]);white=S(.52,.66,l);warm=S(.06,.16,im[...,0]-im[...,2])*S(.12,.2,sat);m=np.clip(1-white-warm,0,1);lum=np.clip(l/base,0,1.7)*.80;lum=.80+(lum-.80)*1.6;out=np.where(m[...,None]>.5,lum[...,None]*(.93+.12*noise(90,k,2)[...,None]),np.where(white[...,None]>.4,np.clip(im*1.02,0,.92),im));put(k,out[::-1],m[::-1]);print(k,'cloth',round(float(m.mean()),2),im.shape)
 import glob
+# photographs of clothes carry the studio's light in them, and lit twice they shine like vinyl: keep creases, seams and weave, take the broad light and dark out
+def flat(l,ok,s=9,con=.85):
+    ok=ok.astype(np.float32);b=cv2.GaussianBlur(l*ok,(0,0),s)/np.maximum(cv2.GaussianBlur(ok,(0,0),s),1e-3);q=np.where(ok>.5,l/np.maximum(b,.03),1.);return np.clip(1+(q-1)*con,.5,1.16)
 def dif(d):
     f=[f for f in glob.glob(W+d+'/*.webp') if not any(q in f.lower() for q in('norm','_nrm','bump','spec','_ao'))][0];return f[len(W):]
 suit(8,'outfit/toigo_male_suit_3/'+[f.split('/')[-1] for f in glob.glob(W+'outfit/toigo_male_suit_3/*.webp') if 'norm' not in f.lower()][0])
@@ -56,10 +59,13 @@ suit(9,'outfit/toigo_male_double-breasted_suit/'+[f.split('/')[-1] for f in glob
 suit(10,'outfit/toigo_female_suit/'+[f.split('/')[-1] for f in glob.glob(W+'outfit/toigo_female_suit/*.webp') if 'norm' not in f.lower()][0])
 # shirt, blouse: worn cloth shading only, colour comes from the wearer
 def top(k,d,con=1.3,neut=None):
-    im=rs(g(dif(d))[...,:3])[...,::-1];l=im.mean(2);l=l/np.median(l[l>.02])*.80;put(k,np.repeat((.80+(l-.80)*con)[::-1,:,None],3,2),np.ones((R,R)));return im
+    im=rs(g(dif(d))[...,:3])[...,::-1];l=im.mean(2);put(k,np.repeat((flat(l,l>.02,con=con)*.80)[::-1,:,None],3,2),np.ones((R,R)));return im
 top(21,'outfit/male_casualsuit01',.9)
 im=rs(g(dif('dress/female_elegantsuit01'))[...,:3])[...,::-1];l=im.mean(2);l=.86+(l-np.median(l))*.28;put(22,(l[...,None]*np.array([.97,.94,.86]))[::-1],np.zeros((R,R)))
-im=rs(g(dif('outfit/male_casualsuit05'))[...,:3])[...,::-1];l=im.mean(2);gr=S(-.01,.02,im[...,1]-im[...,0])*S(.02,-.01,im[...,2]-im[...,1]-.03);gr=cv2.GaussianBlur(cv2.morphologyEx(cv2.morphologyEx((gr>.5).astype(np.uint8),cv2.MORPH_CLOSE,np.ones((13,13))),cv2.MORPH_OPEN,np.ones((5,5))).astype(np.float32),(3,3),0);put(23,np.where(gr[...,None]>.5,np.repeat((l/max(.05,np.median(l[gr>.5]))*.78)[...,None],3,2),im)[::-1],gr[::-1]);print('jacket mask',gr.mean())
+im=rs(g(dif('outfit/male_casualsuit05'))[...,:3])[...,::-1];l=im.mean(2);K=lambda n:np.ones((n,n),np.uint8);C=lambda m,n:cv2.morphologyEx(m.astype(np.uint8),cv2.MORPH_CLOSE,K(n))
+blue=cv2.dilate(cv2.morphologyEx(C(im[...,2]-im[...,0]>.05,9),cv2.MORPH_OPEN,K(9)),K(5));red=cv2.dilate(C((im[...,0]-im[...,1]>.05)&(im[...,0]-im[...,2]>.04),9),K(5));gr=C(l>.05,3)*(1-blue)*(1-red);n_,lb,st_,_=cv2.connectedComponentsWithStats(gr);print('pieces',[(i,int(st_[i,4])) for i in range(1,n_) if st_[i,4]>300])
+gr=np.isin(lb,[i for i in range(1,n_) if st_[i,4]>300]).astype(np.float32);gr=np.maximum(gr,cv2.dilate(gr,K(9))*(1-blue)*(1-red)*(l<.05));l=np.where((l<.05)&(gr>.5),np.median(l[gr>.5]),l);inside=(l>.02);jac=np.clip(flat(l,gr>.5,14,.9),.72,1.1)*.78;je=np.where(inside,flat(l,inside&(gr<.5),14,.9)/np.maximum(l,.03)*cv2.GaussianBlur(l,(0,0),40).clip(.2,.32),1.)
+put(23,np.where(gr[...,None]>.5,np.repeat(jac[...,None],3,2),im*np.where((im[...,2]-im[...,0]>.04)[...,None],je[...,None],1.))[::-1],gr[::-1]);print('jacket mask',gr.mean())
 li=cv2.imread('/home/claude/w/tex/lo/linen_d.webp').astype(np.float32).mean(2)/255;li=li/li.mean()*.80;put(11,np.repeat((.80+(li-.80)*1.4)[...,None]*(.86+.28*noise(5,11)[...,None]),3,2),np.ones((R,R)))
 # a printed cotton of our own: small scattered flowers on a coloured ground
 fl=np.ones((R,R,3),np.float32)*(.72+.2*noise(60,21,2))[...,None];fm=np.ones((R,R),np.float32);r2=np.random.default_rng(5)

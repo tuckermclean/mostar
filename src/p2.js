@@ -109,13 +109,19 @@ function buildTerrain(){
    vec4 pA=texture2D(tPA,vWP.xz*.42),pN=texture2D(tPN,vWP.xz*.42);vec2 p2=pN.rg*2.-1.;
    al=mix(al,pA.rgb*pA.rgb,sp.g);nn=normalize(mix(nn,normalize(gN+vec3(p2.x,0.,p2.y)),sp.g));ro=mix(ro,pN.b,sp.g);ao=mix(ao,pN.a,sp.g);
    vec3 asp=vec3(.175,.170,.162)*(.7+.6*nf)*mix(.85,1.2,nz);al=mix(al,asp,sp.b);nn=normalize(mix(nn,normalize(gN+vec3(n.x,0.,n.z)*.25),sp.b));ro=mix(ro,.88,sp.b);ao=mix(ao,1.,sp.b);
+   // tops of the stones rubbed smooth where people walk, grit and dust in between; stains and spills
+   {float nr=1.-smoothstep(4.,16.,dist);vec4 g4=texture2D(tNoise,vWP.xz*1.3);vec4 g5=textureLod(tNoise,vWP.xz*1.3,3.);float g1=g4.r-g5.r;g4.ba-=g5.ba;al*=1.+g1*2.6*nr;nn=normalize(nn+vec3(g4.b,0.,g4.a)*.20*nr);
+    float hs=mix(mix(A.a,cA.a,sp.r),pA.a,sp.g),st=texture2D(tNoise,vWP.xz*.17+.4).r,pv=max(sp.r,sp.g),rub=smoothstep(.42,.62,nz*.55+st*.45)*pv;
+    ro+=(nf-.5)*.45+(st-.5)*.45+g1*1.1*nr;ro-=rub*smoothstep(.40,.75,hs)*.34;ro=farRo(clamp(ro,.2,1.),cu,1024.,.12);
+    float dust=pv*(1.-smoothstep(.25,.55,hs))*smoothstep(.40,.60,nf*.5+st*.5);al=mix(al,vec3(.36,.315,.245)*(.75+.5*st),dust*.55*(1.-uWet));al*=mix(1.,.66,smoothstep(.58,.70,texture2D(tNoise,vWP.xz*.09+.7).g)*pv*.7);
+    al=mix(al,al*vec3(1.10,1.04,.92),rub*.6);}
    float paved=max(sp.r,max(sp.g,sp.b));
-   float sky=openSky(vWP),wet_=uWet*sky;al*=mix(1.,.50,wet_);
+   float sky=openSky(vWP),wet_=uWet*sky;al*=mix(1.,.40,wet_);
    float hgt=mix(A.a,cA.a,sp.r);float pud=smoothstep(.50,.66,uWet*.52+(nz-.5)*1.5-(hgt-.35)*.35+.12*sp.b)*smoothstep(.955,.99,gN.y)*sky*smoothstep(.25,.7,uWet)*mix(.35,1.,paved);
    nn=normalize(mix(nn,gN,pud*.96));
    if(uRain>.02&&pud>.02&&dist<26.){vec2 g=vWP.xz*3.2;vec2 c=floor(g);vec2 rr=fract(sin(c*mat2(127.1,311.7,269.5,183.3))*43758.5);float ph=fract(uT*1.3+rr.x*7.);vec2 dl=fract(g)-.3-.4*rr;float l=length(dl);float rg=sin(24.*(l-ph*.5))*smoothstep(.09,.0,abs(l-ph*.45))*(1.-ph);nn.xz+=dl/max(l,.02)*rg*uRain*.35*pud;nn=normalize(nn);}
    diffuseColor.rgb=al;`)
-  .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(mix(ro,.32,wet_*.6),.04,pud);')
+  .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(mix(ro,.32,wet_*.6),.04,pud);gSpec=mix(dull(ro,ao*ao),1.,max(wet_,pud));')
   .replace('#include <normal_fragment_maps>','normal=normalize((viewMatrix*vec4(nn,0.)).xyz);')
   .replace('#include <aomap_fragment>','ao=mix(ao,1.,pud);float sv_=length(vWP.xz)<175.?1.5*skyVis(vWP,vec3(0.,1.,0.)):1.;reflectedLight.indirectDiffuse*=ao*sv_;reflectedLight.indirectSpecular*=ao*ao*sv_;')
   .replace('#include <opaque_fragment>',`if(uPudOn>.5&&pud>.01){vec2 ru=vPud.xy/vPud.w+nn.xz*.05;float near_=smoothstep(.9,.25,abs(vWP.y-uPudY));float F=.03+.97*pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),5.);

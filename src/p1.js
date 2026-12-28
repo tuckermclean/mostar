@@ -117,6 +117,22 @@ let tNoise; // tileable: r fbm, g fbm offset, ba wave slope
 function makeNoise(){const t=new THREE.WebGLRenderTarget(512,512,{generateMipmaps:true,minFilter:THREE.LinearMipmapLinearFilter,wrapS:THREE.RepeatWrapping,wrapT:THREE.RepeatWrapping,depthBuffer:false,type:THREE.HalfFloatType});
  blit(fsMat(NOISE+`float w(vec2 u){return fbP(u+.06*vec2(fbP(u,vec2(5.),3),fbP(u+.5,vec2(5.),3)),vec2(7.),6);}void main(){float e=1./512.;float a=w(vUv);gl_FragColor=vec4(fbP(vUv,vec2(6.),7),fbP(vUv+.41,vec2(9.),6),(w(vUv+vec2(e,0.))-a)*40.,(w(vUv+vec2(0.,e))-a)*40.);}`),t);tNoise=t.texture;U.tNoise.value=tNoise}
 
+/* How light meets a surface. The stock shading gives every dull thing the same faint clear coat, brightest at grazing angles, and that coat is what
+   reads as plastic. Each surface now says how much of it shows (gSpec) and what it is made of: 0 mineral or wood, 1 skin, 2 cloth, 3 hair (gStrand = lie of the hair). */
+{const C=THREE.ShaderChunk;C.lights_physical_pars_fragment='float gSpec=1.;int gKind=0;vec3 gStrand=vec3(0.,1.,0.);\n'+C.lights_physical_pars_fragment
+ .replace('reflectedLight.directSpecular += irradiance * BRDF_GGX( directLight.direction, geometryViewDir, geometryNormal, material );\n\treflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );',`
+  {vec3 l=directLight.direction,v=geometryViewDir,n=geometryNormal;float sNL=dot(n,l),NV=saturate(dot(n,v));vec3 lam=BRDF_Lambert(material.diffuseColor);
+  if(gKind==1){vec3 w=vec3(.26,.12,.08);reflectedLight.directDiffuse+=directLight.color*lam*saturate((sNL+w)/((1.+w)*(1.+w)));PhysicalMaterial b=material;b.roughness=max(.26,material.roughness*.55);
+   reflectedLight.directSpecular+=irradiance*(BRDF_GGX(l,v,n,material)*.80+BRDF_GGX(l,v,n,b)*.20);}
+  else if(gKind==3){float tl=dot(gStrand,l),tv=dot(gStrand,v),d=sqrt(max(0.,1.-tl*tl))*sqrt(max(0.,1.-tv*tv))-tl*tv;d=max(d,0.);float s1=pow(d,60.)*.022,s2=pow(max(0.,d-.02*tl),18.)*.05;
+   reflectedLight.directDiffuse+=directLight.color*lam*mix(dotNL,sqrt(max(0.,1.-tl*tl))*smoothstep(-.35,.5,sNL),.45);reflectedLight.directSpecular+=directLight.color*smoothstep(-.1,.4,sNL)*gSpec*(vec3(s1)+material.diffuseColor*s2*4.);}
+  else{float s2=gKind==2?.30:.40*smoothstep(.25,.5,material.roughness),s=dot(l,v)-dotNL*NV,t=s>0.?1./max(max(dotNL,NV),.05):1.;float on=1.-.5*s2/(s2+.33)+.45*s2/(s2+.09)*s*t;
+   reflectedLight.directDiffuse+=irradiance*lam*on*(1.+.42*s2);reflectedLight.directSpecular+=irradiance*BRDF_GGX(l,v,n,material);
+   if(gKind==2)reflectedLight.directDiffuse+=directLight.color*(lam*.8+.006)*pow(1.-NV,3.)*smoothstep(-.3,.7,sNL);}}`)
+ .replace('reflectedLight.indirectDiffuse += diffuse * cosineWeightedIrradiance;','reflectedLight.indirectDiffuse += diffuse * cosineWeightedIrradiance*(gKind==2?1.+.9*pow(1.-saturate(dot(geometryNormal,geometryViewDir)),3.):1.);');
+ if(!C.lights_physical_pars_fragment.includes('gKind==3'))console.error('light patch missed');
+ C.lights_physical_fragment+='\nmaterial.specularColor*=gSpec;material.specularF90*=gSpec;'}
+
 /* PBR material: albedo / height / normal / roughness / occlusion from TEX, UVs in metres, rain darkens and glosses it */
 const MATS=[];
 const PBR_HEAD=`
@@ -127,6 +143,10 @@ uniform vec4 uMq;uniform float uPom;float indoor(vec3 p){vec2 d=p.xz-uMq.xy;vec2
 uniform sampler2D tSkyO;vec4 skyO(vec2 p){return texture2D(tSkyO,vec2((p.x+200.)/360.,(p.y+190.)/360.));}
 // how much sky a point sees: low in a lane little, up by the eaves more; walls look out over the street in front of them
 float skyVis(vec3 p,vec3 n){vec4 o=skyO(p.xz+n.xz*.9);float up=p.y-o.b;float v=mix(o.r,o.g,smoothstep(.3,3.6,up));v=mix(v,1.,smoothstep(3.5,13.,up));return mix(.30,1.,sqrt(clamp(v,0.,1.)))*(1.-.22*(1.-abs(n.y)))*mix(1.,.62,max(0.,-n.y));}
+// a map seen from afar averages its bumps away and turns glossy; put the lost roughness back
+float farRo(float r,vec2 u,float res,float b){vec2 a=dFdx(u),c=dFdy(u);float k=clamp(log2(max(1.,sqrt(max(dot(a,a),dot(c,c)))*res))*.22,0.,1.);return min(1.,sqrt(r*r+b*k));}
+// dry, dusty things hardly shine at all; polished, wet and greasy ones do
+float dull(float r,float cav){return mix(1.,.20,smoothstep(.38,.86,r))*mix(.25,1.,cav);}
 float openSky(vec3 p){return smoothstep(-.7,-.3,p.y-texture2D(tRainH,vec2((p.x+200.)/360.,(p.z+190.)/360.)).r);}
 `;
 function patchV(s){s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;').replace('#include <project_vertex>',`#include <project_vertex>
@@ -135,19 +155,30 @@ function patchV(s){s.vertexShader=s.vertexShader.replace('#include <common>','#i
  w_=instanceMatrix*w_;
  #endif
  vWP=(modelMatrix*w_).xyz;}`)}
-function pbr(tex,o={}){
+function pbr(tex,o={}){const w=o.metal||o.porous===0?null:{grain:1,polish:.18,...o.wear};
  const m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:o.rough??1,metalness:o.metal??0,side:o.side??THREE.FrontSide});
  m.defines={...m.defines,USE_UV:''};m.envMapIntensity=1;
- m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,{tA:{value:TEX[tex].A},tN:{value:TEX[tex].N}});patchV(s);
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D tA,tN;'+PBR_HEAD)
+ m.onBeforeCompile=s=>{Object.assign(s.uniforms,U,{tA:{value:TEX[tex].A},tN:{value:TEX[tex].N},tChA:{value:TEX.rubble.A},tChN:{value:TEX.rubble.N}});patchV(s);
+  s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>\nuniform sampler2D tA,tN${w?.chip?',tChA,tChN':''};`+PBR_HEAD)
   .replace('#include <map_fragment>',`vec2 tuv=vUv*${(1/(o.size??2)).toFixed(4)};
    ${o.pom?`{float pd=length(vViewPosition);if(uPom>.5&&pd<13.){vec3 eye=-vViewPosition,Nn=normalize(vNormal)*(gl_FrontFacing?1.:-1.);vec3 q0=dFdx(eye),q1=dFdy(eye);vec2 s0=dFdx(vUv),s1=dFdy(vUv);vec3 q1p=cross(q1,Nn),q0p=cross(Nn,q0),T=q1p*s0.x+q0p*s1.x,Bt=q1p*s0.y+q0p*s1.y;vec3 V=normalize(vViewPosition);vec3 vt=vec3(dot(V,normalize(T+1e-9)),dot(V,normalize(Bt+1e-9)),max(dot(V,Nn),.22));
      vec2 gx=dFdx(tuv),gy=dFdy(tuv),st=-vt.xy/vt.z*${((o.pom)/(o.size??2)).toFixed(4)}*(1.-smoothstep(7.,13.,pd))/12.;float ly=0.,h=0.,ph=0.;for(int i=0;i<12;i++){h=1.-texture2DGradEXT(tA,tuv,gx,gy).a;if(ly>=h)break;ph=h-ly;tuv+=st;ly+=1./12.;}float k=(ly-h)/max(ly-h+ph,1e-3);tuv-=st*clamp(k,0.,1.);}}`:''}vec4 tA_=texture2D(tA,tuv),tN_=texture2D(tN,tuv);
-   float mac=texture2D(tNoise,vec2(vWP.x+vWP.z,vWP.y*1.3+vWP.z*.5)*.021).r;vec3 gN=wN(normalize(vNormal));vec3 alb=tA_.rgb*tA_.rgb;${o.calm?`{vec3 av=texture2D(tA,tuv,7.).rgb;alb=mix(alb,av*av,${o.calm.toFixed(2)});}`:''}float mid=texture2D(tNoise,vec2(vWP.x+vWP.z*.8,vWP.y+vWP.z*.35)*.13).g;diffuseColor.rgb*=alb*mix(.74,1.24,mac)*mix(.84,1.14,mid);
+   float mac=texture2D(tNoise,vec2(vWP.x+vWP.z,vWP.y*1.3+vWP.z*.5)*.021).r;vec3 gN=wN(normalize(vNormal));vec3 alb=tA_.rgb*tA_.rgb;vec4 av_=texture2D(tA,tuv,6.);${o.calm?`alb=mix(alb,av_.rgb*av_.rgb,${o.calm.toFixed(2)});`:''}
+   float mid=texture2D(tNoise,vec2(vWP.x+vWP.z*.8,vWP.y+vWP.z*.35)*.13).g,pd_=length(vViewPosition),nr_=1.-smoothstep(4.,14.,pd_),rel_=tA_.a-av_.a;vec2 gb_=vec2(0.);float dry_=0.;float ro_=roughness*tN_.b,cav_=tN_.a;
+   ${w?`{vec2 gu=vUv*1.3;vec4 g4=texture2D(tNoise,gu);vec4 g5=textureLod(tNoise,gu,3.);float gr_=g4.r-g5.r;gb_=(g4.ba-g5.ba)*nr_;alb*=1.+gr_*${(2.6*w.grain).toFixed(2)}*nr_;ro_+=gr_*1.6*nr_;
+    // worn high spots, dusty hollows, smears a hand wide and patches a wall wide
+    float sm_=texture2D(tNoise,vUv*vec2(.37,.29)+mid*.2).g;ro_+=((mid-.5)*.50+(mac-.5)*.30+(sm_-.5)*.55)*${(w.var??1).toFixed(2)};ro_-=clamp(rel_*2.4,-.25,1.)*${w.polish.toFixed(2)}*smoothstep(.35,.6,sm_*.6+mid*.4);}`:''}
+   ${w?.dry?`{float l_=dot(alb,vec3(.34));float d_=clamp(smoothstep(.36,.62,mid)*.75+.25*max(gN.y,0.)+(tA_.a-.5)*.6,0.,1.)*${w.dry.toFixed(2)};vec3 fi=texture2D(tA,tuv*3.3).rgb,fa=texture2D(tA,tuv*3.3,6.).rgb;alb*=mix(1.,clamp(dot(fi*fi,vec3(1.))/max(dot(fa*fa,vec3(1.)),1e-3),.5,1.7),.55*nr_);alb=mix(alb,l_*vec3(1.42,1.27,1.10),d_);dry_=d_;ro_+=d_*.16;}`:''}
+   bool wall_=abs(gN.y)<.5;float hx_=dot(vWP.xz,normalize(vec2(gN.z,-gN.x)+1e-5));
+   ${w?.streak?`if(wall_){float st=texture2D(tNoise,vec2(hx_*.42,vWP.y*.020+.3)).r,st2=texture2D(tNoise,vec2(hx_*1.3,vWP.y*.05)).g;float k=smoothstep(.47,.68,st*.62+st2*.38)*${w.streak.toFixed(2)};alb*=mix(vec3(1.),vec3(.60,.565,.50),k);ro_+=k*.06;}`:''}
+   ${w?.chip?`if(wall_){float c0=texture2D(tNoise,vec2(hx_*.115,vWP.y*.125)+.17).g+(texture2D(tNoise,vec2(hx_,vWP.y)*.9).r-.5)*.16;c0-=.014+.078*smoothstep(.2,2.6,vWP.y-skyO(vWP.xz+gN.xz*.5).b);float c=smoothstep(.655,.665,c0),rim=smoothstep(.628,.655,c0)*(1.-c);vec2 cu=vec2(hx_,vWP.y)*.43;vec4 rA=texture2D(tChA,cu),rN=texture2D(tChN,cu);
+     alb=mix(alb*mix(vec3(1.),vec3(1.05,1.02,.96),rim),rA.rgb*rA.rgb*vec3(.98,.93,.84)*mix(.66,1.,smoothstep(.665,.70,c0)),c);tN_=mix(tN_,rN,c);cav_=tN_.a;ro_=mix(ro_,.95,c);gb_*=1.-c;gb_.y+=rim*.0;}`:''}
+   diffuseColor.rgb*=alb*mix(.74,1.24,mac)*mix(.84,1.14,mid);
    if(abs(gN.y)<.5&&vWP.y>1.){float up_=vWP.y-skyO(vWP.xz+gN.xz*.5).b;if(up_>-.6&&up_<2.6){float gr=(1.-smoothstep(.0,.35+1.5*mid*mac*2.,up_));diffuseColor.rgb*=mix(vec3(1.),vec3(.56,.52,.46),gr*.85);}}
    float wet_=uWet*(.40+.60*max(gN.y,0.));${o.open?'wet_*=openSky(vWP);':''}diffuseColor.rgb*=mix(1.,.52,wet_*${o.porous??1}.0);`)
-  .replace('#include <roughnessmap_fragment>',`float roughnessFactor=mix(roughness*tN_.b,.16,wet_*(.35+.55*max(gN.y,0.)));`)
-  .replace('#include <normal_fragment_maps>',`{vec2 nn_=tN_.rg*2.-1.;nn_*=${(o.bump??1).toFixed(2)}*mix(1.,.55,wet_);normal=pertN(-vViewPosition,normal,vUv,vec3(nn_,sqrt(max(.05,1.-dot(nn_,nn_)))),faceDirection);}`)
+  .replace('#include <color_fragment>','#include <color_fragment>\n diffuseColor.rgb=mix(diffuseColor.rgb,dot(diffuseColor.rgb,vec3(.3,.55,.15))*vec3(1.38,1.18,.98),dry_*.75);')
+  .replace('#include <roughnessmap_fragment>',`ro_=farRo(clamp(ro_,.06,1.),tuv,1024.,${((o.bump??1)*.10).toFixed(3)});float roughnessFactor=mix(ro_,.16,wet_*(.35+.55*max(gN.y,0.)));gSpec=${o.metal?'1.':'mix(dull(ro_,cav_*cav_),1.,wet_)'};`)
+  .replace('#include <normal_fragment_maps>',`{vec2 nn_=tN_.rg*2.-1.+gb_*${(w?.34*w.grain:0).toFixed(3)};nn_*=${(o.bump??1).toFixed(2)}*mix(1.,.55,wet_);normal=pertN(-vViewPosition,normal,vUv,vec3(nn_,sqrt(max(.05,1.-dot(nn_,nn_)))),faceDirection);}`)
   .replace('#include <aomap_fragment>',`float inn_=indoor(vWP),ind_=mix(1.55*skyVis(vWP,gN),.34,inn_);reflectedLight.indirectDiffuse*=tN_.a*ind_;reflectedLight.indirectSpecular*=tN_.a*tN_.a*ind_*mix(.8,1.,inn_);`);
   if(o.patch)o.patch(s)};
- m.customProgramCacheKey=()=>tex+JSON.stringify([o.size,o.open,o.porous,o.bump,o.key,o.side,o.pom,o.calm]);MATS.push(m);return m}
+ m.customProgramCacheKey=()=>tex+JSON.stringify([o.size,o.open,o.porous,o.bump,o.key,o.side,o.pom,o.calm,o.wear]);MATS.push(m);return m}
