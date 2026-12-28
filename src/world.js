@@ -32,7 +32,7 @@ function makeWorld(seed=1978){
  // goals are data too: progress is worked out from the world, not stored as a finished flag
  w.goalDone=(p,g)=>g.k=='save'?(p.purse||0)>=g.need:g.k=='see'?!!w.recall(p,m=>m.verb==g.verb&&m.how=='saw',0):false;
  // only what differs from the generated town is saved
- w.save=()=>{const o={v:1,now:w.now,n:w.n,log:w.log,p:{}};for(const e of w.ents.values()){const q={};if(e.mem&&e.mem.length)q.mem=e.mem;if(e.bonds&&e.touched)q.bonds=e.bonds;if(e.purse!==undefined&&e.purse!==e.purse0)q.purse=e.purse;if(e.met)q.met=e.met;if(e.kind=='thing'&&(e.held||e.owner!=e.owner0))q.held=e.held||null,q.owner=e.owner;if(e.taken)q.taken=e.taken;if(e.lent)q.lent=e.lent;if(e.sv)q.sv=e.sv;if(e.feats)q.feats=e.feats;if(Object.keys(q).length)o.p[e.id]=q}w.dirty=0;return o};
+ w.save=()=>{const o={v:1,now:w.now,n:w.n,log:w.log,p:{}};for(const e of w.ents.values()){const q={};if(e.mem&&e.mem.length)q.mem=e.mem;if(e.bonds&&e.touched)q.bonds=e.bonds;if(e.purse!==undefined&&e.purse!==e.purse0)q.purse=e.purse;if(e.met)q.met=e.met;if(e.kind=='thing'&&(e.held||e.owner!=e.owner0))q.held=e.held||null,q.owner=e.owner;if(e.taken)q.taken=e.taken;if(e.lent)q.lent=e.lent;if(e.pursuit)q.pursuit=e.pursuit;if(e.sv)q.sv=e.sv;if(e.feats)q.feats=e.feats;if(Object.keys(q).length)o.p[e.id]=q}w.dirty=0;return o};
  w.load=o=>{if(!o||o.v!=1)return false;if(o.now>w.now)w.now=o.now;w.n=o.n;w.log=o.log||[];for(const id in o.p){const e=w.get(id);if(e)Object.assign(e,o.p[id])}return true};
  return w}
 

@@ -10,6 +10,8 @@ It has to be served, not opened as a file:
 
 then open http://localhost:8000. Three.js 0.169 loads from jsDelivr. PCs start on High, phones on Medium with smaller textures, and quality drops by itself if the frame rate does.
 
+If the streets are invisible, try http://localhost:8000/?ground=simple to force the reduced terrain material. The game also tries this automatically on terrain shader link failure.
+
 ## What's where
 
 | Path | What it is |
@@ -27,6 +29,8 @@ then open http://localhost:8000. Three.js 0.169 loads from jsDelivr. PCs start o
 | `shot.py`, `q.sh`, `sheet.py` | Takes test screenshots with Playwright (`npm install` first) |
 
 ## The town remembers
+
+Residents can use free time to follow leads and earn money. See [a week without the player](EXPERIMENT.md) for the comparison, limitations and test commands.
 
 People, goods and events are entities: see [ENTITIES.md](ENTITIES.md). `npm test` checks the rules.
 
