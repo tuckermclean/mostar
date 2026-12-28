@@ -43,7 +43,7 @@ ${PBR_HEAD.replace('uniform float uWet,uT,uRain;','uniform float uRain;')}`).rep
    float ro_=skin_?.50:hair_?.52:sl==7.?.08:sl==14.?.36:.90;diffuseColor.rgb=cc*mix(1.,.68,uWet*(skin_?0.:1.));vec2 nn_=cloth_?texture2D(tLN,fu*5.5).rg*2.-1.:vec2(0.);`).replace('#include <roughnessmap_fragment>','float roughnessFactor=ro_;')
    .replace('#include <normal_fragment_maps>','if(cloth_){vec2 fg=vec2(texture2D(tNoise,vec2(vK.x*.9+vK.z*.7+.012,vK.y*.30)).g-fold,texture2D(tNoise,vec2(vK.x*.9+vK.z*.7,vK.y*.30+.012)).g-fold)*2.2;normal=pertN(-vViewPosition,normal,fu,vec3(nn_*.45-fg,1.),faceDirection);}')
    .replace('#include <emissivemap_fragment>','if(skin_)totalEmissiveRadiance+=diffuseColor.rgb*vec3(.055,.018,.010)*max(max(directionalLights[0].color.r,directionalLights[0].color.g)*.5,.02);')
-   .replace('#include <aomap_fragment>','{float ind_=mix(1.,.40,indoor(vWP));reflectedLight.indirectDiffuse*=ind_;reflectedLight.indirectSpecular*=ind_;}')};m.customProgramCacheKey=()=>'body';
+   .replace('#include <aomap_fragment>','{float ind_=mix(1.5*skyVis(vWP,vec3(0.,1.,0.)),.40,indoor(vWP));reflectedLight.indirectDiffuse*=ind_;reflectedLight.indirectSpecular*=ind_;}')};m.customProgramCacheKey=()=>'body';
  const d=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking});d.onBeforeCompile=q=>{V(q);q.vertexShader=q.vertexShader.replace('#include <begin_vertex>','bones();vec3 transformed=(bM_*vec4(position*2.4,1.)).xyz;')};d.customProgramCacheKey=()=>'bodyd';
  for(const t of new Set(NPC.map(n=>n.type))){const im=new THREE.Group();const L=BODY[t].geo.map(g=>{const q=new THREE.Mesh(g,m);q.castShadow=q.receiveShadow=true;q.frustumCulled=false;q.customDepthMaterial=d;q.visible=false;im.add(q);return q});scene.add(im);CROWD[t]={im,L,n:[0,0]}}
  B.d={};const sv=B.m.clone();B.m.identity();const pr=[];for(let k=0;k<=5;k++)pr.push([.56*Math.cos(k/5*1.5),.30*Math.sin(k/5*1.5)]);B.lathe('cloth',-.15,1.22,.27,[[.007,0],[.007,1.06]],5,[.05,.035,.02],0,2*PI,1);B.lathe('cloth',-.15,2.02,.27,pr,8,[.09,.09,.10],0,2*PI,1);B.lathe('cloth',-.15,2.0,.27,pr.map(p=>[p[0]*.99,p[1]]).reverse(),8,[.05,.05,.055],0,2*PI,1);const b=Object.values(B.d)[0];B.d={};B.m.copy(sv);umb=new THREE.InstancedMesh(rawGeo(b),M.cloth,64);umb.frustumCulled=false;umb.castShadow=true;umb.count=0;scene.add(umb);
@@ -54,7 +54,7 @@ let splashes=[],bodyR=16,peopleT;const FWD=new V3(),CM=[1,2,4,3,0];
 const warmF=()=>sst(125,165,S.doy)*(1-sst(262,285,S.doy)); // is anyone swimming at this time of year
 function stepPeople(dt,t,P,env){ // env: {night, rain, frozen}
  for(const k in CROWD)CROWD[k].n=[0,0];let un=0,full=0;const rm=Q.msaa?(Q.npc>120?16:10):5,cap=Q.msaa?(Q.npc>120?16:8):4;cam.getWorldDirection(FWD);const fz=env.frozen;
- const share=clamp(1-.80*env.night-.55*env.rain-(S.min<390&&!bajramOf(S.doy)?.5:0),.06,1),limit=Q.npc,warm=warmF()>.4,call=servicePull();let drawn=0;
+ const share=clamp(1-.80*env.night-.55*env.rain-(S.min<390&&!bajramOf(S.doy)?.5:0),.06,1),limit=Q.npc*(1-.15*load),warm=warmF()>.4,call=servicePull();let drawn=0;
  stepCong(dt,t);
  for(const n of NPC){
   if(fz&&n.mode!='cong')continue;

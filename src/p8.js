@@ -26,9 +26,9 @@ const lutMat=fsMat(`uniform vec3 uSun;const float R0=6360.,R1=6460.;const vec3 b
    float Ls=hit(p,uSun,R1).y;vec3 ol=vec3(0.);for(int j=0;j<7;j++){float u=(float(j)+.5)/7.;ol+=dens(length(p+uSun*Ls*u*u)-R0)*Ls*2.*u/7.;}
    vec3 a=T(od+ol)*lit;sr+=a*q.x;sm+=a*q.y;float mu=normalize(p).y;ms+=T(od)*(q.x*bR+q.y*bM)*smoothstep(-.22,.25,uSun.y)*.075*vec3(.75,.9,1.1);}
   float m=dot(d,uSun),pr=.0597*(1.+m*m),g=.76,pm=.1194*(1.-g*g)*(1.+m*m)/((2.+g*g)*pow(1.+g*g-2.*g*m,1.5));gl_FragColor=vec4(10.*(sr*bR*pr+sm*bM*pm+ms),1.);}`,{uSun:{value:new V3()}});
-const SK={tLUT:{value:skyLUT.texture},uSun:{value:new V3(0,1,0)},uMoon:{value:new V3()},uMLit:{value:1},uCov:{value:.2},uDark:{value:0},uStar:{value:0},uST:{value:0},uFlash:{value:0},uEnv:{value:0},uGnd:{value:new THREE.Color()},uSC:{value:new THREE.Color()},uHaze:{value:.5}};
+const SK={tLUT:{value:skyLUT.texture},uSun:{value:new V3(0,1,0)},uMoon:{value:new V3()},uMLit:{value:1},uCov:{value:.2},uDark:{value:0},uStar:{value:0},uST:{value:0},uFlash:{value:0},uEnv:{value:0},uGnd:{value:new THREE.Color()},uSC:{value:new THREE.Color()},uHaze:{value:.5},uDim:{value:1}};
 const skyMat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:{...U,...SK},vertexShader:'varying vec3 vD;void main(){vD=position;vec4 p=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.);gl_Position=p.xyww;}',
- fragmentShader:`precision highp float;varying vec3 vD;uniform sampler2D tLUT,tNoise;uniform vec3 uSun,uMoon,uGnd,uSC,uAmb;uniform float uMLit,uCov,uDark,uStar,uST,uFlash,uEnv,uT,uWind,uHaze;
+ fragmentShader:`precision highp float;varying vec3 vD;uniform sampler2D tLUT,tNoise;uniform vec3 uSun,uMoon,uGnd,uSC,uAmb;uniform float uMLit,uCov,uDark,uStar,uST,uFlash,uEnv,uT,uWind,uHaze,uDim;
  vec3 lut(vec3 d){float el=asin(clamp(d.y,-1.,1.));return texture2D(tLUT,vec2(atan(d.x,-d.z)/6.28318,.5+.5*sign(el)*sqrt(abs(el)/1.5708))).rgb;}
  float hs(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
  float cl(vec2 p){float n=texture2D(tNoise,p*.11).r*.58+texture2D(tNoise,p*.31+.3).g*.27+texture2D(tNoise,p*.83+.7).r*.15;return n;}
@@ -43,11 +43,11 @@ const skyMat=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,unif
    float sil=pow(max(mu,0.),14.)*(1.-thick);vec3 cc=uAmb*(1.25-.5*thick)+uSC*(.05+.16*lit*(1.-.55*thick)+sil*.6);cc*=mix(1.,.30,uDark*(.45+.55*thick));cc+=uFlash*vec3(.7,.75,1.)*thick*.8;float fade=smoothstep(.008,.13,d.y);c=mix(c,cc,den*fade*.96);cb=cc;}
   c=mix(c,vec3(grey)*.6+cb*.55,smoothstep(.55,1.,uCov)*(1.-smoothstep(.0,.25,d.y))*.85);
   if(uEnv>.5&&d.y<0.)c=mix(c,uGnd,smoothstep(.0,-.12,d.y));
-  gl_FragColor=vec4(max(c,0.)+uFlash*vec3(.10,.11,.15),1.);}`});
+  if(uEnv<.5)c*=mix(1.,uDim,smoothstep(.55,.0,d.y)*.75+.25);gl_FragColor=vec4(max(c,0.)+uFlash*vec3(.10,.11,.15),1.);}`});
 const dome=new THREE.Mesh(new THREE.SphereGeometry(10,48,32),skyMat);dome.frustumCulled=false;dome.renderOrder=-10;scene.add(dome);
 const envScene=new THREE.Scene();{const d=new THREE.Mesh(dome.geometry,skyMat);d.frustumCulled=false;envScene.add(d)}
 const pmrem=new THREE.PMREMGenerator(renderer);let envRT=null,envKey='';
-const sun=new THREE.DirectionalLight(0xffffff,1);sun.castShadow=true;const sc=sun.shadow.camera;sc.left=sc.bottom=-78;sc.right=sc.top=78;sc.near=1;sc.far=460;sun.shadow.bias=-.0007;sun.shadow.normalBias=.07;sun.shadow.mapSize.set(Q.sh,Q.sh);scene.add(sun,sun.target);
+const sun=new THREE.DirectionalLight(0xffffff,1);sun.castShadow=true;const sc=sun.shadow.camera;sc.left=sc.bottom=-78;sc.right=sc.top=78;sc.near=1;sc.far=460;sun.shadow.bias=-.0007;sun.shadow.normalBias=.07;sun.shadow.mapSize.set(Q.sh,Q.sh);sun.shadow.autoUpdate=false;const sunN=new THREE.DirectionalLight(0,1);sunN.castShadow=true;{const c=sunN.shadow.camera;c.left=c.bottom=-21;c.right=c.top=21;c.near=1;c.far=330;sunN.shadow.bias=-.00014;sunN.shadow.normalBias=.028;sunN.shadow.mapSize.set(Q.sh,Q.sh)}scene.add(sun,sun.target,sunN,sunN.target);const shN=new V3();
 const lampL=[];for(let i=0;i<Q.lamps;i++){const l=new THREE.PointLight(0xffa04c,0,15,2);scene.add(l);lampL.push(l)}
 const hemi=new THREE.HemisphereLight(0xffffff,0xffffff,1);scene.add(hemi);let sol,lun,expo=.6,nightF=0,sunVis=1,shC=new V3();
 function sky(dt,t,force){
@@ -65,17 +65,18 @@ function sky(dt,t,force){
  const day=sst(-.16,.45,sol.dir.y),dk=1-.62*wx[1],mo=lun.lit*Math.max(0,lun.dir.y)*nightF,g=sst(.55,.95,cv),l=t=>Math.max(t,0),low=sst(.35,-.02,sol.dir.y)*day;
  const A=[mix(.30,.62,g),mix(.46,.66,g),mix(.78,.72,g)].map((v,i)=>v*day*day*dk*.85+[.10,.045,.03][i]*low*2*(1-g)+[.010,.014,.024][i]*nightF+[.012,.018,.030][i]*mo+flash*[.5,.55,.8][i]);
  U.uAmb.value.setRGB(...A);U.uHor.value.setRGB(A[0]*1.1+E[0]*.035,A[1]*1.1+E[1]*.032,A[2]*1.05+E[2]*.03);
- hemi.intensity=1.35;hemi.color.setRGB(A[0]*.7+E[0]*.016,A[1]*.7+E[1]*.016,A[2]*.65+E[2]*.014);hemi.groundColor.setRGB(A[0]*.45+E[0]*.055,A[1]*.42+E[1]*.05,A[2]*.33+E[2]*.038);
+ hemi.intensity=1.35;hemi.color.setRGB(A[0]*.7+E[0]*.016,A[1]*.7+E[1]*.016,A[2]*.65+E[2]*.014);hemi.groundColor.setRGB(A[0]*.45+E[0]*.018,A[1]*.42+E[1]*.016,A[2]*.33+E[2]*.012);
  U.uNight.value=clamp(nightF*1.15+sst(.55,1,wx[1])*.42*(1-nightF));U.uWind.value=wx[5];U.uRain.value=rain;U.uWet.value=wet;
- SK.uSun.value.copy(sol.dir);SK.uMoon.value.copy(lun.dir);SK.uMLit.value=lun.lit;SK.uCov.value=cv;SK.uDark.value=wx[1];SK.uStar.value=nightF;SK.uST.value=lun.st;SK.uFlash.value=flash;SK.uSC.value.setRGB(...T.map(v=>v*10*sst(-.06,.02,sol.dir.y)*(1-.8*g)+(useMoon?mE*.5:0)));SK.uHaze.value=wx[2];
+ SK.uSun.value.copy(sol.dir);SK.uMoon.value.copy(lun.dir);SK.uMLit.value=lun.lit;SK.uCov.value=cv;SK.uDark.value=wx[1];SK.uStar.value=nightF;SK.uST.value=lun.st;SK.uFlash.value=flash;SK.uSC.value.setRGB(...T.map(v=>v*10*sst(-.06,.02,sol.dir.y)*(1-.8*g)+(useMoon?mE*.5:0)));SK.uHaze.value=wx[2];SK.uDim.value=1-.62*Math.exp(-(((sol.alt-.05)/.16)**2))*(1-.7*g);
  SK.uGnd.value.setRGB(...[.36,.32,.25].map((a,i)=>a*(E[i]*Math.max(0,sol.dir.y)/PI*.8+A[i]*.8)));
  U.uAut.value=sst(262,300,S.doy)*(1-.0)+(S.doy<100?1-sst(72,100,S.doy):0);for(const m of LEAFM)m.alphaTest=.42+.16*sst(300,330,S.doy)+(S.doy<100?.16*(1-sst(80,100,S.doy)):0);
  // exposure follows the light the way a camera meter would
- const key=(Em/3*Math.max(.12,sol.dir.y+.1)+(A[0]+A[1]+A[2])/3*PI)/PI*.5,want=clamp(.40/Math.pow(key+.004,.72),.36,5.4)*(1-.34*wx[1]*(1-nightF))*mix(1,nightF>.5?1.0:1.75,indF);expo+=(want-expo)*(force?1:Math.min(1,dt*1.5));
+ const key=(Em/3*Math.max(.12,sol.dir.y+.1)+(A[0]+A[1]+A[2])/3*PI)/PI*.5,want=clamp(mix(.40,.52,sst(.05,.5,sol.dir.y))/Math.pow(key+.004,.72),.36,5.4)*(1-.34*wx[1]*(1-nightF))*mix(1,nightF>.5?1.0:1.75,indF);expo+=(want-expo)*(force?1:Math.min(1,dt*1.5));
  if(wx[6]>.5&&!matchMedia('(prefers-reduced-motion:reduce)').matches){nextBolt-=dt;if(nextBolt<0){flash=1;nextBolt=5+Math.random()*13;thunder(.6+Math.random()*2.4)}}flash=Math.max(0,flash-dt*(flash>.55?7:2.2));
  const key2=[Math.round(sol.alt*(sol.alt<.25?90:35)),Math.round(sol.az*12),Math.round(cv*8),Math.round(wx[1]*6),Math.round(sunVis*5),Math.round(mo*8)].join();
  if(key2!=envKey&&(force||envT<=0)){envKey=key2;envT=1.2;lutMat.uniforms.uSun.value.copy(sol.dir);blit(lutMat,skyLUT);const f=SK.uFlash.value;SK.uFlash.value=0;SK.uEnv.value=1;const n=pmrem.fromScene(envScene,.02,.1,50);SK.uEnv.value=0;SK.uFlash.value=f;if(envRT)envRT.dispose();envRT=n;scene.environment=n.texture;scene.environmentIntensity=1.25}envT-=dt;
 }
 let envT=0;
 function aimSun(){const f=new V3();cam.getWorldDirection(f);f.y=0;f.normalize().multiplyScalar(34);shC.copy(cam.position).add(f);shC.y=Math.min(shC.y,17)*.6+4;
- const D=U.uSunDir.value,s=156/Q.sh,q=new THREE.Matrix4().lookAt(D,new V3(),new V3(0,1,0)),qi=q.clone().invert();shC.applyMatrix4(qi);shC.x=Math.round(shC.x/s)*s;shC.y=Math.round(shC.y/s)*s;shC.applyMatrix4(q);sun.target.position.copy(shC);sun.position.copy(shC).addScaledVector(D,230);sun.updateMatrixWorld();sun.target.updateMatrixWorld()}
+ const D=U.uSunDir.value,s=156/Q.sh,q=new THREE.Matrix4().lookAt(D,new V3(),new V3(0,1,0)),qi=q.clone().invert();shC.applyMatrix4(qi);shC.x=Math.round(shC.x/s)*s;shC.y=Math.round(shC.y/s)*s;shC.applyMatrix4(q);sun.target.position.copy(shC);sun.position.copy(shC).addScaledVector(D,230);sun.updateMatrixWorld();sun.target.updateMatrixWorld();
+ const s2=42/Q.sh;f.normalize().multiplyScalar(13);shN.copy(cam.position).add(f);shN.applyMatrix4(qi);shN.x=Math.round(shN.x/s2)*s2;shN.y=Math.round(shN.y/s2)*s2;shN.applyMatrix4(q);sunN.target.position.copy(shN);sunN.position.copy(shN).addScaledVector(D,200);sunN.updateMatrixWorld();sunN.target.updateMatrixWorld()}

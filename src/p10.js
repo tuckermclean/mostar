@@ -89,7 +89,7 @@ const fmt=m=>{m=Math.round((m+1440)%1440);return String(m/60|0).padStart(2,'0')+
 const dateOf=d=>new Date(Date.UTC(1978,0,d)).toLocaleDateString('en-GB',{day:'numeric',month:'long',timeZone:'UTC'});
 const chips=(id,items,get,set)=>{const el=$(id);el.innerHTML='';items.forEach(([v,label])=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>{set(v);sync()};b._v=v;el.appendChild(b)});el._g=get};
 const GO={'West gate':[-33,2.4,PI/2],'On the bridge':[-4,.4,PI/2],'Coppersmiths':[38,-22,PI*.98],'Mosque door':[11.4,-134.2,2.4],'Mosque garden':[5.4,-117,-.10],'Divers’ shore':[-18.2,17.5,PI*.80],'Kriva Ćuprija':[-92,40.2,.02],'High street':[92.5,-6,PI],'Hill church':[127,20,-1.9]};
-function setQ(v){qName=v;Q=QUAL[v];sun.shadow.mapSize.set(Q.sh,Q.sh);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}U.uShOn.value=0;U.tShadow.value=blackTex;dyn=1;fr=0;sizeAll()}
+function setQ(v){qName=v;Q=QUAL[v];sun.shadow.mapSize.set(Q.sh,Q.sh);for(const l of[sun,sunN]){l.shadow.mapSize.set(Q.sh,Q.sh);if(l.shadow.map){l.shadow.map.dispose();l.shadow.map=null}}U.uShOn.value=0;U.tShadow.value=blackTex;dyn=1;load=0;PACE.wait=2;fr=0;sizeAll()}
 function goTo(k){const g=GO[k];ME.x=g[0];ME.z=g[1];ME.yaw=g[2];ME.pitch=.03;ME.y=floorAt(ME.x,ME.z);ME.vx=ME.vy=ME.vz=0;ME.air=ME.swim=ME.dive=0;ME.car=null;ME.trap=0;ME.cold=0}
 function sync(){for(const id of['cSpeed','cWeather','cFilm','cQual','cSnd'])for(const b of $(id).children)b.setAttribute('aria-pressed',b._v===$(id)._g());$('oTime').textContent=fmt(S.min);$('oDate').textContent=dateOf(S.doy);if(document.activeElement!=$('iTime'))$('iTime').value=S.min|0;$('iDate').value=S.doy;
  if(sol)$('oSun').textContent=`Sunrise ${fmt(sol.rise)}, sunset ${fmt(sol.set)}. Sun now ${Math.abs(Math.round(sol.alt*180/PI))}° ${sol.alt>0?'above':'below'} the horizon, bearing ${Math.round(sol.az*180/PI)}°. Moon ${Math.round(lun.lit*100)}% lit.`}
@@ -140,8 +140,15 @@ function tick(dt){simT+=dt;U.uT.value=simT%3600;const ins=started&&!ME.swim&&inM
  if(sayT>0&&(sayT-=dt)<=0)$('say').innerHTML='';
  if((hintT-=dt)<0&&started){hintT=.25;const n=closest(),br=onBridge()&&Math.abs(ME.z)>.9&&Math.abs(ME.x)<13&&!ME.air;const cr=nearCar(),w=ME.car||ME.dead?'':sayT>0?'':br?'j':n?'t':cr?'d':indF>.5&&!SV.lock&&!SV.ev?'w':'';if($('hint')._w!=w){$('hint')._w=w;$('hint').innerHTML=w?`<button>${w=='j'?(ME.z>0?'Dive, downstream side':'Dive, upstream side'):w=='d'?'Drive':w=='w'?'Wait for the next prayer':'Talk'}</button>`:'';if(w)$('hint').firstChild.onclick=w=='j'?jump:w=='d'?()=>enterCar(nearCar()):w=='w'?waitPrayer:talk}}
  if((hudT-=dt)<0){hudT=.12;if(started)hud();sound()}}
+/* Keep it smooth without making it blurry. Browsers often hold pages at 30 frames a second, so that alone is not a struggle.
+   When it is one: first thin out work nobody sees, then trade a little sharpness (never below MINPX), then drop a tier. If less sharpness didn't help, take it back. */
+const PACE={wait:3,prev:0,did:'',no:0,good:0},MINPX=()=>coarse?1.15:.72;
+function pace(ms){if(ms>400)return;const p=PACE;if(p.wait-->0)return;const px=()=>Math.min(devicePixelRatio||1,Q.px)*dyn;
+ if(ms>41){p.good=0;if(p.did=='px'&&ms>p.prev*.93){dyn=Math.min(1,dyn/.85);p.no=1;p.did='';sizeAll();p.wait=1}
+  if(load<3){load++;p.did='load'}else if(!p.no&&px()*.85>=MINPX()){p.prev=ms;p.did='px';dyn*=.85;sizeAll()}else if(qName!='Low'){const l=load;setQ(qName=='High'?'Medium':'Low');load=l;p.no=0;p.did=''}p.wait=2}
+ else if(ms<24&&++p.good>8&&dyn<1&&p.did!='px'){dyn=Math.min(1,dyn/.85);sizeAll();p.good=-40;p.wait=2}else if(p.did=='px')p.did=''}
 function loop(now){if(!loop.stop)requestAnimationFrame(loop);const raw=(now-last)/1000;last=now;if(document.hidden)return;const dt=Math.min(.06,Math.max(.001,raw));tick(dt);draw(started?ME:{y:0});
- acc+=raw;if(++nf==45){const ms=acc/45*1000;$('oFps').textContent=Math.round(1000/ms)+' fps';acc=0;nf=0;if(ms<400){if(ms>31&&dyn>.55){dyn=Math.max(.55,dyn*.86);sizeAll()}else if(ms>48&&dyn<=.56&&qName!='Low'){setQ(qName=='High'?'Medium':'Low');dyn=.8;sizeAll()}else if(ms<17.5&&dyn<1){dyn=Math.min(1,dyn*1.1);sizeAll()}}}}
+ acc+=raw;if(++nf==45){const ms=acc/45*1000;$('oFps').textContent=Math.round(1000/ms)+' fps';acc=0;nf=0;pace(ms)}}
 const BAR=(p,t)=>{document.querySelector('#bar i').style.width=p*100+'%';$('go').textContent=t;return new Promise(r=>setTimeout(r,16))};
 async function boot(saved){
  try{const dir=coarse?'lo':'hi';makeNoise();makeSurf('copper',256);let dn=0;await BAR(.04,'Cutting the stone…');await Promise.all([loadBodies('ppl/',coarse).then(t=>peopleT=t),...SCAN.concat('linen').map(n=>scanSurf(n,dir).then(()=>BAR(.04+.36*++dn/13,'Cutting the stone…')))]);if(!TEX.linen)TEX.linen=TEX.copper;TEX.cloth=TEX.linen
@@ -152,7 +159,7 @@ async function boot(saved){
   $('go').onclick=()=>{started=true;document.body.classList.remove('pre');$('intro').style.opacity=0;setTimeout(()=>$('intro').remove(),600);audio();if(!saved?.P){goTo('West gate');setTimeout(()=>{const b=prayers(S.doy).find(e=>e.k=='bajram');if(b)cap(`${bajramOf(S.doy)} morning. The namaz begins at ${fmt(b.pr)}. Follow the tekbiri over the bridge.`,12)},1600)}};
   if(saved?.P&&saved.on)$('go').onclick();
   window.claude?.hot?.snapshot?.(()=>({S:{...S},P:{x:ME.x,y:ME.y,z:ME.z,yaw:ME.yaw,pitch:ME.pitch},q:qName,on:started}));
-  window.__m={ST,SV,CARS,prayers,jumpTo,enterCar,leaveCar,MQ,mqW,CONG,indoor:()=>indF,riverStep,drive,VOX,ME,walkT:walk,jump,people:stepPeople,near:nearStreet,S,P:ME,W,U,FG,cam,scene,renderer,tick,draw,loop,sky,NPC,HOUSES,gH,GO,goTo,setQ,start(){started=true;$('intro')?.remove();document.body.classList.remove('pre')},DIV,THREE,B,floorAt,LAMPS,sizeAll,get fr(){return fr},get tri(){return renderer.info.render}};
+  window.__m={ST,SV,CARS,prayers,jumpTo,enterCar,leaveCar,MQ,mqW,CONG,indoor:()=>indF,riverStep,drive,VOX,ME,walkT:walk,jump,people:stepPeople,near:nearStreet,S,P:ME,W,U,FG,cam,scene,renderer,tick,draw,loop,sky,compMat,finMat,fogMat,FILM,NPC,HOUSES,gH,GO,goTo,setQ,pace,PACE,get px(){return[VW,VH,dyn,load,qName]},start(){started=true;$('intro')?.remove();document.body.classList.remove('pre')},DIV,THREE,B,floorAt,LAMPS,sizeAll,get fr(){return fr},get tri(){return renderer.info.render}};
   last=performance.now();if(!window.__hold)requestAnimationFrame(loop)}
  catch(e){console.error(e);$('go').textContent='This browser could not start the 3D view';const p=document.createElement('p');p.textContent=String(e.message||e).slice(0,160);$('intro').appendChild(p)}}
 document.body.classList.add('pre');

@@ -97,7 +97,7 @@ function buildTerrain(){
    al=mix(al,rockC,steep);nn=normalize(mix(nn,rn,steep));ro=mix(ro,.92,steep);ao=mix(ao,rao,steep);
    {float mq=far*smoothstep(.38,.62,texture2D(tNoise,vWP.xz*.0031).r+.35*(gN.y-.75)+.2*(texture2D(tNoise,vWP.xz*.021).g-.5)-vWP.y*.00045);al=mix(al,vec3(.085,.10,.045)*(.7+.8*nf),mq*.85);al*=mix(1.,.80,far);}
    vec2 cu=vWP.xz*.42;if(uPom>.5&&dist<11.&&sp.r>.2){vec3 V=normalize(cameraPosition-vWP);vec2 gx=dFdx(cu),gy=dFdy(cu),st=-V.xz/max(V.y,.25)*.030*.42*(1.-smoothstep(6.,11.,dist))/10.;float ly=0.;for(int i=0;i<10;i++){if(ly>=1.-texture2DGradEXT(tCA,cu,gx,gy).a)break;cu+=st;ly+=.1;}}
-   vec4 cA=texture2D(tCA,cu),cN=texture2D(tCN,cu);vec2 c2=cN.rg*2.-1.;
+   vec4 cA=texture2D(tCA,cu),cN=texture2D(tCN,cu);{vec3 av=texture2D(tCA,cu,7.).rgb;av=mix(av,vec3(dot(av,vec3(.34)))*vec3(1.03,1.,.95),.6);cA.rgb=mix(cA.rgb,av,.42);}vec2 c2=cN.rg*2.-1.;
    al=mix(al,cA.rgb*cA.rgb*mix(.8,1.15,nz),sp.r);nn=normalize(mix(nn,normalize(gN+vec3(c2.x,0.,c2.y)*1.15),sp.r));ro=mix(ro,cN.b,sp.r);ao=mix(ao,cN.a,sp.r);
    vec4 pA=texture2D(tPA,vWP.xz*.42),pN=texture2D(tPN,vWP.xz*.42);vec2 p2=pN.rg*2.-1.;
    al=mix(al,pA.rgb*pA.rgb,sp.g);nn=normalize(mix(nn,normalize(gN+vec3(p2.x,0.,p2.y)),sp.g));ro=mix(ro,pN.b,sp.g);ao=mix(ao,pN.a,sp.g);
@@ -110,7 +110,7 @@ function buildTerrain(){
    diffuseColor.rgb=al;`)
   .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(mix(ro,.32,wet_*.6),.04,pud);')
   .replace('#include <normal_fragment_maps>','normal=normalize((viewMatrix*vec4(nn,0.)).xyz);')
-  .replace('#include <aomap_fragment>','ao=mix(ao,1.,pud);reflectedLight.indirectDiffuse*=ao;reflectedLight.indirectSpecular*=ao*ao;')
+  .replace('#include <aomap_fragment>','ao=mix(ao,1.,pud);float sv_=length(vWP.xz)<175.?1.5*skyVis(vWP,vec3(0.,1.,0.)):1.;reflectedLight.indirectDiffuse*=ao*sv_;reflectedLight.indirectSpecular*=ao*ao*sv_;')
   .replace('#include <opaque_fragment>',`if(uPudOn>.5&&pud>.01){vec2 ru=vPud.xy/vPud.w+nn.xz*.05;float near_=smoothstep(.9,.25,abs(vWP.y-uPudY));float F=.03+.97*pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),5.);
     vec3 rf=texture2D(tPud,clamp(ru,.002,.998)).rgb;outgoingLight=mix(outgoingLight,outgoingLight*.55+rf*(F*1.15+.03),pud*near_);}
    #include <opaque_fragment>`)};
