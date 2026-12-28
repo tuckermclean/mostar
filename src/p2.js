@@ -128,6 +128,40 @@ function buildTerrain(){
     vec3 rf=texture2D(tPud,clamp(ru,.002,.998)).rgb;outgoingLight=mix(outgoingLight,outgoingLight*.55+rf*(F*1.15+.03),pud*near_);}
    #include <opaque_fragment>`)};
  m.customProgramCacheKey=()=>'terrain';
+ // Keep the same surface and street map if the driver rejects the full material.
+ // A URL override also covers drivers that link the shader but render no pixels.
+ function simpleGround(){
+  m.customProgramCacheKey=()=>'terrain-simple';
+  m.onBeforeCompile=s=>{
+   patchV(s);
+   Object.assign(s.uniforms,{tGA:{value:TEX.ground.A},tCA:{value:TEX.cobble.A},
+     tPA:{value:TEX.pave.A},tSplat:{value:splat}});
+   s.fragmentShader=s.fragmentShader.replace('#include <common>',
+    '#include <common>\nvarying vec3 vWP;uniform sampler2D tGA,tCA,tPA,tSplat;')
+    .replace('#include <map_fragment>',`
+     vec2 roadUV=(vWP.xz+vec2(200.,190.))/360.;
+     vec3 weights=texture2D(tSplat,roadUV).rgb;
+     if(any(lessThan(roadUV,vec2(0.)))||any(greaterThan(roadUV,vec2(1.))))weights=vec3(0.);
+     vec2 uvG=vWP.xz*.42;
+     vec3 baseG=mix(texture2D(tGA,uvG).rgb,texture2D(tCA,uvG).rgb,weights.r);
+     baseG=mix(baseG,texture2D(tPA,uvG).rgb,weights.g);
+     diffuseColor.rgb=mix(baseG*baseG,vec3(.175,.17,.162),weights.b);
+     gSpec=.15;`);
+  };
+  m.needsUpdate=true;
+ }
+ if(new URLSearchParams(location.search).get('ground')==='simple')simpleGround();
+ else {
+  const previous=renderer.debug.onShaderError;
+  renderer.debug.onShaderError=(gl,program,vs,fs)=>{
+   if(previous)previous(gl,program,vs,fs);
+   else console.error('WebGL shader error',gl.getProgramInfoLog(program),gl.getShaderInfoLog(vs),gl.getShaderInfoLog(fs));
+   if(!gl.getShaderSource(fs)?.includes('tSplat'))return;
+   renderer.debug.onShaderError=previous;
+   console.warn('Terrain shader failed. Switching to simple ground.');
+   queueMicrotask(simpleGround);
+  };
+ }
  const C=5,per=GN/C,grp=[];
  for(let cj=0;cj<C;cj++)for(let ci=0;ci<C;ci++){const n=per+1,P=new Float32Array(n*n*3),No=new Float32Array(n*n*3),I=[];
   for(let j=0;j<n;j++)for(let i=0;i<n;i++){const gi=ci*per+i,gj=cj*per+j,k=(j*n+i)*3,H=(a,b)=>HG[clamp(b,0,GN)*(GN+1)+clamp(a,0,GN)];P[k]=GX0+gi*CELL;P[k+1]=H(gi,gj);P[k+2]=GZ0+gj*CELL;

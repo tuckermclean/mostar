@@ -236,7 +236,7 @@ function makeNoise(){const t=new THREE.WebGLRenderTarget(512,512,{generateMipmap
 /* PBR material: albedo / height / normal / roughness / occlusion from TEX, UVs in metres, rain darkens and glosses it */
 const MATS=[];
 const PBR_HEAD=`
-varying vec3 vWP;uniform float uWet,uT,uRain;uniform sampler2D tNoise,tRainH;
+varying vec3 vWP;uniform float uWet,uT,uRain;uniform sampler2D tNoise;
 vec3 pertN(vec3 eye,vec3 n,vec2 uv,vec3 m,float fd){vec3 q0=dFdx(eye),q1=dFdy(eye);vec2 s0=dFdx(uv),s1=dFdy(uv);vec3 q1p=cross(q1,n),q0p=cross(n,q0);vec3 T=q1p*s0.x+q0p*s1.x,B=q1p*s0.y+q0p*s1.y;float d=max(dot(T,T),dot(B,B));float sc=d==0.?0.:inversesqrt(d);return normalize(T*(m.x*sc)*fd+B*(m.y*sc)*fd+n*m.z);}
 vec3 wN(vec3 n){return normalize((vec4(n,0.)*viewMatrix).xyz);}
 uniform vec4 uMq,uRm,uRh;uniform float uPom;float inRm(vec3 p){vec2 d=p.xz-uRm.xy;vec2 l=abs(vec2(d.x*uRm.z-d.y*uRm.w,d.x*uRm.w+d.y*uRm.z))-uRh.xy;return smoothstep(.14,.02,max(l.x,l.y))*step(uRh.z-.2,p.y)*step(p.y,uRh.w+.05);}
@@ -248,7 +248,11 @@ float skyVis(vec3 p,vec3 n){vec4 o=skyO(p.xz+n.xz*.9);float up=p.y-o.b;float v=m
 float farRo(float r,vec2 u,float res,float b){vec2 a=dFdx(u),c=dFdy(u);float k=clamp(log2(max(1.,sqrt(max(dot(a,a),dot(c,c)))*res))*.22,0.,1.);return min(1.,sqrt(r*r+b*k));}
 // dry, dusty things hardly shine at all; polished, wet and greasy ones do
 float dull(float r,float cav){return mix(1.,.20,smoothstep(.38,.86,r))*mix(.25,1.,cav);}
-float openSky(vec3 p){return smoothstep(-.7,-.3,p.y-texture2D(tRainH,vec2((p.x+200.)/360.,(p.z+190.)/360.)).r);}
+float openSky(vec3 p){
+ ivec2 size_=textureSize(tSkyO,0);
+ ivec2 cell=clamp(ivec2((p.xz+vec2(200.,190.))/360.*vec2(size_)),ivec2(0),size_-ivec2(1));
+ return smoothstep(-.7,-.3,p.y-texelFetch(tSkyO,cell,0).a);
+}
 `;
 function patchV(s){s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;').replace('#include <project_vertex>',`#include <project_vertex>
  {vec4 w_=vec4(transformed,1.);
@@ -507,6 +511,40 @@ function buildTerrain(){
     vec3 rf=texture2D(tPud,clamp(ru,.002,.998)).rgb;outgoingLight=mix(outgoingLight,outgoingLight*.55+rf*(F*1.15+.03),pud*near_);}
    #include <opaque_fragment>`)};
  m.customProgramCacheKey=()=>'terrain';
+ // Keep the same surface and street map if the driver rejects the full material.
+ // A URL override also covers drivers that link the shader but render no pixels.
+ function simpleGround(){
+  m.customProgramCacheKey=()=>'terrain-simple';
+  m.onBeforeCompile=s=>{
+   patchV(s);
+   Object.assign(s.uniforms,{tGA:{value:TEX.ground.A},tCA:{value:TEX.cobble.A},
+     tPA:{value:TEX.pave.A},tSplat:{value:splat}});
+   s.fragmentShader=s.fragmentShader.replace('#include <common>',
+    '#include <common>\nvarying vec3 vWP;uniform sampler2D tGA,tCA,tPA,tSplat;')
+    .replace('#include <map_fragment>',`
+     vec2 roadUV=(vWP.xz+vec2(200.,190.))/360.;
+     vec3 weights=texture2D(tSplat,roadUV).rgb;
+     if(any(lessThan(roadUV,vec2(0.)))||any(greaterThan(roadUV,vec2(1.))))weights=vec3(0.);
+     vec2 uvG=vWP.xz*.42;
+     vec3 baseG=mix(texture2D(tGA,uvG).rgb,texture2D(tCA,uvG).rgb,weights.r);
+     baseG=mix(baseG,texture2D(tPA,uvG).rgb,weights.g);
+     diffuseColor.rgb=mix(baseG*baseG,vec3(.175,.17,.162),weights.b);
+     gSpec=.15;`);
+  };
+  m.needsUpdate=true;
+ }
+ if(new URLSearchParams(location.search).get('ground')==='simple')simpleGround();
+ else {
+  const previous=renderer.debug.onShaderError;
+  renderer.debug.onShaderError=(gl,program,vs,fs)=>{
+   if(previous)previous(gl,program,vs,fs);
+   else console.error('WebGL shader error',gl.getProgramInfoLog(program),gl.getShaderInfoLog(vs),gl.getShaderInfoLog(fs));
+   if(!gl.getShaderSource(fs)?.includes('tSplat'))return;
+   renderer.debug.onShaderError=previous;
+   console.warn('Terrain shader failed. Switching to simple ground.');
+   queueMicrotask(simpleGround);
+  };
+ }
  const C=5,per=GN/C,grp=[];
  for(let cj=0;cj<C;cj++)for(let ci=0;ci<C;ci++){const n=per+1,P=new Float32Array(n*n*3),No=new Float32Array(n*n*3),I=[];
   for(let j=0;j<n;j++)for(let i=0;i<n;i++){const gi=ci*per+i,gj=cj*per+j,k=(j*n+i)*3,H=(a,b)=>HG[clamp(b,0,GN)*(GN+1)+clamp(a,0,GN)];P[k]=GX0+gi*CELL;P[k+1]=H(gi,gj);P[k+2]=GZ0+gj*CELL;
@@ -1724,7 +1762,9 @@ function buildWater(){
  const rt2=new THREE.WebGLRenderTarget(1024,1024,{type:THREE.HalfFloatType,minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter,depthBuffer:false});blit(fsMat('uniform sampler2D t;void main(){gl_FragColor=texture2D(t,vec2(1.-vUv.x,vUv.y));}',{t:{value:rt.texture}}),rt2);U.tRainH.value=rt2.texture;rt.dispose();
  const sky1=new THREE.WebGLRenderTarget(1024,1024,{type:THREE.HalfFloatType,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,depthBuffer:false}),sky2=sky1.clone();
  blit(fsMat(`uniform sampler2D t,g;void main(){vec2 w=vUv*360.;float y0=texture2D(g,vUv).r+.4,v=0.,v2=0.;for(int i=0;i<16;i++){float a=float(i)*.3927+.1,m=0.,m2=0.;vec2 d=vec2(cos(a),sin(a));for(int k=0;k<12;k++){float r=.5+.32*float(k)*(1.+float(k)*.42);float h=texture2D(t,(w+d*r)/360.).r;m=max(m,(h-y0)/r);m2=max(m2,(h-y0-3.5)/r);}v+=1.-m/sqrt(1.+m*m);v2+=1.-m2/sqrt(1.+m2*m2);}gl_FragColor=vec4(v/16.,v2/16.,y0-.4,1.);}`,{t:{value:rt2.texture},g:{value:hTex}}),sky1);
- blit(fsMat(`uniform sampler2D t;void main(){vec4 s=vec4(0.);for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++)s+=texture2D(t,vUv+vec2(x,y)*1.2/1024.);gl_FragColor=s/25.;}`,{t:{value:sky1.texture}}),sky2);sky1.dispose();U.tSkyO.value=sky2.texture;
+ // Store unfiltered roof height alongside blurred sky visibility. Both use
+ // the same 1024² world grid. This saves one fragment sampler on terrain.
+ blit(fsMat(`uniform sampler2D t,roof;void main(){vec4 s=vec4(0.);for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++)s+=texture2D(t,vUv+vec2(x,y)*1.2/1024.);gl_FragColor=vec4(s.rgb/25.,texture2D(roof,vUv).r);}`,{t:{value:sky1.texture},roof:{value:rt2.texture}}),sky2);sky1.dispose();U.tSkyO.value=sky2.texture;
  // rain
  const r=rng(3),mk=(n,vs,fs,extra={})=>{const g=new THREE.InstancedBufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([-1,0,0,1,0,0,1,1,0,-1,1,0],3));g.setIndex([0,1,2,0,2,3]);const a=new Float32Array(n*4);for(let i=0;i<n*4;i++)a[i]=r();g.setAttribute('iR',new THREE.InstancedBufferAttribute(a,4));g.instanceCount=n;const m=new THREE.Mesh(g,new THREE.ShaderMaterial({uniforms:{...U,...extra},transparent:true,depthWrite:false,side:THREE.DoubleSide,vertexShader:'attribute vec4 iR;uniform float uT,uRain,uWind;uniform vec3 uCam;uniform sampler2D tRainH;varying vec2 q;varying float a;float gy(vec2 p){return texture2D(tRainH,vec2((p.x+200.)/360.,(p.y+190.)/360.)).r;}\n'+vs,fragmentShader:'uniform vec3 uAmb,uSunCol;varying vec2 q;varying float a;\n'+fs}));m.frustumCulled=false;m.layers.set(1);scene.add(m);return m};
  rainM=mk(9000,`void main(){q=position.xy;vec3 b=vec3(26.,20.,26.);vec3 v=vec3(1.6+4.*uWind,-(8.5+2.5*iR.w),.8+2.*uWind);vec3 p=mod(iR.xyz*b+v*uT-uCam,b)-b*.5+uCam;vec3 d=normalize(v),e=normalize(p-uCam),s=normalize(cross(d,e));float L=.26+.34*iR.w;float z=length(p-uCam);vec3 w=p-d*position.y*L+s*position.x*(.0026+z*.00055);a=step(iR.w*.98,uRain)*step(gy(p.xz),p.y)*step(-.0,p.y)*smoothstep(.4,1.6,z);gl_Position=a>0.?projectionMatrix*viewMatrix*vec4(w,1.):vec4(2.,2.,2.,1.);}`,`void main(){gl_FragColor=vec4(uAmb*1.3+uSunCol*.06+.004,a*.55*max(0.,1.-q.x*q.x)*max(0.,sin(q.y*3.14159)));}`);

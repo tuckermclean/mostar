@@ -136,7 +136,7 @@ function makeNoise(){const t=new THREE.WebGLRenderTarget(512,512,{generateMipmap
 /* PBR material: albedo / height / normal / roughness / occlusion from TEX, UVs in metres, rain darkens and glosses it */
 const MATS=[];
 const PBR_HEAD=`
-varying vec3 vWP;uniform float uWet,uT,uRain;uniform sampler2D tNoise,tRainH;
+varying vec3 vWP;uniform float uWet,uT,uRain;uniform sampler2D tNoise;
 vec3 pertN(vec3 eye,vec3 n,vec2 uv,vec3 m,float fd){vec3 q0=dFdx(eye),q1=dFdy(eye);vec2 s0=dFdx(uv),s1=dFdy(uv);vec3 q1p=cross(q1,n),q0p=cross(n,q0);vec3 T=q1p*s0.x+q0p*s1.x,B=q1p*s0.y+q0p*s1.y;float d=max(dot(T,T),dot(B,B));float sc=d==0.?0.:inversesqrt(d);return normalize(T*(m.x*sc)*fd+B*(m.y*sc)*fd+n*m.z);}
 vec3 wN(vec3 n){return normalize((vec4(n,0.)*viewMatrix).xyz);}
 uniform vec4 uMq,uRm,uRh;uniform float uPom;float inRm(vec3 p){vec2 d=p.xz-uRm.xy;vec2 l=abs(vec2(d.x*uRm.z-d.y*uRm.w,d.x*uRm.w+d.y*uRm.z))-uRh.xy;return smoothstep(.14,.02,max(l.x,l.y))*step(uRh.z-.2,p.y)*step(p.y,uRh.w+.05);}
@@ -148,7 +148,11 @@ float skyVis(vec3 p,vec3 n){vec4 o=skyO(p.xz+n.xz*.9);float up=p.y-o.b;float v=m
 float farRo(float r,vec2 u,float res,float b){vec2 a=dFdx(u),c=dFdy(u);float k=clamp(log2(max(1.,sqrt(max(dot(a,a),dot(c,c)))*res))*.22,0.,1.);return min(1.,sqrt(r*r+b*k));}
 // dry, dusty things hardly shine at all; polished, wet and greasy ones do
 float dull(float r,float cav){return mix(1.,.20,smoothstep(.38,.86,r))*mix(.25,1.,cav);}
-float openSky(vec3 p){return smoothstep(-.7,-.3,p.y-texture2D(tRainH,vec2((p.x+200.)/360.,(p.z+190.)/360.)).r);}
+float openSky(vec3 p){
+ ivec2 size_=textureSize(tSkyO,0);
+ ivec2 cell=clamp(ivec2((p.xz+vec2(200.,190.))/360.*vec2(size_)),ivec2(0),size_-ivec2(1));
+ return smoothstep(-.7,-.3,p.y-texelFetch(tSkyO,cell,0).a);
+}
 `;
 function patchV(s){s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;').replace('#include <project_vertex>',`#include <project_vertex>
  {vec4 w_=vec4(transformed,1.);
