@@ -24,16 +24,108 @@ function makeWorld(seed=1978){
  w.pay=(a,b,din)=>{if((a.purse||0)<din)return false;a.purse-=din;b.purse=(b.purse||0)+din;w.dirty=1;return true};
  w.buy=(p,th,at)=>{const s=w.get(th.owner);if(!s||th.held||!w.pay(p,s,th.price))return null;th.owner=p.id;th.held=p.id;return w.act('bought',{who:p.id,to:s.id,at:at||th.at,see:9,loud:4,big:.3,data:{thing:th.id,type:th.type,price:th.price}})};
  /* Whose is it? Every thing has an owner. Taking changes who holds it, not whose it is; only buying, giving or a gift changes that. */
- w.take=(p,th,at,o={})=>{th.held=p.id;const lent=th.lent&&th.lent.to==p.id&&w.now<th.lent.till;if(th.owner==p.id||lent)return null;th.taken={by:p.id,t:w.now,known:0};w.dirty=1;return w.act('took',{who:p.id,to:th.owner,at,see:o.see??18,loud:o.loud??5,big:.62,data:{thing:th.id,type:th.type,price:th.price}})};
- w.giveBack=(p,th,at)=>{th.held=null;const late=th.taken;th.taken=null;w.dirty=1;if(!late)return null;const e=w.act('returned',{who:p.id,to:th.owner,at,see:14,loud:4,big:.4,data:{thing:th.id,type:th.type,known:late.known}}),o=w.get(th.owner);if(o){w.remember(o,e,'saw',.4);w.bond(o,p,late.known?.12:.04)}return e};
+ // Recognising a face and being introduced are separate. Only a direct sighting
+ // can create this association. Keep it when the short event log rolls over.
+ w.seeTheft=(observer,th)=>{
+  const theft=th.taken,actor=theft&&w.get(theft.by);
+  if(!actor||actor===observer)return;
+  const seen=theft.seen??=[];
+  if(seen.includes(observer.id))return;
+  seen.push(observer.id);
+  const owner=observer.id===th.owner;
+  if(owner)theft.known=1;
+  (observer.faces??={})[actor.id]={at:w.now,thing:th.id};
+  observer.touched=1;
+  w.bond(observer,actor,owner||observer.kin?.includes(th.owner)?-.62:-.22);
+  w.dirty=1;
+ };
+ w.recentTheft=(observer,actor)=>{
+  const face=observer.faces?.[actor.id];
+  return !!face&&(w.now-face.at+365*1440)%(365*1440)<1440;
+ };
+ w.waryOf=(observer,actor)=>!!observer.faces?.[actor.id]&&
+  (w.recentTheft(observer,actor)||w.bond(observer,actor)<=.10);
+ // Only the first greeting per day helps repair a strained relationship.
+ w.greet=(observer,actor)=>{
+  const wary=w.waryOf(observer,actor);
+  if(wary){
+   const face=observer.faces[actor.id],day=Math.floor(w.now/1440);
+   if(w.recentTheft(observer,actor)||face.lastGreeting===day)return;
+   face.lastGreeting=day;
+  }
+  w.bond(observer,actor,.06);
+  observer.touched=w.dirty=1;
+ };
+ w.canLend=(owner,borrower,th)=>{
+  if(th.owner!==owner.id||th.held||th.taken||w.waryOf(owner,borrower))return false;
+  if(th.lent&&w.now<th.lent.till)return false;
+  const b=w.bond(owner,borrower);
+  return b>.10||owner.kind_>.62&&b>-.1;
+ };
+ w.take=(p,th,at,o={})=>{
+  th.held=p.id;
+  const lent=th.lent&&th.lent.to==p.id&&w.now<th.lent.till;
+  if(th.owner==p.id||lent)return null;
+  th.taken={by:p.id,t:w.now,known:0};
+  w.dirty=1;
+  const e=w.act('took',{who:p.id,to:th.owner,at,see:o.see??18,loud:o.loud??5,big:.62,data:{thing:th.id,type:th.type,price:th.price}});
+  th.taken.ev=e.id;
+  for(const id of e.wit){
+   const observer=w.get(id);
+   if(observer.mem.some(m=>m.e===e.id&&m.how==='saw'))w.seeTheft(observer,th);
+  }
+  return e;
+ };
+ w.giveBack=(p,th,at)=>{
+  th.held=null;
+  const late=th.taken;
+  th.taken=null;
+  w.dirty=1;
+  if(!late)return null;
+  const e=w.act('returned',{who:p.id,to:th.owner,at,see:14,loud:4,big:.4,data:{thing:th.id,type:th.type,known:late.known}});
+  const owner=w.get(th.owner);
+  if(owner&&late.known){
+   // act() already recorded actual witnesses. A distant owner hears about the return.
+   if(!e.wit.includes(owner.id))w.remember(owner,e,'told',.4);
+   if(late.seen?.includes(owner.id)&&late.by===p.id)w.bond(owner,p,.12);
+  }
+  return e;
+ };
  w.knows=(p,verb,who,to)=>(p.mem||[]).find(m=>m.verb==verb&&m.who==who&&(to===undefined||w.event(m.e)?.to==to)&&w.hold(m)>.03);
  // what the town makes of someone: the feelings of those who have any
  w.standing=id=>{let n=0,s=0;for(const p of w.ents.values())if(p.kind=='person'&&p.id!=id&&p.bonds&&p.bonds[id]){n++;s+=p.bonds[id]}const a=n?s/Math.sqrt(n):0;return{n,a,word:!n?'Nobody knows you yet':a<-1.2?'Mothers call their children in when you pass':a<-.4?'People keep a hand on their purse':a<.25?'A few people know your face':a<.9?'You are greeted in the street':'They speak well of you in the bazaar'}};
  // goals are data too: progress is worked out from the world, not stored as a finished flag
  w.goalDone=(p,g)=>g.k=='save'?(p.purse||0)>=g.need:g.k=='see'?!!w.recall(p,m=>m.verb==g.verb&&m.how=='saw',0):false;
  // only what differs from the generated town is saved
- w.save=()=>{const o={v:1,now:w.now,n:w.n,log:w.log,p:{}};for(const e of w.ents.values()){const q={};if(e.mem&&e.mem.length)q.mem=e.mem;if(e.bonds&&e.touched)q.bonds=e.bonds;if(e.purse!==undefined&&e.purse!==e.purse0)q.purse=e.purse;if(e.met)q.met=e.met;if(e.kind=='thing'&&(e.held||e.owner!=e.owner0))q.held=e.held||null,q.owner=e.owner;if(e.taken)q.taken=e.taken;if(e.lent)q.lent=e.lent;if(e.sv)q.sv=e.sv;if(e.feats)q.feats=e.feats;if(Object.keys(q).length)o.p[e.id]=q}w.dirty=0;return o};
- w.load=o=>{if(!o||o.v!=1)return false;if(o.now>w.now)w.now=o.now;w.n=o.n;w.log=o.log||[];for(const id in o.p){const e=w.get(id);if(e)Object.assign(e,o.p[id])}return true};
+ w.save=()=>{const o={v:1,now:w.now,n:w.n,log:w.log,p:{}};for(const e of w.ents.values()){const q={};if(e.mem&&e.mem.length)q.mem=e.mem;if(e.bonds&&e.touched)q.bonds=e.bonds;if(e.faces)q.faces=e.faces;if(e.purse!==undefined&&e.purse!==e.purse0)q.purse=e.purse;if(e.met)q.met=e.met;if(e.kind=='thing'&&(e.held||e.owner!=e.owner0))q.held=e.held||null,q.owner=e.owner;if(e.taken)q.taken=e.taken;if(e.lent)q.lent=e.lent;if(e.pursuit)q.pursuit=e.pursuit;if(e.sv)q.sv=e.sv;if(e.feats)q.feats=e.feats;if(Object.keys(q).length)o.p[e.id]=q}w.dirty=0;return o};
+ w.load=o=>{
+  if(!o||o.v!=1)return false;
+  if(o.now>w.now)w.now=o.now;
+  w.n=o.n;w.log=o.log||[];
+  for(const id in o.p){
+   const p=w.get(id);
+   if(!p)continue;
+   Object.assign(p,o.p[id]);
+   if(o.p[id].bonds)p.touched=1;
+  }
+  // Older saves can still have an eyewitness account. Never infer a face
+  // from a report, or replay the bond penalty on each reload.
+  for(const p of w.all('person')){
+   if(p.faces)continue;
+   for(const m of p.mem||[]){
+    if(m.verb!=='took'||m.how!=='saw')continue;
+    const e=w.event(m.e),item=w.get(e?.data?.thing);
+    if(!item||e.who!==m.who)continue;
+    const faces=p.faces??={};
+    if(!faces[m.who]||faces[m.who].at<m.t)faces[m.who]={at:m.t,thing:item.id};
+    if(item.taken?.ev===e.id){
+     const seen=item.taken.seen??=[];
+     if(!seen.includes(p.id))seen.push(p.id);
+    }
+   }
+  }
+  return true;
+ };
  return w}
 
 /* The people of the town. Each is generated from the seed and their id, so they are the same person on every visit. */

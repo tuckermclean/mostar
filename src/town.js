@@ -102,20 +102,20 @@ function stepTrip(n,dt,t,P,env){const T=n.trip;const wet=env.rain>.25&&!(n.sd%.1
 /* 6. Keeping to the plan */
 const CLK={doy:-1,min:0,t:0};
 function actAt(n){const L=n.plan;let i=0;while(i<L.length-1&&L[i+1].t<=S.min)i++;return i}
-function nextAct(n,i){n.pi=i;n.nt=n.plan[i+1]?n.plan[i+1].t:1e9;const a=n.plan[i];if(n.rainHome&&LEIS.has(a.k)&&a.k!='visit'){if(n.here!=n.home&&n.goal!=n.home)setOut(n,{k:'home',pl:n.home});return}setOut(n,a)}
+function nextAct(n,i){n.pi=i;n.nt=n.plan[i+1]?n.plan[i+1].t:1e9;const a=n.plan[i];if(n.rainHome&&LEIS.has(a.k)&&a.k!='visit'){if(n.here!=n.home&&n.goal!=n.home)setOut(n,{k:'home',pl:n.home});return}if(!tryGoal(n,a))setOut(n,a)}
 function keepPlan(n,env){if(n.trip&&n.goal.k!='mosque'&&n.mq&&n.nt>S.min)return;const h=n.here;
  if(h&&h.k=='mosque'){const e=n.act.e;if(SV.ev==e&&SV.t<e.seq.dur+leaveAfter(n,e)*60)return;n.mq=1;nextAct(n,Math.min(n.plan.length-1,n.pi+1));return}
  if(n.mode=='dive'&&n.st!='stand')return;
  if(S.min>=n.nt){if(n.mode=='dive'){if(n.t>10)return;n.z=1.2;n.y=deckY(0);n.here=null}let i=n.pi;while(i<n.plan.length-1&&n.plan[i+1].t<=S.min)i++;nextAct(n,i);return}
  const w=env.rain>.35&&!n.trunks0;if(w&&!n.rainHome){n.rainHome=1+n.sd*0;if(n.act&&LEIS.has(n.act.k)&&n.act.k!='visit'&&n.sd%.1>.03&&!(h&&h.k=='cafe'))setOut(n,{k:'home',pl:n.home})}else if(env.rain<.12&&n.rainHome){n.rainHome=0;const a=n.plan[n.pi];if(a&&LEIS.has(a.k)&&n.here==n.home&&n.nt-S.min>12)setOut(n,a)}}
 // the clock was set, the page was opened, or a day began: everyone is where their plan puts them, some of them on the way
-function placeAll(){for(const p of PL.cafe.concat(PL.bench,PL.swim))p.by=null;for(const s of SHOPS)s.cust=0;for(const e of prayers(S.doy))e.slots=null;
+function placeAll(){for(const n of NPC)endOuting(n,true);for(const p of PL.cafe.concat(PL.bench,PL.swim))p.by=null;for(const s of SHOPS)s.cust=0;for(const e of prayers(S.doy))e.slots=null;
  const L=NPC.map(n=>{n.plan=planFor(n,S.doy);n.task=n.chat=null;n.talk=0;n.trip=null;n.rainHome=0;n.mq=0;delete n.play;n.mode='spot';n.goal=null;if(n.pose0!==undefined)n.pose0=undefined;const i=actAt(n);n.pi=i;n.nt=n.plan[i+1]?n.plan[i+1].t:1e9;return[n,i]});
  for(const s of SHOPS)s.open=!!(s.who&&s.who.plan[s.who.pi].k=='work');
  for(const[n,i]of L){const a=n.plan[i],pr=n.plan[i-1];n.act=a;let from=n.home;if(pr&&!pr.pl.spec)from=pr.pl;else if(pr&&pr.k=='mosque'){from=place('here',24,-134.6);from.ways={pts:[[33,-128.6],[36.8,-127.5],[39,-127.5]],s:onSeg(39,-127.5)}}else if(pr&&pr.pl.spec){from=place('here',pr.pl.x+(n.sd-.5)*6,pr.pl.z+(n.sd*7%1-.5)*4);from.ways={pts:[],s:onSeg(from.x,from.z)}}if(n.trunks)setDress(n,false);n.here=null;const to=claim(n,a)||n.home;n.goal=to;const ds=(S.min-a.t)*60*n.sp;const quick=Math.hypot(to.x-from.x,to.z-from.z);if(i&&ds<quick*2.6){const W0=walkWay(from,to,n.off),len=lenOf(W0);if(ds<len){n.x=from.x;n.z=from.z;n.y=from.y??floorAt(from.x,from.z);n.out=true;n.sit=0;n.pose=0;n.am=1;n.mode='walk';n.trip={p:W0,i:1,L:len,done:0};carry(n,ds);continue}}arrive(n)}
  CLK.doy=S.doy;CLK.min=S.min;stepShops(1)}
 function townClock(dt){const jumped=S.doy!=CLK.doy&&!(S.doy==CLK.doy%365+1&&S.min<8&&CLK.min>1425)||S.doy==CLK.doy&&(S.min<CLK.min-.01||S.min-CLK.min>Math.max(4,S.rate*dt*3+1));if(jumped){placeAll();return}
- if(S.doy!=CLK.doy){for(const n of NPC){n.plan=planFor(n,S.doy);n.pi=0;n.nt=n.plan[1]?n.plan[1].t:1e9;if(n.here!=n.home&&n.goal!=n.home&&n.act?.k!='patrol'&&!(n.here&&n.here.k=='mosque'))setOut(n,n.plan[0])}}CLK.doy=S.doy;CLK.min=S.min}
+ if(S.doy!=CLK.doy){for(const n of NPC){endOuting(n,true);n.plan=planFor(n,S.doy);n.pi=0;n.nt=n.plan[1]?n.plan[1].t:1e9;if(n.here!=n.home&&n.goal!=n.home&&n.act?.k!='patrol'&&!(n.here&&n.here.k=='mosque'))setOut(n,n.plan[0])}}CLK.doy=S.doy;CLK.min=S.min}
 /* 7. Shops open when someone is there to open them */
 const SHOPS=[];let SHUT=null,shopT=0;
 function shopsReady(){for(const h of HOUSES)if(h.shop)SHOPS.push({h,e:h.shop,open:false,cust:0,who:null});const sv=B.d,m0=B.m.clone();B.d={};B.m.identity();

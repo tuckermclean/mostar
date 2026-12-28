@@ -236,7 +236,7 @@ function makeNoise(){const t=new THREE.WebGLRenderTarget(512,512,{generateMipmap
 /* PBR material: albedo / height / normal / roughness / occlusion from TEX, UVs in metres, rain darkens and glosses it */
 const MATS=[];
 const PBR_HEAD=`
-varying vec3 vWP;uniform float uWet,uT,uRain;uniform sampler2D tNoise,tRainH;
+varying vec3 vWP;uniform float uWet,uT,uRain;uniform sampler2D tNoise;
 vec3 pertN(vec3 eye,vec3 n,vec2 uv,vec3 m,float fd){vec3 q0=dFdx(eye),q1=dFdy(eye);vec2 s0=dFdx(uv),s1=dFdy(uv);vec3 q1p=cross(q1,n),q0p=cross(n,q0);vec3 T=q1p*s0.x+q0p*s1.x,B=q1p*s0.y+q0p*s1.y;float d=max(dot(T,T),dot(B,B));float sc=d==0.?0.:inversesqrt(d);return normalize(T*(m.x*sc)*fd+B*(m.y*sc)*fd+n*m.z);}
 vec3 wN(vec3 n){return normalize((vec4(n,0.)*viewMatrix).xyz);}
 uniform vec4 uMq,uRm,uRh;uniform float uPom;float inRm(vec3 p){vec2 d=p.xz-uRm.xy;vec2 l=abs(vec2(d.x*uRm.z-d.y*uRm.w,d.x*uRm.w+d.y*uRm.z))-uRh.xy;return smoothstep(.14,.02,max(l.x,l.y))*step(uRh.z-.2,p.y)*step(p.y,uRh.w+.05);}
@@ -248,7 +248,11 @@ float skyVis(vec3 p,vec3 n){vec4 o=skyO(p.xz+n.xz*.9);float up=p.y-o.b;float v=m
 float farRo(float r,vec2 u,float res,float b){vec2 a=dFdx(u),c=dFdy(u);float k=clamp(log2(max(1.,sqrt(max(dot(a,a),dot(c,c)))*res))*.22,0.,1.);return min(1.,sqrt(r*r+b*k));}
 // dry, dusty things hardly shine at all; polished, wet and greasy ones do
 float dull(float r,float cav){return mix(1.,.20,smoothstep(.38,.86,r))*mix(.25,1.,cav);}
-float openSky(vec3 p){return smoothstep(-.7,-.3,p.y-texture2D(tRainH,vec2((p.x+200.)/360.,(p.z+190.)/360.)).r);}
+float openSky(vec3 p){
+ ivec2 size_=textureSize(tSkyO,0);
+ ivec2 cell=clamp(ivec2((p.xz+vec2(200.,190.))/360.*vec2(size_)),ivec2(0),size_-ivec2(1));
+ return smoothstep(-.7,-.3,p.y-texelFetch(tSkyO,cell,0).a);
+}
 `;
 function patchV(s){s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;').replace('#include <project_vertex>',`#include <project_vertex>
  {vec4 w_=vec4(transformed,1.);
@@ -309,16 +313,108 @@ function makeWorld(seed=1978){
  w.pay=(a,b,din)=>{if((a.purse||0)<din)return false;a.purse-=din;b.purse=(b.purse||0)+din;w.dirty=1;return true};
  w.buy=(p,th,at)=>{const s=w.get(th.owner);if(!s||th.held||!w.pay(p,s,th.price))return null;th.owner=p.id;th.held=p.id;return w.act('bought',{who:p.id,to:s.id,at:at||th.at,see:9,loud:4,big:.3,data:{thing:th.id,type:th.type,price:th.price}})};
  /* Whose is it? Every thing has an owner. Taking changes who holds it, not whose it is; only buying, giving or a gift changes that. */
- w.take=(p,th,at,o={})=>{th.held=p.id;const lent=th.lent&&th.lent.to==p.id&&w.now<th.lent.till;if(th.owner==p.id||lent)return null;th.taken={by:p.id,t:w.now,known:0};w.dirty=1;return w.act('took',{who:p.id,to:th.owner,at,see:o.see??18,loud:o.loud??5,big:.62,data:{thing:th.id,type:th.type,price:th.price}})};
- w.giveBack=(p,th,at)=>{th.held=null;const late=th.taken;th.taken=null;w.dirty=1;if(!late)return null;const e=w.act('returned',{who:p.id,to:th.owner,at,see:14,loud:4,big:.4,data:{thing:th.id,type:th.type,known:late.known}}),o=w.get(th.owner);if(o){w.remember(o,e,'saw',.4);w.bond(o,p,late.known?.12:.04)}return e};
+ // Recognising a face and being introduced are separate. Only a direct sighting
+ // can create this association. Keep it when the short event log rolls over.
+ w.seeTheft=(observer,th)=>{
+  const theft=th.taken,actor=theft&&w.get(theft.by);
+  if(!actor||actor===observer)return;
+  const seen=theft.seen??=[];
+  if(seen.includes(observer.id))return;
+  seen.push(observer.id);
+  const owner=observer.id===th.owner;
+  if(owner)theft.known=1;
+  (observer.faces??={})[actor.id]={at:w.now,thing:th.id};
+  observer.touched=1;
+  w.bond(observer,actor,owner||observer.kin?.includes(th.owner)?-.62:-.22);
+  w.dirty=1;
+ };
+ w.recentTheft=(observer,actor)=>{
+  const face=observer.faces?.[actor.id];
+  return !!face&&(w.now-face.at+365*1440)%(365*1440)<1440;
+ };
+ w.waryOf=(observer,actor)=>!!observer.faces?.[actor.id]&&
+  (w.recentTheft(observer,actor)||w.bond(observer,actor)<=.10);
+ // Only the first greeting per day helps repair a strained relationship.
+ w.greet=(observer,actor)=>{
+  const wary=w.waryOf(observer,actor);
+  if(wary){
+   const face=observer.faces[actor.id],day=Math.floor(w.now/1440);
+   if(w.recentTheft(observer,actor)||face.lastGreeting===day)return;
+   face.lastGreeting=day;
+  }
+  w.bond(observer,actor,.06);
+  observer.touched=w.dirty=1;
+ };
+ w.canLend=(owner,borrower,th)=>{
+  if(th.owner!==owner.id||th.held||th.taken||w.waryOf(owner,borrower))return false;
+  if(th.lent&&w.now<th.lent.till)return false;
+  const b=w.bond(owner,borrower);
+  return b>.10||owner.kind_>.62&&b>-.1;
+ };
+ w.take=(p,th,at,o={})=>{
+  th.held=p.id;
+  const lent=th.lent&&th.lent.to==p.id&&w.now<th.lent.till;
+  if(th.owner==p.id||lent)return null;
+  th.taken={by:p.id,t:w.now,known:0};
+  w.dirty=1;
+  const e=w.act('took',{who:p.id,to:th.owner,at,see:o.see??18,loud:o.loud??5,big:.62,data:{thing:th.id,type:th.type,price:th.price}});
+  th.taken.ev=e.id;
+  for(const id of e.wit){
+   const observer=w.get(id);
+   if(observer.mem.some(m=>m.e===e.id&&m.how==='saw'))w.seeTheft(observer,th);
+  }
+  return e;
+ };
+ w.giveBack=(p,th,at)=>{
+  th.held=null;
+  const late=th.taken;
+  th.taken=null;
+  w.dirty=1;
+  if(!late)return null;
+  const e=w.act('returned',{who:p.id,to:th.owner,at,see:14,loud:4,big:.4,data:{thing:th.id,type:th.type,known:late.known}});
+  const owner=w.get(th.owner);
+  if(owner&&late.known){
+   // act() already recorded actual witnesses. A distant owner hears about the return.
+   if(!e.wit.includes(owner.id))w.remember(owner,e,'told',.4);
+   if(late.seen?.includes(owner.id)&&late.by===p.id)w.bond(owner,p,.12);
+  }
+  return e;
+ };
  w.knows=(p,verb,who,to)=>(p.mem||[]).find(m=>m.verb==verb&&m.who==who&&(to===undefined||w.event(m.e)?.to==to)&&w.hold(m)>.03);
  // what the town makes of someone: the feelings of those who have any
  w.standing=id=>{let n=0,s=0;for(const p of w.ents.values())if(p.kind=='person'&&p.id!=id&&p.bonds&&p.bonds[id]){n++;s+=p.bonds[id]}const a=n?s/Math.sqrt(n):0;return{n,a,word:!n?'Nobody knows you yet':a<-1.2?'Mothers call their children in when you pass':a<-.4?'People keep a hand on their purse':a<.25?'A few people know your face':a<.9?'You are greeted in the street':'They speak well of you in the bazaar'}};
  // goals are data too: progress is worked out from the world, not stored as a finished flag
  w.goalDone=(p,g)=>g.k=='save'?(p.purse||0)>=g.need:g.k=='see'?!!w.recall(p,m=>m.verb==g.verb&&m.how=='saw',0):false;
  // only what differs from the generated town is saved
- w.save=()=>{const o={v:1,now:w.now,n:w.n,log:w.log,p:{}};for(const e of w.ents.values()){const q={};if(e.mem&&e.mem.length)q.mem=e.mem;if(e.bonds&&e.touched)q.bonds=e.bonds;if(e.purse!==undefined&&e.purse!==e.purse0)q.purse=e.purse;if(e.met)q.met=e.met;if(e.kind=='thing'&&(e.held||e.owner!=e.owner0))q.held=e.held||null,q.owner=e.owner;if(e.taken)q.taken=e.taken;if(e.lent)q.lent=e.lent;if(e.sv)q.sv=e.sv;if(e.feats)q.feats=e.feats;if(Object.keys(q).length)o.p[e.id]=q}w.dirty=0;return o};
- w.load=o=>{if(!o||o.v!=1)return false;if(o.now>w.now)w.now=o.now;w.n=o.n;w.log=o.log||[];for(const id in o.p){const e=w.get(id);if(e)Object.assign(e,o.p[id])}return true};
+ w.save=()=>{const o={v:1,now:w.now,n:w.n,log:w.log,p:{}};for(const e of w.ents.values()){const q={};if(e.mem&&e.mem.length)q.mem=e.mem;if(e.bonds&&e.touched)q.bonds=e.bonds;if(e.faces)q.faces=e.faces;if(e.purse!==undefined&&e.purse!==e.purse0)q.purse=e.purse;if(e.met)q.met=e.met;if(e.kind=='thing'&&(e.held||e.owner!=e.owner0))q.held=e.held||null,q.owner=e.owner;if(e.taken)q.taken=e.taken;if(e.lent)q.lent=e.lent;if(e.pursuit)q.pursuit=e.pursuit;if(e.sv)q.sv=e.sv;if(e.feats)q.feats=e.feats;if(Object.keys(q).length)o.p[e.id]=q}w.dirty=0;return o};
+ w.load=o=>{
+  if(!o||o.v!=1)return false;
+  if(o.now>w.now)w.now=o.now;
+  w.n=o.n;w.log=o.log||[];
+  for(const id in o.p){
+   const p=w.get(id);
+   if(!p)continue;
+   Object.assign(p,o.p[id]);
+   if(o.p[id].bonds)p.touched=1;
+  }
+  // Older saves can still have an eyewitness account. Never infer a face
+  // from a report, or replay the bond penalty on each reload.
+  for(const p of w.all('person')){
+   if(p.faces)continue;
+   for(const m of p.mem||[]){
+    if(m.verb!=='took'||m.how!=='saw')continue;
+    const e=w.event(m.e),item=w.get(e?.data?.thing);
+    if(!item||e.who!==m.who)continue;
+    const faces=p.faces??={};
+    if(!faces[m.who]||faces[m.who].at<m.t)faces[m.who]={at:m.t,thing:item.id};
+    if(item.taken?.ev===e.id){
+     const seen=item.taken.seen??=[];
+     if(!seen.includes(p.id))seen.push(p.id);
+    }
+   }
+  }
+  return true;
+ };
  return w}
 
 /* The people of the town. Each is generated from the seed and their id, so they are the same person on every visit. */
@@ -377,6 +473,125 @@ function tellMemory(w,p,m,you='you'){const e=w.event(m.e);if(!e)return null;cons
  if(e.verb=='drove_at'&&mine)return['Polako s tim autom! Ovdje se živi.','Slow down in that car! People live here.'];
  if(e.verb=='swam'&&mine)return['Mokri se ne sjeda na moju stolicu.','No sitting on my chair while you’re wet.'];
  return null}
+/* The planner has no map, player, timetable of other people or list of future events.
+   Providers describe possible outcomes. Only the World can confirm them. */
+function makePursuit(w) {
+  const day=()=>Math.floor(w.now/1440);
+  const state=p=>p.pursuit||(p.pursuit={});
+  const report=(type,p,detail={})=>api.observe?.(type,p,detail);
+  const unmet=p=>(p.goals||[]).filter(g=>!w.goalDone(p,g));
+  const recent=(m,e)=>m.t<=w.now && e && e.t<=w.now && w.now-e.t<7*1440 && w.hold(m)>.08;
+
+  // One tip per verb, favoring strong memories around this time.
+  function leads(p) {
+    const wants=unmet(p).filter(g=>g.k==='see');
+    if(!wants.length)return [];
+    const best=new Map();
+    for(const m of p.mem) {
+      if(!wants.some(g=>g.verb===m.verb))continue;
+      const e=w.event(m.e);
+      if(!recent(m,e))continue;
+      const delta=(w.now-e.t)%1440;
+      const offset=Math.min(delta,1440-delta);
+      if(offset>180)continue;
+      const quality=(.55+w.hold(m)*.6)*(1-offset/240);
+      const prev=best.get(m.verb);
+      if(!prev||quality>prev.quality)
+        best.set(m.verb,{verb:m.verb,at:e.at.slice(),source:m.how,event:e.id,quality,duration:5});
+    }
+    return [...best.values()];
+  }
+
+  // After a first-hand success, some residents want to tell a particular friend.
+  // Store a reference, never a copy of the global event or an invented encounter.
+  function followUp(e) {
+    if(!api.enabled||!api.social)return;
+    for(const id of e.wit) {
+      const p=w.get(id);
+      if(!p.goals?.some(g=>g.k==='see'&&g.verb===e.verb)||
+         !p.mem.some(m=>m.e===e.id&&m.how==='saw'))continue;
+      const s=state(p);
+      if(s.shared?.includes(e.verb)||s.pending)continue;
+      const to=Object.keys(p.bonds).find(k=>p.bonds[k]>.25&&k!==e.who&&w.get(k)?.kind==='person');
+      if(!to)continue;
+      s.pending={event:e.id,to,verb:e.verb};
+      report('followUp',p,s.pending);
+    }
+  }
+  (w.on['*']??=[]).push(followUp);
+
+  // Directed questions in a real encounter. Only share an actual memory.
+  function exchange(speaker,listener) {
+    const s=speaker.pursuit, next=s?.pending;
+    if(next){
+      const m=speaker.mem.find(x=>x.e===next.event);
+      if(!m||!recent(m,w.event(next.event))){
+        delete s.pending;
+        w.dirty=1;
+      }else if(next.to===listener.id){
+        if(!listener.mem.some(x=>x.e===m.e)) {
+          w.remember(listener,w.event(m.e),'told',w.hold(m)*.75,speaker.id);
+          report('shared',speaker,next);
+        }else report('alreadyKnew',speaker,next);
+        (s.shared??=[]).push(next.verb);
+        delete s.pending;
+        w.dirty=1;
+        return;
+      }
+    }
+    const wants=unmet(listener).filter(g=>g.k==='see');
+    if(!wants.length)return;
+    const m=w.recall(speaker,(m,e)=>recent(m,e)&&wants.some(g=>g.verb===m.verb)
+      && m.who!==listener.id && !listener.mem.some(q=>q.e===m.e),.12);
+    if(!m)return;
+    w.remember(listener,w.event(m.e),'told',w.hold(m)*.75,speaker.id);
+    report('tip',listener,{from:speaker.id,event:m.e});
+  }
+
+  // Goal kinds describe utility, not places or scripts. A person can have several.
+  const value={
+    see:(p,g,o)=>o.verb===g.verb ? (.6+p.curious)*o.quality : 0,
+    save:(p,g,o)=>o.pay>0 ? .65+Math.min(1,o.pay/(g.need-p.purse)) : 0
+  };
+  function choose(p,offers,minutes) {
+    let best=null,score=.18;
+    for(const g of unmet(p)){
+      const history=p.pursuit?.attempts?.[JSON.stringify(g)];
+      if(history && w.now>=history.at && w.now-history.at<120)continue;
+      for(const o of offers) {
+        if(!(o.travel>=0 && o.duration>0 && o.travel+o.duration<=minutes))continue;
+        const benefit=value[g.k]?.(p,g,o)||0;
+        const u=(g.weight??1)*benefit-.03*o.travel-.04*(history?.misses||0);
+        if(u>score){best={...o,goal:g,score:u};score=u}
+      }
+    }
+    return best;
+  }
+
+  function finish(p,choice,progress=false) {
+    const s=state(p), key=JSON.stringify(choice.goal);
+    const attempts=s.attempts||(s.attempts={});
+    const success=progress||w.goalDone(p,choice.goal);
+    attempts[key]={at:w.now,misses:success?0:Math.min(4,1+(attempts[key]?.misses||0))};
+    w.dirty=1;
+    report(success?'progress':'miss',p,choice);
+  }
+
+  const available=p=>p.pursuit?.shiftDay!==day();
+  // Never spend the keeper's last working capital on casual help.
+  const funded=(owner,pay)=>owner.purse-pay>=.75*(owner.purse0||0);
+  function settle(p,job,worked) {
+    const owner=w.get(job.employer);
+    if(!owner||owner===p||!available(owner)||!available(p)||!(worked>=job.duration&&job.duration>0)
+       ||!Number.isSafeInteger(job.pay)||job.pay<=0||!funded(owner,job.pay)||!w.pay(owner,p,job.pay))return false;
+    state(owner).shiftDay=state(p).shiftDay=day();
+    w.act('worked',{who:p.id,to:owner.id,at:p.at.slice(),see:6,loud:2,big:.16,data:{pay:job.pay}});
+    report('paid',p,job);
+    return true;
+  }
+  const api={leads,choose,exchange,finish,settle,available,funded,report,invites:true,enabled:true,social:true,observe:null};
+  return api;
+}
 /* ───────── 2. The lie of the land: Neretva gorge, Radobolja stream, streets ─────────
    x = east, z = south, y = metres above the summer river. The Neretva runs north to south; plan is condensed, bridge is 1:1. */
 const GX0=-200,GZ0=-190,GS=360,GN=300,CELL=GS/GN;
@@ -507,6 +722,40 @@ function buildTerrain(){
     vec3 rf=texture2D(tPud,clamp(ru,.002,.998)).rgb;outgoingLight=mix(outgoingLight,outgoingLight*.55+rf*(F*1.15+.03),pud*near_);}
    #include <opaque_fragment>`)};
  m.customProgramCacheKey=()=>'terrain';
+ // Keep the same surface and street map if the driver rejects the full material.
+ // A URL override also covers drivers that link the shader but render no pixels.
+ function simpleGround(){
+  m.customProgramCacheKey=()=>'terrain-simple';
+  m.onBeforeCompile=s=>{
+   patchV(s);
+   Object.assign(s.uniforms,{tGA:{value:TEX.ground.A},tCA:{value:TEX.cobble.A},
+     tPA:{value:TEX.pave.A},tSplat:{value:splat}});
+   s.fragmentShader=s.fragmentShader.replace('#include <common>',
+    '#include <common>\nvarying vec3 vWP;uniform sampler2D tGA,tCA,tPA,tSplat;')
+    .replace('#include <map_fragment>',`
+     vec2 roadUV=(vWP.xz+vec2(200.,190.))/360.;
+     vec3 weights=texture2D(tSplat,roadUV).rgb;
+     if(any(lessThan(roadUV,vec2(0.)))||any(greaterThan(roadUV,vec2(1.))))weights=vec3(0.);
+     vec2 uvG=vWP.xz*.42;
+     vec3 baseG=mix(texture2D(tGA,uvG).rgb,texture2D(tCA,uvG).rgb,weights.r);
+     baseG=mix(baseG,texture2D(tPA,uvG).rgb,weights.g);
+     diffuseColor.rgb=mix(baseG*baseG,vec3(.175,.17,.162),weights.b);
+     gSpec=.15;`);
+  };
+  m.needsUpdate=true;
+ }
+ if(new URLSearchParams(location.search).get('ground')==='simple')simpleGround();
+ else {
+  const previous=renderer.debug.onShaderError;
+  renderer.debug.onShaderError=(gl,program,vs,fs)=>{
+   if(previous)previous(gl,program,vs,fs);
+   else console.error('WebGL shader error',gl.getProgramInfoLog(program),gl.getShaderInfoLog(vs),gl.getShaderInfoLog(fs));
+   if(!gl.getShaderSource(fs)?.includes('tSplat'))return;
+   renderer.debug.onShaderError=previous;
+   console.warn('Terrain shader failed. Switching to simple ground.');
+   queueMicrotask(simpleGround);
+  };
+ }
  const C=5,per=GN/C,grp=[];
  for(let cj=0;cj<C;cj++)for(let ci=0;ci<C;ci++){const n=per+1,P=new Float32Array(n*n*3),No=new Float32Array(n*n*3),I=[];
   for(let j=0;j<n;j++)for(let i=0;i<n;i++){const gi=ci*per+i,gj=cj*per+j,k=(j*n+i)*3,H=(a,b)=>HG[clamp(b,0,GN)*(GN+1)+clamp(a,0,GN)];P[k]=GX0+gi*CELL;P[k+1]=H(gi,gj);P[k+2]=GZ0+gj*CELL;
@@ -1191,9 +1440,10 @@ const warmF=()=>sst(125,165,S.doy)*(1-sst(262,285,S.doy)); // is anyone swimming
 function stepPeople(dt,t,P,env){ // env: {night, rain}
  for(const k in CROWD)CROWD[k].n=[0,0];let un=0,full=0;const rm=Q.msaa?(Q.npc>120?16:10):5,cap=Q.msaa?(Q.npc>120?16:8):4;cam.getWorldDirection(FWD);
  const limit=Math.min(BMAX-2,Q.npc*(1-.15*load)),D=stepPeople.D;D.length=0;let drawn=0;
- townClock(dt);stepService(dt,t);stepChats(dt,t,P);stepShops(dt);stepDoors(dt);stepLaw(dt,t,P);
+ townClock(dt);backgroundContacts();stepService(dt,t);stepChats(dt,t,P);stepShops(dt);stepDoors(dt);stepLaw(dt,t,P);
  for(const n of NPC){
   if(n.joy&&(n.joy.s-=dt)<=0){n.joy=null;n.smile=n.jaw=n.brow=0}
+  if(n.outing)checkOuting(n);
   if(!n.task&&!n.chat&&!(n.talk>0))keepPlan(n,env);
   const dx=P.x-n.x,dz=P.z-n.z,pd=Math.hypot(dx,dz);
   if(n.task)stepTask(n,dt,t,P);else if(n.chat){const m=BYID[n.chat.w];n.am+=(0-n.am)*Math.min(1,dt*8);n.yaw+=angD(n.yaw,Math.atan2(m.x-n.x,m.z-n.z))*Math.min(1,dt*5);n.pose=n.chat.me==(Math.floor(t/2.3)&1)?1:0}
@@ -1249,7 +1499,13 @@ WORLD.sense=(p,e,d,see,loud)=>{const n=BYID[p.id];if(!n||!n.out)return null;cons
 const doAct=(verb,o)=>{where();return WORLD.act(verb,{who:'you',at:[ME.x,ME.y,ME.z],...o})};
 /* attention: who or what a person is looking at just now */
 const lookAt=(n,x,y,z,s)=>{n.lk={x,y,z,s}};
-function attend(n,dt,t,P,pd){const eye=n.y+(n.sit?1.22:1.60)*n.sc;let tx,ty,tz,has=0;if(n.lk&&(n.lk.s-=dt)>0){tx=n.lk.x;ty=n.lk.y;tz=n.lk.z;has=1}else{n.lk=null;const m=n.chat&&BYID[n.chat.w];if(m){tx=m.x;ty=m.y+1.55*m.sc;tz=m.z;has=1}else if(n.talk>0||pd<3.4&&n.mode!='cong'&&(n.sd*7+t*.11)%1<.62){tx=cam.position.x;ty=cam.position.y;tz=cam.position.z;has=1}}
+function attend(n,dt,t,P,pd){const eye=n.y+(n.sit?1.22:1.60)*n.sc;let tx,ty,tz,has=0;
+ // A wary witness glances over from farther away, even before introductions.
+ if(!n.lk&&!n.chat&&!n.task&&n.mode!='cong'&&pd<7&&(n.watchAt??0)<=t&&WORLD.waryOf(ent(n),YOU)){
+  n.watchAt=t+4;
+  if(Math.abs(P.y-n.y)<2&&clearLine([n.x,n.y,n.z],[P.x,P.y,P.z]))lookAt(n,P.x,P.y+1.5,P.z,1.8);
+ }
+ if(n.lk&&(n.lk.s-=dt)>0){tx=n.lk.x;ty=n.lk.y;tz=n.lk.z;has=1}else{n.lk=null;const m=n.chat&&BYID[n.chat.w];if(m){tx=m.x;ty=m.y+1.55*m.sc;tz=m.z;has=1}else if(n.talk>0||pd<3.4&&n.mode!='cong'&&(n.sd*7+t*.11)%1<.62){tx=cam.position.x;ty=cam.position.y;tz=cam.position.z;has=1}}
  let hy=0,hp=0,gx=0,gy=0;if(has){const dy=angD(n.yaw,Math.atan2(tx-n.x,tz-n.z)),dl=Math.hypot(tx-n.x,tz-n.z),pt=Math.atan2(ty-eye,dl);if(Math.abs(dy)<2.2){hy=clamp(dy,-1.15,1.15)*.82;hp=-clamp(pt,-.75,.65)*.75;gx=clamp((dy-(n.hy||0))*.9,-.42,.42);gy=clamp((pt+(n.hp||0))*.9,-.30,.30)}}else{gx=.10*Math.sin(t*.9+n.sd*40)*(Math.sin(t*.31+n.sd*70)>0?1:.2)}
  const k=Math.min(1,dt*(n.lk?7:4.5));n.hy=(n.hy||0)+(hy-(n.hy||0))*k;n.hp=(n.hp||0)+(hp-(n.hp||0))*k;const g=Math.min(1,dt*14);n.gx=(n.gx||0)+(gx-(n.gx||0))*g;n.gy=(n.gy||0)+(gy-(n.gy||0))*g}
 // eyelids, jaw, mouth corners, brows for one drawn person
@@ -1420,20 +1676,20 @@ function stepTrip(n,dt,t,P,env){const T=n.trip;const wet=env.rain>.25&&!(n.sd%.1
 /* 6. Keeping to the plan */
 const CLK={doy:-1,min:0,t:0};
 function actAt(n){const L=n.plan;let i=0;while(i<L.length-1&&L[i+1].t<=S.min)i++;return i}
-function nextAct(n,i){n.pi=i;n.nt=n.plan[i+1]?n.plan[i+1].t:1e9;const a=n.plan[i];if(n.rainHome&&LEIS.has(a.k)&&a.k!='visit'){if(n.here!=n.home&&n.goal!=n.home)setOut(n,{k:'home',pl:n.home});return}setOut(n,a)}
+function nextAct(n,i){n.pi=i;n.nt=n.plan[i+1]?n.plan[i+1].t:1e9;const a=n.plan[i];if(n.rainHome&&LEIS.has(a.k)&&a.k!='visit'){if(n.here!=n.home&&n.goal!=n.home)setOut(n,{k:'home',pl:n.home});return}if(!tryGoal(n,a))setOut(n,a)}
 function keepPlan(n,env){if(n.trip&&n.goal.k!='mosque'&&n.mq&&n.nt>S.min)return;const h=n.here;
  if(h&&h.k=='mosque'){const e=n.act.e;if(SV.ev==e&&SV.t<e.seq.dur+leaveAfter(n,e)*60)return;n.mq=1;nextAct(n,Math.min(n.plan.length-1,n.pi+1));return}
  if(n.mode=='dive'&&n.st!='stand')return;
  if(S.min>=n.nt){if(n.mode=='dive'){if(n.t>10)return;n.z=1.2;n.y=deckY(0);n.here=null}let i=n.pi;while(i<n.plan.length-1&&n.plan[i+1].t<=S.min)i++;nextAct(n,i);return}
  const w=env.rain>.35&&!n.trunks0;if(w&&!n.rainHome){n.rainHome=1+n.sd*0;if(n.act&&LEIS.has(n.act.k)&&n.act.k!='visit'&&n.sd%.1>.03&&!(h&&h.k=='cafe'))setOut(n,{k:'home',pl:n.home})}else if(env.rain<.12&&n.rainHome){n.rainHome=0;const a=n.plan[n.pi];if(a&&LEIS.has(a.k)&&n.here==n.home&&n.nt-S.min>12)setOut(n,a)}}
 // the clock was set, the page was opened, or a day began: everyone is where their plan puts them, some of them on the way
-function placeAll(){for(const p of PL.cafe.concat(PL.bench,PL.swim))p.by=null;for(const s of SHOPS)s.cust=0;for(const e of prayers(S.doy))e.slots=null;
+function placeAll(){for(const n of NPC)endOuting(n,true);for(const p of PL.cafe.concat(PL.bench,PL.swim))p.by=null;for(const s of SHOPS)s.cust=0;for(const e of prayers(S.doy))e.slots=null;
  const L=NPC.map(n=>{n.plan=planFor(n,S.doy);n.task=n.chat=null;n.talk=0;n.trip=null;n.rainHome=0;n.mq=0;delete n.play;n.mode='spot';n.goal=null;if(n.pose0!==undefined)n.pose0=undefined;const i=actAt(n);n.pi=i;n.nt=n.plan[i+1]?n.plan[i+1].t:1e9;return[n,i]});
  for(const s of SHOPS)s.open=!!(s.who&&s.who.plan[s.who.pi].k=='work');
  for(const[n,i]of L){const a=n.plan[i],pr=n.plan[i-1];n.act=a;let from=n.home;if(pr&&!pr.pl.spec)from=pr.pl;else if(pr&&pr.k=='mosque'){from=place('here',24,-134.6);from.ways={pts:[[33,-128.6],[36.8,-127.5],[39,-127.5]],s:onSeg(39,-127.5)}}else if(pr&&pr.pl.spec){from=place('here',pr.pl.x+(n.sd-.5)*6,pr.pl.z+(n.sd*7%1-.5)*4);from.ways={pts:[],s:onSeg(from.x,from.z)}}if(n.trunks)setDress(n,false);n.here=null;const to=claim(n,a)||n.home;n.goal=to;const ds=(S.min-a.t)*60*n.sp;const quick=Math.hypot(to.x-from.x,to.z-from.z);if(i&&ds<quick*2.6){const W0=walkWay(from,to,n.off),len=lenOf(W0);if(ds<len){n.x=from.x;n.z=from.z;n.y=from.y??floorAt(from.x,from.z);n.out=true;n.sit=0;n.pose=0;n.am=1;n.mode='walk';n.trip={p:W0,i:1,L:len,done:0};carry(n,ds);continue}}arrive(n)}
  CLK.doy=S.doy;CLK.min=S.min;stepShops(1)}
 function townClock(dt){const jumped=S.doy!=CLK.doy&&!(S.doy==CLK.doy%365+1&&S.min<8&&CLK.min>1425)||S.doy==CLK.doy&&(S.min<CLK.min-.01||S.min-CLK.min>Math.max(4,S.rate*dt*3+1));if(jumped){placeAll();return}
- if(S.doy!=CLK.doy){for(const n of NPC){n.plan=planFor(n,S.doy);n.pi=0;n.nt=n.plan[1]?n.plan[1].t:1e9;if(n.here!=n.home&&n.goal!=n.home&&n.act?.k!='patrol'&&!(n.here&&n.here.k=='mosque'))setOut(n,n.plan[0])}}CLK.doy=S.doy;CLK.min=S.min}
+ if(S.doy!=CLK.doy){for(const n of NPC){endOuting(n,true);n.plan=planFor(n,S.doy);n.pi=0;n.nt=n.plan[1]?n.plan[1].t:1e9;if(n.here!=n.home&&n.goal!=n.home&&n.act?.k!='patrol'&&!(n.here&&n.here.k=='mosque'))setOut(n,n.plan[0])}}CLK.doy=S.doy;CLK.min=S.min}
 /* 7. Shops open when someone is there to open them */
 const SHOPS=[];let SHUT=null,shopT=0;
 function shopsReady(){for(const h of HOUSES)if(h.shop)SHOPS.push({h,e:h.shop,open:false,cust:0,who:null});const sv=B.d,m0=B.m.clone();B.d={};B.m.identity();
@@ -1458,6 +1714,141 @@ function people(){const r=rng(230);streetsReady();openGround();addresses();place
  // visitors sleep at the hotel across town and come in by the high street
  const hotel={st:'Hotel Neretva',label:'Hotel Neretva',hid:'hotel',fam:[],pl:PL.exits[2]};for(let i=0;i<9;i++){const p=WORLD.add(makePerson(WORLD,'hotel/'+(i+1),i%3==2?'girl':'tourist','tourist',{job:'putn',home:'Hotel Neretva, room '+(11+i)}));p.type=i%3==2?'girl':'tourist';const A={...hotel,pl:place('home',i%2?96:-199,i%2?-189:38,{in:1,ed:1})};A.step=A.pl;const n=body(p,A)}
  ownThings();crowdMaterial()}
+/* Town adapter. The daily plan remains the fallback and the hard deadline.
+   Enter and leave via the same routes as an ordinary walk. */
+const pursuit=makePursuit(WORLD);
+const optionalTime=new Set(['walk','cafe','bench','market','step','play','swim']);
+const freeToGo=n=>!n.task&&!n.chat&&!(n.talk>0)&&!n.rainHome&&!n.outing
+  && n.mode==='spot';
+const remaining=n=>Math.min(1440,n.nt)-S.min;
+
+function localOffers(n,p) {
+  const offers=[];
+  for(const lead of pursuit.leads(p)) {
+    const [x,,z]=lead.at;
+    const distance=q=>Math.hypot(x-q[0],z-q[1]);
+    // Use the nearest public vantage, including the pavement outside each shop.
+    // Some events are only visible from a few metres away.
+    const fronts=SHOPS.map(({h,e})=>[...h.at(0,2.35),h.yaw+PI,1,1,1,e.id]);
+    const spot=PL.way.concat(fronts).reduce((a,b)=>distance(a)<distance(b)?a:b);
+    if(distance(spot)>35)continue;
+    const r=WORLD.rng(p.id+'@'+WORLD.now+'@'+lead.event);
+    offers.push({...lead,spot,pl:wayPlace(spot,r)});
+  }
+  // Short, paid help is advertised by open shops within sight.
+  if(n.out&&p.age>=18&&pursuit.available(p)&&p.goals.some(g=>g.k==='save'&&!WORLD.goalDone(p,g))){
+    for(const shop of SHOPS) {
+      const keeper=shop.who;
+      if(!keeper||keeper===n||!keeper.here||keeper.here.k!=='work')continue;
+      const pay=12,owner=ent(keeper);
+      if(!pursuit.available(owner)||!pursuit.funded(owner,pay)||shop.helper)continue;
+      if(Math.hypot(n.x-keeper.x,n.z-keeper.z)>32)continue;
+      const h=shop.h,pl=place('walk',...h.at(0,1.6),{yaw:h.yaw+PI,pose:1});
+      if(!clearLine([n.x,n.y,n.z],[pl.x,h.fy,pl.z]))continue;
+      offers.push({pl,shop,employer:owner.id,pay,duration:15});
+    }
+  }
+  return offers;
+}
+const travelMinutes=(n,pl)=>lenOf(walkWay(n.here||herePlace(n),pl,n.off))/(n.sp*60);
+function departForGoal(n,choice) {
+  const a={k:'walk',pl:choice.pl};
+  if(choice.shop)choice.shop.helper=n.id;
+  n.outing={choice,worked:0,last:WORLD.now};
+  setOut(n,a);
+  pursuit.report('depart',ent(n),choice);
+}
+function tryGoal(n,a) {
+  if(!pursuit.enabled||!optionalTime.has(a.k)||!n.here||!freeToGo(n)||remaining(n)<5)return false;
+  const p=ent(n);
+  WORLD.now=S.doy*1440+S.min;
+  const offers=localOffers(n,p);
+  if(!offers.length)return false;
+  for(const o of offers)o.travel=travelMinutes(n,o.pl);
+  const choice=pursuit.choose(p,offers,remaining(n));
+  if(!choice)return false;
+  // A friend already here can accept or decline, without touching their next appointment.
+  if(choice.spot&&pursuit.social&&pursuit.invites) {
+    for(const id of Object.keys(p.bonds)) {
+      const m=BYID[id];
+      if(!m||!freeToGo(m)||!m.here||!optionalTime.has(m.act?.k)||!m.out||
+         !n.out||Math.hypot(m.x-n.x,m.z-n.z)>4||Math.abs(m.y-n.y)>2||
+         WORLD.bond(p,ent(m))<.25||!clearLine([n.x,n.y,n.z],[m.x,m.y,m.z]))continue;
+      const r=WORLD.rng(n.id+'/'+id+'/'+WORLD.now);
+      const pl=wayPlace(choice.spot,r);
+      if(remaining(m)<travelMinutes(m,pl)+choice.duration||r()>ent(m).chatty)continue;
+      departForGoal(m,{pl,guestOf:n.id,event:choice.event,duration:choice.duration});
+      pursuit.report('accepted',ent(m),{from:n.id});
+      break;
+    }
+  }
+  departForGoal(n,choice);
+  return true;
+}
+function endOuting(n,cancel=false) {
+  const o=n.outing;
+  if(!o)return;
+  const c=o.choice;
+  if(c.shop?.helper===n.id)c.shop.helper=null;
+  if(!cancel&&c.goal)pursuit.finish(ent(n),c,o.paid);
+  n.outing=null;
+}
+function checkOuting(n) {
+  const o=n.outing,c=o.choice;
+  WORLD.now=S.doy*1440+S.min;
+  const dt=WORLD.now-o.last;
+  o.last=WORLD.now;
+  if(n.act?.pl!==c.pl||n.task||n.rainHome||dt<0){endOuting(n,true);return}
+  if(c.shop&&c.shop.who.here?.k!=='work'){
+    endOuting(n);
+    if(S.min<n.nt)setOut(n,n.plan[n.pi]);
+    return;
+  }
+  if(n.here===c.pl){
+    if(o.started===undefined){o.started=WORLD.now;pursuit.report('arrive',ent(n),c)}
+    else if(c.shop&&!o.paid&&S.min<=n.nt&&!(n.talk>0)&&!n.chat){
+      o.worked+=Math.max(0,dt);
+      if(o.worked>=c.duration){
+        where();
+        o.paid=pursuit.settle(ent(n),c,o.worked);
+        endOuting(n);
+        if(S.min<n.nt)setOut(n,n.plan[n.pi]);
+        return;
+      }
+    }
+  }
+  if(S.min>=n.nt)endOuting(n);
+}
+
+// Occasional questions and replies even when the camera is elsewhere.
+// Group co-residents at home and nearby pedestrians. No access to global news.
+let contactTick=-1;
+function backgroundContacts(){
+  if(!pursuit.social)return;
+  const now=S.doy*1440+S.min,slot=Math.floor(now/10);
+  if(slot===contactTick)return;
+  contactTick=slot;
+  if(S.min<420||S.min>=1320)return;
+  WORLD.now=now;
+  const groups=new Map();
+  for(const n of NPC){
+    if(n.task||n.chat||n.talk>0||n.trip||!n.here)continue;
+    const p=ent(n),home=n.here===n.home && p.hid;
+    if(!home&&(!n.out||!optionalTime.has(n.act?.k)))continue;
+    const key=home||Math.floor(n.x/5)+','+Math.floor(n.z/5);
+    if(!groups.has(key))groups.set(key,[]);
+    groups.get(key).push(n);
+  }
+  for(const group of groups.values()){
+    if(group.length<2)continue;
+    for(let i=0;i<group.length;i++){
+      const a=group[i],b=group[(i+1+slot%(group.length-1))%group.length];
+      if(a.out&&(Math.hypot(a.x-b.x,a.z-b.z)>4||Math.abs(a.y-b.y)>2||
+        !clearLine([a.x,a.y,a.z],[b.x,b.y,b.z])))continue;
+      if(h2(a.i,slot)<.08+.28*ent(a).chatty)pursuit.exchange(ent(a),ent(b));
+    }
+  }
+}
 /* ───────── Law: whose things are whose, and what people do about it ─────────
    Everything on the street belongs to someone. You can buy it, borrow it, be handed it, or take it. If you take it, whoever saw reacts as themselves:
    the owner runs after you, a neighbour shouts or goes to tell them, the militia look for you, and the ones who only heard remember. */
@@ -1487,9 +1878,9 @@ function ownThings(){const people=WORLD.all('person'),hd=(x,z,f)=>{let b=null,bd
  [[-29.4,-3],[36.2,-60.5],[33.6,-113.1],[-87.4,68],[-45.7,13.2]].forEach(([x,z],i)=>add('cat/'+i,'mačka',x,z,hd(x,z,p=>p.fem),0,'fed at this door'));add('boat/0','čamac',-24.6,24,{id:DIV.id},3200,'the divers’ rescue boat')}
 /* taking, and what follows */
 const own=t=>WORLD.get(t.owner),mineNow=t=>t.owner=='you'||t.lent&&t.lent.to=='you'&&WORLD.now<t.lent.till,full=p=>p?(p.sur?p.name+' '+p.sur:p.name):'someone';
-function takeThing(t,o){where();const e=WORLD.take(YOU,t,[ME.x,ME.y,ME.z],o);if(!e)return;t.taken.ev=e.id;react(t,e);saveWorld()}
+function takeThing(t,o){where();const e=WORLD.take(YOU,t,[ME.x,ME.y,ME.z],o);if(!e)return;react(t,e);saveWorld()}
 const mood=(n,s,o)=>{n.joy={p:o?.p??n.pose,s};n.smile=-.5;n.brow=-.7;n.jaw=o?.jaw??0};
-function react(t,e){const o=own(t),nO=BYID[t.owner],saw=id=>{const p=WORLD.get(id);return(p.mem.find(m=>m.e==e.id)||{}).how=='saw'};const W=e.wit.filter(id=>id!='you'&&BYID[id]&&saw(id));W.forEach(id=>{const p=WORLD.get(id),n=BYID[id];p.touched=1;WORLD.bond(p,YOU,-.22-.2*(id==t.owner||(p.kin||[]).includes(t.owner)?2:0));lookAt(n,ME.x,ME.y+1.5,ME.z,6);n.smile=-.3});
+function react(t,e){const o=own(t),nO=BYID[t.owner],saw=id=>{const p=WORLD.get(id);return(p.mem.find(m=>m.e==e.id)||{}).how=='saw'};const W=e.wit.filter(id=>id!='you'&&BYID[id]&&saw(id));W.forEach(id=>{const n=BYID[id];lookAt(n,ME.x,ME.y+1.5,ME.z,6);n.smile=-.3});
  const kin=W.find(id=>id==t.owner)||W.find(id=>(WORLD.get(id).kin||[]).includes(t.owner)&&WORLD.get(id).age>13);if(kin){t.taken.known=1;pursue(BYID[kin],t,1);return}
  const by=W.map(id=>WORLD.get(id)).filter(p=>p.job!='putn'&&p.age>13).sort((a,b)=>b.bold-a.bold)[0];if(by&&by.job=='mil'){want(t,1);return}if(by&&by.bold>.42){const n=BYID[by.id];mood(n,3,{p:n.sit?undefined:23,jaw:.5});at3('nono',new V3(n.x,n.y+1.6,n.z),{ref:6,g:1});say(full(by),'Ej! To nije tvoje!',`Hey! That’s not yours!`);
   // someone goes to tell them
@@ -1504,7 +1895,10 @@ function stepChase(n,dt,t){const T=n.task;T.t+=dt;const dx=ME.x-n.x,dz=ME.z-n.z,
  const q=T.path[0];if(q){const gx=q[0]-n.x,gz=q[1]-n.z,g=Math.hypot(gx,gz);if(g<.5){T.path.shift();return}const sp=T.sp*(d<2.4?.6:1);n.yaw+=angD(n.yaw,Math.atan2(gx,gz))*Math.min(1,dt*9);n.x+=gx/g*sp*dt;n.z+=gz/g*sp*dt;if(q[2]===undefined){const h=blocked(n.x,n.z,n.y,.25);if(h){n.x+=h[0];n.z+=h[1]}}const f=q[2]??floorAt(n.x,n.z,n.y+1);n.y+=(f-n.y)*Math.min(1,dt*10);n.am+=(1-n.am)*Math.min(1,dt*8);n.ph+=dt*sp*3.9/n.sc;n.pose=0;n.run=1}}
 const clearRun=(x,z,X,Z)=>{const L=Math.hypot(X-x,Z-z);if(L>26)return false;let y=floorAt(x,z,ME.y+3);for(let t=.6;t<L;t+=.6){const a=mix(x,X,t/L),b=mix(z,Z,t/L),f=floorAt(a,b,y+1);if(Math.abs(f-y)>.8||blocked(a,b,f,.22))return false;y=f}return true};
 function caught(n,T){n.am=0;n.task={path:[],yaw:Math.atan2(ME.x-n.x,ME.z-n.z),until:12,pose:23,k:'face',set:0};n.run=0;const p=ent(n);if(T.law){LAW.face={n,law:1};const W=LAW.wanted;const L=stolen();W.fine=Math.round((100+L.reduce((a,t)=>a+Math.min(t.price,900)*.35,0))/10)*10;say(full(p)+', militia','Dokumente. I sve što nije tvoje.',`Papers. And everything that isn’t yours. The fine is ${W.fine} dinars.`)}
- else{LAW.face={n,t:T.th};const own_=p.id==T.th.owner;say(full(p),own_?'Vrati to. Odmah.':'To je naše. Vrati.',own_?'Give it back. Now.':'That belongs to us. Give it back.')}n.talk=0;LAW.face.x=ME.x;LAW.face.z=ME.z}
+ else{
+  // A chase may have started with a neighbour's report. Now they see the rider.
+  if(T.th.held===YOU.id)WORLD.seeTheft(p,T.th);
+  LAW.face={n,t:T.th};const own_=p.id==T.th.owner;say(full(p),own_?'Vrati to. Odmah.':'To je naše. Vrati.',own_?'Give it back. Now.':'That belongs to us. Give it back.')}n.talk=0;LAW.face.x=ME.x;LAW.face.z=ME.z}
 const stolen=()=>WORLD.all('thing').filter(t=>t.taken&&t.taken.by=='you'&&!mineNow(t));
 function settleUp(t,known){where();if(ME.bike&&ME.bike.t==t){getOff(1)}if(ME.car&&ME.car.t==t){ME.car.v=0;leaveCar()}t.taken&&(t.taken.known=known?1:t.taken.known);WORLD.giveBack(YOU,t,[ME.x,ME.y,ME.z]);if(t.geo)showThing(t);const r=RIDE.find(b=>b.t==t);if(r)r.back=1}
 function giveNow(){const F=LAW.face;if(!F)return;LAW.face=null;const p=ent(F.n);if(F.law){payFine();return}settleUp(F.t,1);F.n.task.until=1.2;F.n.smile=0;say(full(p),p.kind_>.5?'Dobro. Nek ti je prvi i zadnji put.':'Da te više ne vidim ovdje.',p.kind_>.5?'All right. Let it be the first and last time.':'I don’t want to see you here again.');LAW.wanted=null;saveWorld()}
@@ -1533,7 +1927,7 @@ const RENT=140;function rentDay(){const y=YOU.sv;if(S.doy>=y.rent||y.rent-S.doy>
 const landlady=()=>{const F=HOMEA.a.fam.map(i=>WORLD.get(i));return F.find(p=>p.fem&&p.age>25)||F[0]};
 function payRent(){const p=landlady();if(YOU.purse<RENT)return;WORLD.pay(YOU,p,RENT);YOU.sv.rent=S.doy+7;YOU.sv.late=0;YOU.sv.locked=0;WORLD.bond(p,YOU,.12);coin();say(full(p),'Hvala. Voda je na česmi, ključ znaš gdje je.','Thank you. Water’s at the tap, and you know where the key is.');saveWorld()}
 /* work: errands that exist because somebody needs them */
-function offerWork(n){const p=ent(n);if(YOU.sv.job)return null;if(WORLD.bond(p,YOU)<-.2)return null;
+function offerWork(n){const p=ent(n);if(YOU.sv.job)return null;if(WORLD.waryOf(p,YOU)||WORLD.bond(p,YOU)<-.2)return null;
  if(n.here&&n.here.k=='work'&&n.here.shop){const s=n.here.shop,C=ADDR.filter(a=>!a.h.shop&&!a.you&&a.fam.length&&Math.hypot(a.pl.x-ME.x,a.pl.z-ME.z)>45&&Math.hypot(a.pl.x-ME.x,a.pl.z-ME.z)<170);if(!C.length)return null;const r=WORLD.rng('job'+S.doy+p.id+(YOU.feats.jobs||0)),A=C[r()*C.length|0],T=A.fam.map(i=>WORLD.get(i)).filter(q=>q.age>17),to=T[r()*T.length|0];if(!to)return null;const pay=30+Math.round(Math.hypot(A.pl.x-ME.x,A.pl.z-ME.z)/5)*2;return{k:'carry',by:p.id,to:to.id,label:A.label,pay,till:0,val:90+(r()*160|0)}}
  if(p.age>25&&(n.here&&(n.here.k=='step'||n.here.k=='home')||n.task&&n.task.k=='door')){const m=p.kin.map(i=>BYID[i]).find(q=>q&&q.out&&q.here&&['cafe','bench','walk','play','swim','market'].includes(q.here.k)&&Math.hypot(q.x-n.x,q.z-n.z)>25);if(m)return{k:'word',by:p.id,to:m.id,pl:m.here.k,pay:0}}return null}
 function askWork(n){const j=offerWork(n),p=ent(n);n.talk=7;if(!j){say(full(p),YOU.sv.job?'Završi prvo ono što nosiš.':'Danas nemam ništa. Navrati sutra.',YOU.sv.job?'Finish what you’re carrying first.':'Nothing today. Look in tomorrow.');return}
@@ -1546,7 +1940,28 @@ function handOver(n){const j=YOU.sv.job,p=ent(n);if(!j)return;where();YOU.feats.
  YOU.sv.job=null;saveWorld()}
 /* asking for the bicycle instead of taking it */
 const wheelsOf=p=>p&&p.wheels&&p.wheels.startsWith('bike')&&WORLD.get(p.wheels);
-function askBorrow(n){const p=ent(n),t=wheelsOf(p),b=WORLD.bond(p,YOU);n.talk=6;if(!t||t.owner!=p.id)return;if(b>.10||p.kind_>.62&&b>-.1){t.lent={to:'you',till:(S.doy+1)*1440};t.taken=null;WORLD.bond(p,YOU,.03);say(full(p),'Uzmi, ali da je do večeras nazad.','Take it, but have it back by tonight.')}else say(full(p),b<-.1?'Tebi? Ne.':'Ne znam te. Kad se upoznamo, može.',b<-.1?'To you? No.':'I don’t know you. Once we’re acquainted, maybe.');saveWorld()}
+function askBorrow(n){
+ const p=ent(n),t=wheelsOf(p);
+ if(!t||t.owner!==p.id)return;
+ where();n.talk=6;
+ if(mineNow(t))return;
+ if(t.taken||t.held){
+  say(full(p),'Prvo vrati bicikl.','Bring the bicycle back first.');
+ }else if(WORLD.waryOf(p,YOU)){
+  mood(n,2);
+  say(full(p),...(p.faces[YOU.id].thing===t.id
+   ?['Opet bi moj bicikl? Ne dolazi u obzir.','My bicycle again? Out of the question.']
+   :['Znam ja tebe. Ne dam.','I remember you. No.']));
+ }else if(WORLD.canLend(p,YOU,t)){
+  t.lent={to:YOU.id,till:(S.doy+1)*1440};
+  WORLD.bond(p,YOU,.03);p.touched=1;WORLD.dirty=1;
+  say(full(p),'Uzmi, ali da je do večeras nazad.','Take it, but have it back by tonight.');
+ }else{
+  const cold=WORLD.bond(p,YOU)<-.1;
+  say(full(p),cold?'Tebi? Ne.':'Ne znam te. Kad se upoznamo, može.',cold?'To you? No.':'I don’t know you. Once we’re acquainted, maybe.');
+ }
+ saveWorld();
+}
 function askBuy(n){const p=ent(n),t=wheelsOf(p);n.talk=6;if(!t||YOU.purse<t.price)return;where();WORLD.pay(YOU,p,t.price);t.owner='you';t.lent=null;t.taken=null;t.held=null;WORLD.act('bought',{who:'you',to:p.id,at:[ME.x,ME.y,ME.z],see:9,loud:4,big:.35,data:{thing:t.id,type:t.type,price:t.price}});say(full(p),'Tvoj je. Lanac traži ulja svake subote.','It’s yours. The chain wants oil every Saturday.');coin();saveWorld()}
 /* riding */
 function getOn(b){if(!mineNow(b.t))takeThing(b.t,{see:26});b.t.held='you';ME.bike=b;b.v=0;b.st=0;b.lean=0;ME.x=b.x;ME.z=b.z;ME.y=floorAt(b.x,b.z,ME.y+1);ME.vx=ME.vz=0;{let bs=-1e9,by=b.yaw;for(let i=0;i<16;i++){const a=i/16*2*PI;let r=0;while(r<7&&!blocked(b.x+Math.sin(a)*(r+.6),b.z+Math.cos(a)*(r+.6),ME.y,.45)&&Math.abs(floorAt(b.x+Math.sin(a)*(r+.6),b.z+Math.cos(a)*(r+.6),ME.y+1)-ME.y)<1.2)r+=.5;const s=Math.min(r,6)-Math.abs(angD(a,ME.yaw))*1.1;if(s>bs){bs=s;by=a}}b.yaw=by}ME.yaw=b.yaw;burst(900,3,.12,.05);cap(coarse?'Push the stick to pedal and steer. The arrow rings the bell.':'W to pedal, A and D to steer, Space for the bell, E to get off.',5)}
@@ -1572,7 +1987,7 @@ let lawT=0;function stepLaw(dt,t,P){drawBikes();bodyClock();if(HOMEA.a&&HOMEA.a.
  if((lawT-=dt)>0||!started)return;lawT=.7;stepShelf();rentDay();if(indF>.5)return;const W=LAW.wanted;
  if(W){if(WORLD.now-W.t0>2880||!stolen().length&&WORLD.now-W.t0>180)LAW.wanted=null;else for(const n of officers())if(!n.task&&t>(W.seen||0)&&Math.hypot(n.x-P.x,n.z-P.z)<34&&clearLine([n.x,n.y,n.z],[P.x,P.y,P.z])){pursue(n,null,1);break}}
  // an owner who sees you on or with their own thing knows it at once
- const T=ME.bike&&ME.bike.t||ME.car&&ME.car.t;if(T&&T.taken&&!mineNow(T)){const n=BYID[T.owner];if(n&&n.out&&!n.task&&Math.hypot(n.x-P.x,n.z-P.z)<22&&clearLine([n.x,n.y,n.z],[P.x,P.y,P.z])){const e=WORLD.event(T.taken.ev);if(e)WORLD.remember(ent(n),e,'saw',.6);T.taken.known=1;pursue(n,T,1)}}
+ const T=ME.bike&&ME.bike.t||ME.car&&ME.car.t;if(T&&T.taken&&!mineNow(T)){const n=BYID[T.owner];if(n&&n.out&&!n.task&&Math.hypot(n.x-P.x,n.z-P.z)<22&&clearLine([n.x,n.y,n.z],[P.x,P.y,P.z])){WORLD.now=S.doy*1440+S.min;const e=WORLD.event(T.taken.ev);if(e)WORLD.remember(ent(n),e,'saw',.6);WORLD.seeTheft(ent(n),T);pursue(n,T,1)}}
  for(const b of RIDE.concat(CARS.filter(c=>c.t&&c.t.home))){const q=b.t;if(q.taken&&!q.taken.known&&!q.taken.miss&&WORLD.now-q.taken.t>25){const n=BYID[q.owner];if(n&&n.out&&Math.hypot(n.x-q.home[0],n.z-q.home[1])<14){q.taken.miss=1;WORLD.dirty=1;if(Math.hypot(n.x-P.x,n.z-P.z)<18)say(full(ent(n)),q.type=='auto'?'Gdje mi je auto? Ljudi, gdje mi je auto?':'Gdje mi je bicikl? Tu sam ga ostavio!'.replace('ostavio',ent(n).fem?'ostavila':'ostavio'),q.type=='auto'?'Where’s my car? People, where’s my car?':'Where’s my bicycle? I left it right here!')}}}
  // carried off for good: the shopkeeper hears it never came
  const j=YOU.sv.job;if(j&&j.k=='carry'&&S.doy*1440+S.min>j.till){YOU.sv.job=null;const q=WORLD.get(j.id);if(q){const e=WORLD.act('took',{who:'you',to:j.by,at:[1e4,0,1e4],big:.6,data:{thing:q.id,type:'paket',price:q.price}});for(const id of[j.by,j.to]){const p=WORLD.get(id);WORLD.remember(p,e,'saw',.6);WORLD.bond(p,YOU,-.5);p.touched=1}q.taken={by:'you',t:WORLD.now,known:1,ev:e.id};want(q);cap('The parcel never arrived. People are asking about you.',6)}}
@@ -1724,7 +2139,9 @@ function buildWater(){
  const rt2=new THREE.WebGLRenderTarget(1024,1024,{type:THREE.HalfFloatType,minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter,depthBuffer:false});blit(fsMat('uniform sampler2D t;void main(){gl_FragColor=texture2D(t,vec2(1.-vUv.x,vUv.y));}',{t:{value:rt.texture}}),rt2);U.tRainH.value=rt2.texture;rt.dispose();
  const sky1=new THREE.WebGLRenderTarget(1024,1024,{type:THREE.HalfFloatType,minFilter:THREE.LinearFilter,magFilter:THREE.LinearFilter,depthBuffer:false}),sky2=sky1.clone();
  blit(fsMat(`uniform sampler2D t,g;void main(){vec2 w=vUv*360.;float y0=texture2D(g,vUv).r+.4,v=0.,v2=0.;for(int i=0;i<16;i++){float a=float(i)*.3927+.1,m=0.,m2=0.;vec2 d=vec2(cos(a),sin(a));for(int k=0;k<12;k++){float r=.5+.32*float(k)*(1.+float(k)*.42);float h=texture2D(t,(w+d*r)/360.).r;m=max(m,(h-y0)/r);m2=max(m2,(h-y0-3.5)/r);}v+=1.-m/sqrt(1.+m*m);v2+=1.-m2/sqrt(1.+m2*m2);}gl_FragColor=vec4(v/16.,v2/16.,y0-.4,1.);}`,{t:{value:rt2.texture},g:{value:hTex}}),sky1);
- blit(fsMat(`uniform sampler2D t;void main(){vec4 s=vec4(0.);for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++)s+=texture2D(t,vUv+vec2(x,y)*1.2/1024.);gl_FragColor=s/25.;}`,{t:{value:sky1.texture}}),sky2);sky1.dispose();U.tSkyO.value=sky2.texture;
+ // Store unfiltered roof height alongside blurred sky visibility. Both use
+ // the same 1024² world grid. This saves one fragment sampler on terrain.
+ blit(fsMat(`uniform sampler2D t,roof;void main(){vec4 s=vec4(0.);for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++)s+=texture2D(t,vUv+vec2(x,y)*1.2/1024.);gl_FragColor=vec4(s.rgb/25.,texture2D(roof,vUv).r);}`,{t:{value:sky1.texture},roof:{value:rt2.texture}}),sky2);sky1.dispose();U.tSkyO.value=sky2.texture;
  // rain
  const r=rng(3),mk=(n,vs,fs,extra={})=>{const g=new THREE.InstancedBufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([-1,0,0,1,0,0,1,1,0,-1,1,0],3));g.setIndex([0,1,2,0,2,3]);const a=new Float32Array(n*4);for(let i=0;i<n*4;i++)a[i]=r();g.setAttribute('iR',new THREE.InstancedBufferAttribute(a,4));g.instanceCount=n;const m=new THREE.Mesh(g,new THREE.ShaderMaterial({uniforms:{...U,...extra},transparent:true,depthWrite:false,side:THREE.DoubleSide,vertexShader:'attribute vec4 iR;uniform float uT,uRain,uWind;uniform vec3 uCam;uniform sampler2D tRainH;varying vec2 q;varying float a;float gy(vec2 p){return texture2D(tRainH,vec2((p.x+200.)/360.,(p.y+190.)/360.)).r;}\n'+vs,fragmentShader:'uniform vec3 uAmb,uSunCol;varying vec2 q;varying float a;\n'+fs}));m.frustumCulled=false;m.layers.set(1);scene.add(m);return m};
  rainM=mk(9000,`void main(){q=position.xy;vec3 b=vec3(26.,20.,26.);vec3 v=vec3(1.6+4.*uWind,-(8.5+2.5*iR.w),.8+2.*uWind);vec3 p=mod(iR.xyz*b+v*uT-uCam,b)-b*.5+uCam;vec3 d=normalize(v),e=normalize(p-uCam),s=normalize(cross(d,e));float L=.26+.34*iR.w;float z=length(p-uCam);vec3 w=p-d*position.y*L+s*position.x*(.0026+z*.00055);a=step(iR.w*.98,uRain)*step(gy(p.xz),p.y)*step(-.0,p.y)*smoothstep(.4,1.6,z);gl_Position=a>0.?projectionMatrix*viewMatrix*vec4(w,1.):vec4(2.,2.,2.,1.);}`,`void main(){gl_FragColor=vec4(uAmb*1.3+uSunCol*.06+.004,a*.55*max(0.,1.-q.x*q.x)*max(0.,sin(q.y*3.14159)));}`);
@@ -1953,7 +2370,15 @@ function options(n){const p=ent(n),A=[],j=YOU.sv.job,at=n.here||{};if(j&&j.to==p
  const w=wheelsOf(p);if(w&&w.owner==p.id&&!w.held&&!w.taken&&!mineNow(w)){A.push(['Borrow the bicycle',()=>askBorrow(n)]);if(YOU.purse>=w.price)A.push([`Buy it, ${w.price} din`,()=>askBuy(n)])}
  if(!j&&p.job!='putn'&&p.age>15&&offerWork(n))A.push(['Any work?',()=>askWork(n)]);return A.slice(0,3)}
 const speakTo=n=>{n.talk=9;LAW.opt={n,A:options(n),t:simT+9}};
-function talk(){const n=closest();if(!n||n.task&&n.task.chase)return;where();speakTo(n);YOU.known=(YOU.sv.known||[]).filter(i=>i!=n.id);YOU.known.unshift(n.id);YOU.sv.known=YOU.known.slice(0,24);const p=ent(n),r=Math.random(),bj=bajramOf(S.doy),kid=SMALL[n.type],local=p.job!='putn';p.touched=1;WORLD.dirty=1;const who=`${full(p)}, ${LORE.job[p.job][0]}`,met=p.met++;WORLD.bond(p,YOU,.06);
+function talk(){const n=closest();if(!n||n.task&&n.task.chase)return;where();speakTo(n);YOU.known=(YOU.sv.known||[]).filter(i=>i!=n.id);YOU.known.unshift(n.id);YOU.sv.known=YOU.known.slice(0,24);const p=ent(n),r=Math.random(),bj=bajramOf(S.doy),kid=SMALL[n.type],local=p.job!='putn';p.touched=1;WORLD.dirty=1;const who=`${full(p)}, ${LORE.job[p.job][0]}`,met=p.met++;
+ const wary=WORLD.waryOf(p,YOU);
+ WORLD.greet(p,YOU);
+ if(wary){
+  mood(n,2);
+  say(who,...(!met?['Ne znam kako se zoveš, ali lice ti dobro pamtim.','I don’t know your name, but I remember that face.']
+   :['Opet ti? Ništa mi ne diraj.','You again? Keep your hands off my things.']));
+  return;
+ }
  // first, whatever they know about you that they have not yet brought up; then news of others now and then
  if(indF<.5){const m=WORLD.recall(p,m=>m.who=='you'&&!m.said&&m.verb!='climbed',.10)||r<.35&&WORLD.recall(p,m=>m.who!='you'&&m.who!=p.id&&!m.said,.15);if(m){const L=tellMemory(WORLD,p,m);m.said=1;if(L){say(who,...L);return}}}
  const lost=['bicikl','auto'].map(k=>WORLD.get(p.wheels||'')).find(t=>t&&t.taken&&!t.taken.known&&t.taken.miss);if(lost){say(who,lost.type=='auto'?'Nestao mi je auto. Je li ga iko vidio?':'Nestao mi je bicikl. Je li ga iko vidio?',lost.type=='auto'?'My car’s gone. Has anyone seen it?':'My bicycle’s gone. Has anyone seen it?');return}
@@ -1975,7 +2400,7 @@ const nextEz=()=>{for(let d=0;d<3;d++){const q=(S.doy-1+d)%365+1;for(const e of 
 const plain=t=>(PRICE[t.type]||['','','thing'])[2];
 function lifeNote(){const y=YOU.sv,L=pocket(),st=stolen(),W=RIDE.filter(b=>b.t.owner=='you'),j=y.job,a=HOMEA.a,f=y.food,sd=WORLD.standing('you'),R=y.rent-S.doy;const by=j&&WORLD.get(j.by),to=j&&WORLD.get(j.to);
  return `<p class="ln">You rent a room at <b>${esc(a.label)}</b> from ${esc(full(landlady()))}. ${y.late?`<em>The rent is late: ${RENT} dinars.</em>`:`Rent, ${RENT} dinars, is due in ${R} day${R==1?'':'s'}.`}</p><p class="ln"><b>${YOU.purse} dinars.</b> ${f>.6?'You’ve eaten well.':f>.3?'You could eat.':f>.1?'<em>You’re hungry.</em>':'<em>You’re faint with hunger.</em>'} ${sd.word}.${YOU.feats.jumps?` Jumps: ${YOU.feats.jumps}.`:''}</p>${j?`<p class="ln">${j.k=='carry'?`Parcel for <b>${esc(full(to))}</b>, ${esc(j.label)}, from ${esc(full(by))}. ${j.pay} dinars on delivery.`:`Tell <b>${esc(full(to))}</b> the food is ready at ${esc(by.home)}.`}</p>`:''}${L.length||W.length?`<p class="ln">Yours: ${esc([...W.map(()=>'a bicycle'),...L.filter(t=>t.owner=='you').map(plain)].join(', ')||'nothing yet')}.${st.length?` <em>Not yours: ${esc(st.map(t=>`${plain(t)} (${full(own(t))})`).join(', '))}.</em>`:''}</p>`:st.length?`<p class="ln"><em>Not yours: ${esc(st.map(t=>`${plain(t)} (${full(own(t))})`).join(', '))}.</em></p>`:''}${LAW.wanted?'<p class="ln"><em>The militia are looking for you.</em></p>':''}`}
-function peopleNote(){const K=(YOU.sv.known||[]).map(i=>WORLD.get(i)).filter(Boolean).slice(0,12);if(!K.length)return'<h2>People you’ve met</h2><p class="ln">No one yet. Say good day to somebody.</p>';return'<h2>People you’ve met</h2>'+K.map(p=>{const b=WORLD.bond(p,YOU),kin=p.kin.map(i=>WORLD.get(i)).filter(Boolean),w=p.wheels&&WORLD.get(p.wheels);return`<p class="ln"><b>${esc(full(p))}</b>, ${p.age}, ${LORE.job[p.job][0]}. ${esc(p.home||'')}${kin.length?`, with ${esc(kin.map(q=>q.name).join(', '))}`:''}. Owns ${esc([...p.has,...(w&&w.owner==p.id?[w.type=='auto'?'a car':'a bicycle']:[])].join(', '))}. <i>${b<-.3?'Won’t forgive you soon.':b<-.05?'Wary of you.':b<.15?'Knows your face.':b<.45?'Likes you.':'Your friend.'}</i></p>`}).join('')}
+function peopleNote(){const K=(YOU.sv.known||[]).map(i=>WORLD.get(i)).filter(Boolean).slice(0,12);if(!K.length)return'<h2>People you’ve met</h2><p class="ln">No one yet. Say good day to somebody.</p>';return'<h2>People you’ve met</h2>'+K.map(p=>{const b=WORLD.bond(p,YOU),kin=p.kin.map(i=>WORLD.get(i)).filter(Boolean),w=p.wheels&&WORLD.get(p.wheels);return`<p class="ln"><b>${esc(full(p))}</b>, ${p.age}, ${LORE.job[p.job][0]}. ${esc(p.home||'')}${kin.length?`, with ${esc(kin.map(q=>q.name).join(', '))}`:''}. Owns ${esc([...p.has,...(w&&w.owner==p.id?[w.type=='auto'?'a car':'a bicycle']:[])].join(', '))}. <i>${b<-.3?'Won’t forgive you soon.':WORLD.waryOf(p,YOU)||b<-.05?'Wary of you.':b<.15?'Knows your face.':b<.45?'Likes you.':'Your friend.'}</i></p>`}).join('')}
 function clockUI(){const el=$('cp');const q=prayers(S.doy),bj=bajramOf(S.doy);el.innerHTML=`<h2>${DAYN[weekday(S.doy)]}, ${dateOf(S.doy)} 1978</h2>${bj||ramazan(S.doy)?`<p>${bj||'Ramazan'}</p>`:''}<div class="purse">${lifeNote()}</div><div class="chips" id="cp1"></div><ul>${q.map(e=>`<li class="${S.min>e.pr+15?'past':''}"><span>${e.name}</span><b>${fmt(e.ez||e.pr)}</b></li>`).join('')}</ul><div class="chips" id="cp2"></div>`;
  SPD.forEach(([v,l])=>{const b=document.createElement('button');b.textContent=l;b.setAttribute('aria-pressed',S.speed==v);b.onclick=()=>{setSpeed(v);clockUI();sync()};$('cp1').appendChild(b)});
  const go=(l,f)=>{const b=document.createElement('button');b.textContent=l;b.onclick=()=>{f();$('cp').classList.remove('on')};$('cp2').appendChild(b)};const nz=nextEz();{const d=document.createElement('div');d.className='ppl';d.innerHTML=peopleNote();$('cp').appendChild(d)}
@@ -2056,7 +2481,7 @@ async function boot(saved){
   $('go').onclick=()=>{started=true;document.body.classList.remove('pre');$('intro').style.opacity=0;setTimeout(()=>$('intro').remove(),600);audio();if(!saved?.P){goTo('West gate');setTimeout(()=>{const b=prayers(S.doy).find(e=>e.k=='bajram');if(b)cap(`${bajramOf(S.doy)} morning. The namaz begins at ${fmt(b.pr)}. Follow the tekbiri over the bridge.`,12);setTimeout(()=>cap(`You rent a room at ${HOMEA.a.label}, the blue dot on the map. Tap the clock to see your life here.`,10),14000)},1600)}};
   if(saved?.P&&saved.on)$('go').onclick();
   window.claude?.hot?.snapshot?.(()=>({S:{...S},P:{x:ME.x,y:ME.y,z:ME.z,yaw:ME.yaw,pitch:ME.pitch},q:qName,on:started}));
-  window.__m={WORLD,YOU,BYID,ent,JP,climbOut,leap,press,stepBack,where,talk,closest,thingAhead,buyThing,saveWorld,lookAt,joy,sendTo,ST,SV,CARS,prayers,jumpTo,enterCar,leaveCar,MQ,mqW,LAW,RIDE,getOn,getOff,acts,doActN,knock,options,speakTo,askWork,handOver,takeThing,stolen,sleep,landlady,full,lifeNote,peopleNote,get ROOM(){return ROOM},HOMEA,inRoom,inp,own,mineNow,officers,pursue,passTime,ADDR,PL,SHOPS,planFor,placeAll,townClock,setOut,PRAYS,indoor:()=>indF,riverStep,drive,VOX,ME,walkT:walk,jump,people:stepPeople,near:nearStreet,S,P:ME,W,U,FG,cam,scene,renderer,tick,draw,loop,sky,compMat,finMat,fogMat,FILM,NPC,HOUSES,gH,GO,goTo,setQ,pace,PACE,get px(){return[VW,VH,dyn,load,qName]},start(){started=true;$('intro')?.remove();document.body.classList.remove('pre')},DIV,THREE,B,floorAt,LAMPS,sizeAll,get fr(){return fr},get tri(){return renderer.info.render}};
+  window.__m={pursuit,WORLD,YOU,BYID,ent,JP,climbOut,leap,press,stepBack,where,talk,closest,thingAhead,buyThing,saveWorld,lookAt,joy,sendTo,ST,SV,CARS,prayers,jumpTo,enterCar,leaveCar,MQ,mqW,LAW,RIDE,getOn,getOff,acts,doActN,knock,options,speakTo,askWork,handOver,takeThing,stolen,sleep,landlady,full,lifeNote,peopleNote,get ROOM(){return ROOM},HOMEA,inRoom,inp,own,mineNow,officers,pursue,passTime,ADDR,PL,SHOPS,planFor,placeAll,townClock,setOut,PRAYS,indoor:()=>indF,riverStep,drive,VOX,ME,walkT:walk,jump,people:stepPeople,near:nearStreet,S,P:ME,W,U,FG,cam,scene,renderer,tick,draw,loop,sky,compMat,finMat,fogMat,FILM,NPC,HOUSES,gH,GO,goTo,setQ,pace,PACE,get px(){return[VW,VH,dyn,load,qName]},start(){started=true;$('intro')?.remove();document.body.classList.remove('pre')},DIV,THREE,B,floorAt,LAMPS,sizeAll,get fr(){return fr},get tri(){return renderer.info.render}};
   last=performance.now();if(!window.__hold)requestAnimationFrame(loop)}
  catch(e){console.error(e);$('go').textContent='This browser could not start the 3D view';const p=document.createElement('p');p.textContent=String(e.message||e).slice(0,160);$('intro').appendChild(p)}}
 document.body.classList.add('pre');
