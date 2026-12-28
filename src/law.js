@@ -27,9 +27,9 @@ function ownThings(){const people=WORLD.all('person'),hd=(x,z,f)=>{let b=null,bd
  [[-29.4,-3],[36.2,-60.5],[33.6,-113.1],[-87.4,68],[-45.7,13.2]].forEach(([x,z],i)=>add('cat/'+i,'mačka',x,z,hd(x,z,p=>p.fem),0,'fed at this door'));add('boat/0','čamac',-24.6,24,{id:DIV.id},3200,'the divers’ rescue boat')}
 /* taking, and what follows */
 const own=t=>WORLD.get(t.owner),mineNow=t=>t.owner=='you'||t.lent&&t.lent.to=='you'&&WORLD.now<t.lent.till,full=p=>p?(p.sur?p.name+' '+p.sur:p.name):'someone';
-function takeThing(t,o){where();const e=WORLD.take(YOU,t,[ME.x,ME.y,ME.z],o);if(!e)return;t.taken.ev=e.id;react(t,e);saveWorld()}
+function takeThing(t,o){where();const e=WORLD.take(YOU,t,[ME.x,ME.y,ME.z],o);if(!e)return;react(t,e);saveWorld()}
 const mood=(n,s,o)=>{n.joy={p:o?.p??n.pose,s};n.smile=-.5;n.brow=-.7;n.jaw=o?.jaw??0};
-function react(t,e){const o=own(t),nO=BYID[t.owner],saw=id=>{const p=WORLD.get(id);return(p.mem.find(m=>m.e==e.id)||{}).how=='saw'};const W=e.wit.filter(id=>id!='you'&&BYID[id]&&saw(id));W.forEach(id=>{const p=WORLD.get(id),n=BYID[id];p.touched=1;WORLD.bond(p,YOU,-.22-.2*(id==t.owner||(p.kin||[]).includes(t.owner)?2:0));lookAt(n,ME.x,ME.y+1.5,ME.z,6);n.smile=-.3});
+function react(t,e){const o=own(t),nO=BYID[t.owner],saw=id=>{const p=WORLD.get(id);return(p.mem.find(m=>m.e==e.id)||{}).how=='saw'};const W=e.wit.filter(id=>id!='you'&&BYID[id]&&saw(id));W.forEach(id=>{const n=BYID[id];lookAt(n,ME.x,ME.y+1.5,ME.z,6);n.smile=-.3});
  const kin=W.find(id=>id==t.owner)||W.find(id=>(WORLD.get(id).kin||[]).includes(t.owner)&&WORLD.get(id).age>13);if(kin){t.taken.known=1;pursue(BYID[kin],t,1);return}
  const by=W.map(id=>WORLD.get(id)).filter(p=>p.job!='putn'&&p.age>13).sort((a,b)=>b.bold-a.bold)[0];if(by&&by.job=='mil'){want(t,1);return}if(by&&by.bold>.42){const n=BYID[by.id];mood(n,3,{p:n.sit?undefined:23,jaw:.5});at3('nono',new V3(n.x,n.y+1.6,n.z),{ref:6,g:1});say(full(by),'Ej! To nije tvoje!',`Hey! That’s not yours!`);
   // someone goes to tell them
@@ -44,7 +44,10 @@ function stepChase(n,dt,t){const T=n.task;T.t+=dt;const dx=ME.x-n.x,dz=ME.z-n.z,
  const q=T.path[0];if(q){const gx=q[0]-n.x,gz=q[1]-n.z,g=Math.hypot(gx,gz);if(g<.5){T.path.shift();return}const sp=T.sp*(d<2.4?.6:1);n.yaw+=angD(n.yaw,Math.atan2(gx,gz))*Math.min(1,dt*9);n.x+=gx/g*sp*dt;n.z+=gz/g*sp*dt;if(q[2]===undefined){const h=blocked(n.x,n.z,n.y,.25);if(h){n.x+=h[0];n.z+=h[1]}}const f=q[2]??floorAt(n.x,n.z,n.y+1);n.y+=(f-n.y)*Math.min(1,dt*10);n.am+=(1-n.am)*Math.min(1,dt*8);n.ph+=dt*sp*3.9/n.sc;n.pose=0;n.run=1}}
 const clearRun=(x,z,X,Z)=>{const L=Math.hypot(X-x,Z-z);if(L>26)return false;let y=floorAt(x,z,ME.y+3);for(let t=.6;t<L;t+=.6){const a=mix(x,X,t/L),b=mix(z,Z,t/L),f=floorAt(a,b,y+1);if(Math.abs(f-y)>.8||blocked(a,b,f,.22))return false;y=f}return true};
 function caught(n,T){n.am=0;n.task={path:[],yaw:Math.atan2(ME.x-n.x,ME.z-n.z),until:12,pose:23,k:'face',set:0};n.run=0;const p=ent(n);if(T.law){LAW.face={n,law:1};const W=LAW.wanted;const L=stolen();W.fine=Math.round((100+L.reduce((a,t)=>a+Math.min(t.price,900)*.35,0))/10)*10;say(full(p)+', militia','Dokumente. I sve što nije tvoje.',`Papers. And everything that isn’t yours. The fine is ${W.fine} dinars.`)}
- else{LAW.face={n,t:T.th};const own_=p.id==T.th.owner;say(full(p),own_?'Vrati to. Odmah.':'To je naše. Vrati.',own_?'Give it back. Now.':'That belongs to us. Give it back.')}n.talk=0;LAW.face.x=ME.x;LAW.face.z=ME.z}
+ else{
+  // A chase may have started with a neighbour's report. Now they see the rider.
+  if(T.th.held===YOU.id)WORLD.seeTheft(p,T.th);
+  LAW.face={n,t:T.th};const own_=p.id==T.th.owner;say(full(p),own_?'Vrati to. Odmah.':'To je naše. Vrati.',own_?'Give it back. Now.':'That belongs to us. Give it back.')}n.talk=0;LAW.face.x=ME.x;LAW.face.z=ME.z}
 const stolen=()=>WORLD.all('thing').filter(t=>t.taken&&t.taken.by=='you'&&!mineNow(t));
 function settleUp(t,known){where();if(ME.bike&&ME.bike.t==t){getOff(1)}if(ME.car&&ME.car.t==t){ME.car.v=0;leaveCar()}t.taken&&(t.taken.known=known?1:t.taken.known);WORLD.giveBack(YOU,t,[ME.x,ME.y,ME.z]);if(t.geo)showThing(t);const r=RIDE.find(b=>b.t==t);if(r)r.back=1}
 function giveNow(){const F=LAW.face;if(!F)return;LAW.face=null;const p=ent(F.n);if(F.law){payFine();return}settleUp(F.t,1);F.n.task.until=1.2;F.n.smile=0;say(full(p),p.kind_>.5?'Dobro. Nek ti je prvi i zadnji put.':'Da te više ne vidim ovdje.',p.kind_>.5?'All right. Let it be the first and last time.':'I don’t want to see you here again.');LAW.wanted=null;saveWorld()}
@@ -73,7 +76,7 @@ const RENT=140;function rentDay(){const y=YOU.sv;if(S.doy>=y.rent||y.rent-S.doy>
 const landlady=()=>{const F=HOMEA.a.fam.map(i=>WORLD.get(i));return F.find(p=>p.fem&&p.age>25)||F[0]};
 function payRent(){const p=landlady();if(YOU.purse<RENT)return;WORLD.pay(YOU,p,RENT);YOU.sv.rent=S.doy+7;YOU.sv.late=0;YOU.sv.locked=0;WORLD.bond(p,YOU,.12);coin();say(full(p),'Hvala. Voda je na česmi, ključ znaš gdje je.','Thank you. Water’s at the tap, and you know where the key is.');saveWorld()}
 /* work: errands that exist because somebody needs them */
-function offerWork(n){const p=ent(n);if(YOU.sv.job)return null;if(WORLD.bond(p,YOU)<-.2)return null;
+function offerWork(n){const p=ent(n);if(YOU.sv.job)return null;if(WORLD.waryOf(p,YOU)||WORLD.bond(p,YOU)<-.2)return null;
  if(n.here&&n.here.k=='work'&&n.here.shop){const s=n.here.shop,C=ADDR.filter(a=>!a.h.shop&&!a.you&&a.fam.length&&Math.hypot(a.pl.x-ME.x,a.pl.z-ME.z)>45&&Math.hypot(a.pl.x-ME.x,a.pl.z-ME.z)<170);if(!C.length)return null;const r=WORLD.rng('job'+S.doy+p.id+(YOU.feats.jobs||0)),A=C[r()*C.length|0],T=A.fam.map(i=>WORLD.get(i)).filter(q=>q.age>17),to=T[r()*T.length|0];if(!to)return null;const pay=30+Math.round(Math.hypot(A.pl.x-ME.x,A.pl.z-ME.z)/5)*2;return{k:'carry',by:p.id,to:to.id,label:A.label,pay,till:0,val:90+(r()*160|0)}}
  if(p.age>25&&(n.here&&(n.here.k=='step'||n.here.k=='home')||n.task&&n.task.k=='door')){const m=p.kin.map(i=>BYID[i]).find(q=>q&&q.out&&q.here&&['cafe','bench','walk','play','swim','market'].includes(q.here.k)&&Math.hypot(q.x-n.x,q.z-n.z)>25);if(m)return{k:'word',by:p.id,to:m.id,pl:m.here.k,pay:0}}return null}
 function askWork(n){const j=offerWork(n),p=ent(n);n.talk=7;if(!j){say(full(p),YOU.sv.job?'Završi prvo ono što nosiš.':'Danas nemam ništa. Navrati sutra.',YOU.sv.job?'Finish what you’re carrying first.':'Nothing today. Look in tomorrow.');return}
@@ -86,7 +89,28 @@ function handOver(n){const j=YOU.sv.job,p=ent(n);if(!j)return;where();YOU.feats.
  YOU.sv.job=null;saveWorld()}
 /* asking for the bicycle instead of taking it */
 const wheelsOf=p=>p&&p.wheels&&p.wheels.startsWith('bike')&&WORLD.get(p.wheels);
-function askBorrow(n){const p=ent(n),t=wheelsOf(p),b=WORLD.bond(p,YOU);n.talk=6;if(!t||t.owner!=p.id)return;if(b>.10||p.kind_>.62&&b>-.1){t.lent={to:'you',till:(S.doy+1)*1440};t.taken=null;WORLD.bond(p,YOU,.03);say(full(p),'Uzmi, ali da je do večeras nazad.','Take it, but have it back by tonight.')}else say(full(p),b<-.1?'Tebi? Ne.':'Ne znam te. Kad se upoznamo, može.',b<-.1?'To you? No.':'I don’t know you. Once we’re acquainted, maybe.');saveWorld()}
+function askBorrow(n){
+ const p=ent(n),t=wheelsOf(p);
+ if(!t||t.owner!==p.id)return;
+ where();n.talk=6;
+ if(mineNow(t))return;
+ if(t.taken||t.held){
+  say(full(p),'Prvo vrati bicikl.','Bring the bicycle back first.');
+ }else if(WORLD.waryOf(p,YOU)){
+  mood(n,2);
+  say(full(p),...(p.faces[YOU.id].thing===t.id
+   ?['Opet bi moj bicikl? Ne dolazi u obzir.','My bicycle again? Out of the question.']
+   :['Znam ja tebe. Ne dam.','I remember you. No.']));
+ }else if(WORLD.canLend(p,YOU,t)){
+  t.lent={to:YOU.id,till:(S.doy+1)*1440};
+  WORLD.bond(p,YOU,.03);p.touched=1;WORLD.dirty=1;
+  say(full(p),'Uzmi, ali da je do večeras nazad.','Take it, but have it back by tonight.');
+ }else{
+  const cold=WORLD.bond(p,YOU)<-.1;
+  say(full(p),cold?'Tebi? Ne.':'Ne znam te. Kad se upoznamo, može.',cold?'To you? No.':'I don’t know you. Once we’re acquainted, maybe.');
+ }
+ saveWorld();
+}
 function askBuy(n){const p=ent(n),t=wheelsOf(p);n.talk=6;if(!t||YOU.purse<t.price)return;where();WORLD.pay(YOU,p,t.price);t.owner='you';t.lent=null;t.taken=null;t.held=null;WORLD.act('bought',{who:'you',to:p.id,at:[ME.x,ME.y,ME.z],see:9,loud:4,big:.35,data:{thing:t.id,type:t.type,price:t.price}});say(full(p),'Tvoj je. Lanac traži ulja svake subote.','It’s yours. The chain wants oil every Saturday.');coin();saveWorld()}
 /* riding */
 function getOn(b){if(!mineNow(b.t))takeThing(b.t,{see:26});b.t.held='you';ME.bike=b;b.v=0;b.st=0;b.lean=0;ME.x=b.x;ME.z=b.z;ME.y=floorAt(b.x,b.z,ME.y+1);ME.vx=ME.vz=0;{let bs=-1e9,by=b.yaw;for(let i=0;i<16;i++){const a=i/16*2*PI;let r=0;while(r<7&&!blocked(b.x+Math.sin(a)*(r+.6),b.z+Math.cos(a)*(r+.6),ME.y,.45)&&Math.abs(floorAt(b.x+Math.sin(a)*(r+.6),b.z+Math.cos(a)*(r+.6),ME.y+1)-ME.y)<1.2)r+=.5;const s=Math.min(r,6)-Math.abs(angD(a,ME.yaw))*1.1;if(s>bs){bs=s;by=a}}b.yaw=by}ME.yaw=b.yaw;burst(900,3,.12,.05);cap(coarse?'Push the stick to pedal and steer. The arrow rings the bell.':'W to pedal, A and D to steer, Space for the bell, E to get off.',5)}
@@ -112,7 +136,7 @@ let lawT=0;function stepLaw(dt,t,P){drawBikes();bodyClock();if(HOMEA.a&&HOMEA.a.
  if((lawT-=dt)>0||!started)return;lawT=.7;stepShelf();rentDay();if(indF>.5)return;const W=LAW.wanted;
  if(W){if(WORLD.now-W.t0>2880||!stolen().length&&WORLD.now-W.t0>180)LAW.wanted=null;else for(const n of officers())if(!n.task&&t>(W.seen||0)&&Math.hypot(n.x-P.x,n.z-P.z)<34&&clearLine([n.x,n.y,n.z],[P.x,P.y,P.z])){pursue(n,null,1);break}}
  // an owner who sees you on or with their own thing knows it at once
- const T=ME.bike&&ME.bike.t||ME.car&&ME.car.t;if(T&&T.taken&&!mineNow(T)){const n=BYID[T.owner];if(n&&n.out&&!n.task&&Math.hypot(n.x-P.x,n.z-P.z)<22&&clearLine([n.x,n.y,n.z],[P.x,P.y,P.z])){const e=WORLD.event(T.taken.ev);if(e)WORLD.remember(ent(n),e,'saw',.6);T.taken.known=1;pursue(n,T,1)}}
+ const T=ME.bike&&ME.bike.t||ME.car&&ME.car.t;if(T&&T.taken&&!mineNow(T)){const n=BYID[T.owner];if(n&&n.out&&!n.task&&Math.hypot(n.x-P.x,n.z-P.z)<22&&clearLine([n.x,n.y,n.z],[P.x,P.y,P.z])){WORLD.now=S.doy*1440+S.min;const e=WORLD.event(T.taken.ev);if(e)WORLD.remember(ent(n),e,'saw',.6);WORLD.seeTheft(ent(n),T);pursue(n,T,1)}}
  for(const b of RIDE.concat(CARS.filter(c=>c.t&&c.t.home))){const q=b.t;if(q.taken&&!q.taken.known&&!q.taken.miss&&WORLD.now-q.taken.t>25){const n=BYID[q.owner];if(n&&n.out&&Math.hypot(n.x-q.home[0],n.z-q.home[1])<14){q.taken.miss=1;WORLD.dirty=1;if(Math.hypot(n.x-P.x,n.z-P.z)<18)say(full(ent(n)),q.type=='auto'?'Gdje mi je auto? Ljudi, gdje mi je auto?':'Gdje mi je bicikl? Tu sam ga ostavio!'.replace('ostavio',ent(n).fem?'ostavila':'ostavio'),q.type=='auto'?'Where’s my car? People, where’s my car?':'Where’s my bicycle? I left it right here!')}}}
  // carried off for good: the shopkeeper hears it never came
  const j=YOU.sv.job;if(j&&j.k=='carry'&&S.doy*1440+S.min>j.till){YOU.sv.job=null;const q=WORLD.get(j.id);if(q){const e=WORLD.act('took',{who:'you',to:j.by,at:[1e4,0,1e4],big:.6,data:{thing:q.id,type:'paket',price:q.price}});for(const id of[j.by,j.to]){const p=WORLD.get(id);WORLD.remember(p,e,'saw',.6);WORLD.bond(p,YOU,-.5);p.touched=1}q.taken={by:'you',t:WORLD.now,known:1,ev:e.id};want(q);cap('The parcel never arrived. People are asking about you.',6)}}

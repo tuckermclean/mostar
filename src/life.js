@@ -12,7 +12,13 @@ WORLD.sense=(p,e,d,see,loud)=>{const n=BYID[p.id];if(!n||!n.out)return null;cons
 const doAct=(verb,o)=>{where();return WORLD.act(verb,{who:'you',at:[ME.x,ME.y,ME.z],...o})};
 /* attention: who or what a person is looking at just now */
 const lookAt=(n,x,y,z,s)=>{n.lk={x,y,z,s}};
-function attend(n,dt,t,P,pd){const eye=n.y+(n.sit?1.22:1.60)*n.sc;let tx,ty,tz,has=0;if(n.lk&&(n.lk.s-=dt)>0){tx=n.lk.x;ty=n.lk.y;tz=n.lk.z;has=1}else{n.lk=null;const m=n.chat&&BYID[n.chat.w];if(m){tx=m.x;ty=m.y+1.55*m.sc;tz=m.z;has=1}else if(n.talk>0||pd<3.4&&n.mode!='cong'&&(n.sd*7+t*.11)%1<.62){tx=cam.position.x;ty=cam.position.y;tz=cam.position.z;has=1}}
+function attend(n,dt,t,P,pd){const eye=n.y+(n.sit?1.22:1.60)*n.sc;let tx,ty,tz,has=0;
+ // A wary witness glances over from farther away, even before introductions.
+ if(!n.lk&&!n.chat&&!n.task&&n.mode!='cong'&&pd<7&&(n.watchAt??0)<=t&&WORLD.waryOf(ent(n),YOU)){
+  n.watchAt=t+4;
+  if(Math.abs(P.y-n.y)<2&&clearLine([n.x,n.y,n.z],[P.x,P.y,P.z]))lookAt(n,P.x,P.y+1.5,P.z,1.8);
+ }
+ if(n.lk&&(n.lk.s-=dt)>0){tx=n.lk.x;ty=n.lk.y;tz=n.lk.z;has=1}else{n.lk=null;const m=n.chat&&BYID[n.chat.w];if(m){tx=m.x;ty=m.y+1.55*m.sc;tz=m.z;has=1}else if(n.talk>0||pd<3.4&&n.mode!='cong'&&(n.sd*7+t*.11)%1<.62){tx=cam.position.x;ty=cam.position.y;tz=cam.position.z;has=1}}
  let hy=0,hp=0,gx=0,gy=0;if(has){const dy=angD(n.yaw,Math.atan2(tx-n.x,tz-n.z)),dl=Math.hypot(tx-n.x,tz-n.z),pt=Math.atan2(ty-eye,dl);if(Math.abs(dy)<2.2){hy=clamp(dy,-1.15,1.15)*.82;hp=-clamp(pt,-.75,.65)*.75;gx=clamp((dy-(n.hy||0))*.9,-.42,.42);gy=clamp((pt+(n.hp||0))*.9,-.30,.30)}}else{gx=.10*Math.sin(t*.9+n.sd*40)*(Math.sin(t*.31+n.sd*70)>0?1:.2)}
  const k=Math.min(1,dt*(n.lk?7:4.5));n.hy=(n.hy||0)+(hy-(n.hy||0))*k;n.hp=(n.hp||0)+(hp-(n.hp||0))*k;const g=Math.min(1,dt*14);n.gx=(n.gx||0)+(gx-(n.gx||0))*g;n.gy=(n.gy||0)+(gy-(n.gy||0))*g}
 // eyelids, jaw, mouth corners, brows for one drawn person

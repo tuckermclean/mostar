@@ -1,4 +1,4 @@
-"""Run the built town without player input. Uses the same dependencies as shot.py."""
+"""Run unattended weeks or the staged 'theft' interaction in the built town. Uses the same dependencies as shot.py."""
 import os, json, sys, threading
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -17,7 +17,7 @@ with sync_playwright() as api:
     browser = api.chromium.launch(executable_path=os.environ.get('CHROMIUM'),
         args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
     for arm in sys.argv[1:] or ['control','passive','solo','tips','social']:
-        assert arm in ('control','solo','social','passive','tips','shops-control','shops-active')
+        assert arm in ('control','solo','social','passive','tips','shops-control','shops-active','theft')
         page = browser.new_page(viewport={'width':320,'height':240},has_touch=True)
         page.on('pageerror',lambda err:print(err,file=sys.stderr))
         page.on('console',lambda msg:print(msg.text,file=sys.stderr) if msg.type=='log' else None)
@@ -32,7 +32,8 @@ with sync_playwright() as api:
         page.goto('http://127.0.0.1:%d/index.html'%server.server_port)
         page.wait_for_function('window.__m || document.querySelector("#go").textContent.includes("could not")',timeout=180000)
         print(page.evaluate((root/'tests/terrain.js').read_text()),file=sys.stderr)
-        result=page.evaluate((root/'tests/week.js').read_text(),arm)
+        script='theft.js' if arm=='theft' else 'week.js'
+        result=page.evaluate((root/'tests'/script).read_text(),arm)
         print(json.dumps(result,ensure_ascii=False),flush=True)
         page.close()
     browser.close()

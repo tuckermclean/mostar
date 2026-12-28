@@ -36,6 +36,12 @@ How the town keeps track of who exists, what happened and who knows about it. Th
 
 Acts today: `climbed`, `climbed_back`, `jumped`, `bought`, `took`, `returned`, `delivered`, `bumped`, `fined`, `worked`.
 
+## Recognising a face
+
+A person who sees a theft remembers the face even before an introduction. Seeing someone ride away on your property later counts too. Hearing about it can give you a story, but only seeing the person establishes recognition. Each witness reacts once per incident. Returning property restores part of the owner's trust. The face association survives the short event log and goes into the save.
+
+Wary witnesses look over when you are nearby and in view. They decline loans and hold off on offering work for at least 24 game hours. After that, they need a bond above 0.10 to trust you again. While wary, at most one greeting per day helps rebuild trust. See `tests/recognition.test.mjs` for the rules. With the browser dependencies in [EXPERIMENT.md](EXPERIMENT.md) installed, run `python tests/week.py theft` to replay the encounter through both ways of asking to borrow a bicycle.
+
 ## Goals
 
 A goal is data (`{k:'save', need:42000}`, `{k:'see', verb:'jumped'}`), and whether it is met is worked out from the World, never stored. During a leisure slot, a person can act on a memory, ask others for information or take paid work. `src/pursuit.js` scores offers against unmet goals. `src/intentions.js` finds opportunities, checks the route and handles arrival and interruptions. The save keeps attempts, follow-ups and shift dates. Reloading or jumping the clock drops an outing in progress. Waiting wishes still have no action provider. See [the experiment](EXPERIMENT.md).
