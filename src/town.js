@@ -94,16 +94,17 @@ function arrive(n){const p=n.goal;n.mq=0;n.mode='spot';n.trip=null;n.goal=null;n
 // move a distance along the way at once: used when time runs fast and when the clock is set
 function carry(n,ds){const T=n.trip;while(ds>0&&T.i<T.p.length){const q=T.p[T.i],dx=q[0]-n.x,dz=q[1]-n.z,d=Math.hypot(dx,dz);if(d<=ds){n.x=q[0];n.z=q[1];n.y=q[2]??floorAt(n.x,n.z,n.y+2);ds-=d;T.i++}else{const f=ds/d;n.x+=dx*f;n.z+=dz*f;n.yaw=Math.atan2(dx,dz);n.y=q[2]!==undefined?mix(n.y,q[2],f):floorAt(n.x,n.z,n.y+2);ds=0}}if(T.i>=T.p.length)arrive(n)}
 function stepTrip(n,dt,t,P,env){const T=n.trip;const wet=env.rain>.25&&!(n.sd%.1<.075);let sp=n.sp*(n.hurry?1.9:wet?1.9:env.rain>.4?1.2:1)*(T.run?2:1);n.pose=wet?26:0;n.run=T.run?1:0;
- if(S.speed>.06){n.am=S.speed>.5?0:1;carry(n,n.sp*60*S.speed*dt);return}
+ if(S.rate>.06){n.am=S.rate>.5?0:1;carry(n,n.sp*60*S.rate*dt);return}
  const q=T.p[T.i],dx=q[0]-n.x,dz=q[1]-n.z,d=Math.hypot(dx,dz),last=T.i==T.p.length-1;if(d<(last?.10:q[2]!==undefined||T.i>T.p.length-4?.22:.7)){T.i++;if(T.i>=T.p.length){if(n.goal.in&&!n.goal.door&&Math.hypot(P.x-n.x,P.z-n.z)<32){T.i--;const g=n.goal,s=onSeg(n.x,n.z);n.x+=Math.sin(n.yaw)*sp*dt;n.z+=Math.cos(n.yaw)*sp*dt;T.i=T.p.length-1;T.p[T.i]=[n.x+Math.sin(n.yaw)*3,n.z+Math.cos(n.yaw)*3];return}arrive(n)}return}
- let ax=dx/d,az=dz/d;const px=P.x-n.x,pz=P.z-n.z,pd=Math.hypot(px,pz);if(last)sp=Math.min(sp,d*2.4+.3);if(pd<1.5&&Math.abs(P.y-n.y)<2&&px*ax+pz*az>0&&!last){const s=(px*az-pz*ax)>0?-1:1;ax+=az*s*1.5;az-=ax*s*1.5;if(pd<.7)sp*=.15}
+ let ax=dx/d,az=dz/d;const px=P.x-n.x,pz=P.z-n.z,pd=Math.hypot(px,pz);if(last)sp=Math.min(sp,d*2.4+.3);if(!last&&pd<2&&Math.hypot(q[0]-P.x,q[1]-P.z)<.95&&Math.abs(P.y-n.y)<2){T.i++;return} // you are standing on the spot they were making for: go round, to the next one
+ if(pd<1.5&&Math.abs(P.y-n.y)<2&&px*ax+pz*az>0&&!last){const s=(px*az-pz*ax)>0?-1:1;ax+=az*s*1.5;az-=ax*s*1.5;if(pd<.7)sp*=.55}
  if(n.goal.door&&T.i>=T.p.length-1&&d<2.2)openDoor(n.goal.door);const l=Math.hypot(ax,az);n.yaw+=angD(n.yaw,Math.atan2(ax,az))*Math.min(1,dt*6);n.x+=ax/l*sp*dt;n.z+=az/l*sp*dt;const f=q[2]!==undefined?n.y+(q[2]-n.y)*Math.min(1,sp*dt/Math.max(d,.05)):floorAt(n.x,n.z,n.y+1);n.y+=(f-n.y)*Math.min(1,dt*12);n.am+=(1-n.am)*Math.min(1,dt*6);n.ph+=dt*sp*4.6/n.sc}
 /* 6. Keeping to the plan */
 const CLK={doy:-1,min:0,t:0};
 function actAt(n){const L=n.plan;let i=0;while(i<L.length-1&&L[i+1].t<=S.min)i++;return i}
 function nextAct(n,i){n.pi=i;n.nt=n.plan[i+1]?n.plan[i+1].t:1e9;const a=n.plan[i];if(n.rainHome&&LEIS.has(a.k)&&a.k!='visit'){if(n.here!=n.home&&n.goal!=n.home)setOut(n,{k:'home',pl:n.home});return}setOut(n,a)}
 function keepPlan(n,env){if(n.trip&&n.goal.k!='mosque'&&n.mq&&n.nt>S.min)return;const h=n.here;
- if(h&&h.k=='mosque'){const e=n.act.e;if(SV.lock==e||SV.ev==e&&SV.t<e.seq.dur+leaveAfter(n,e)*60)return;n.mq=1;nextAct(n,Math.min(n.plan.length-1,n.pi+1));return}
+ if(h&&h.k=='mosque'){const e=n.act.e;if(SV.ev==e&&SV.t<e.seq.dur+leaveAfter(n,e)*60)return;n.mq=1;nextAct(n,Math.min(n.plan.length-1,n.pi+1));return}
  if(n.mode=='dive'&&n.st!='stand')return;
  if(S.min>=n.nt){if(n.mode=='dive'){if(n.t>10)return;n.z=1.2;n.y=deckY(0);n.here=null}let i=n.pi;while(i<n.plan.length-1&&n.plan[i+1].t<=S.min)i++;nextAct(n,i);return}
  const w=env.rain>.35&&!n.trunks0;if(w&&!n.rainHome){n.rainHome=1+n.sd*0;if(n.act&&LEIS.has(n.act.k)&&n.act.k!='visit'&&n.sd%.1>.03&&!(h&&h.k=='cafe'))setOut(n,{k:'home',pl:n.home})}else if(env.rain<.12&&n.rainHome){n.rainHome=0;const a=n.plan[n.pi];if(a&&LEIS.has(a.k)&&n.here==n.home&&n.nt-S.min>12)setOut(n,a)}}
@@ -113,7 +114,7 @@ function placeAll(){for(const p of PL.cafe.concat(PL.bench,PL.swim))p.by=null;fo
  for(const s of SHOPS)s.open=!!(s.who&&s.who.plan[s.who.pi].k=='work');
  for(const[n,i]of L){const a=n.plan[i],pr=n.plan[i-1];n.act=a;let from=n.home;if(pr&&!pr.pl.spec)from=pr.pl;else if(pr&&pr.k=='mosque'){from=place('here',24,-134.6);from.ways={pts:[[33,-128.6],[36.8,-127.5],[39,-127.5]],s:onSeg(39,-127.5)}}else if(pr&&pr.pl.spec){from=place('here',pr.pl.x+(n.sd-.5)*6,pr.pl.z+(n.sd*7%1-.5)*4);from.ways={pts:[],s:onSeg(from.x,from.z)}}if(n.trunks)setDress(n,false);n.here=null;const to=claim(n,a)||n.home;n.goal=to;const ds=(S.min-a.t)*60*n.sp;const quick=Math.hypot(to.x-from.x,to.z-from.z);if(i&&ds<quick*2.6){const W0=walkWay(from,to,n.off),len=lenOf(W0);if(ds<len){n.x=from.x;n.z=from.z;n.y=from.y??floorAt(from.x,from.z);n.out=true;n.sit=0;n.pose=0;n.am=1;n.mode='walk';n.trip={p:W0,i:1,L:len,done:0};carry(n,ds);continue}}arrive(n)}
  CLK.doy=S.doy;CLK.min=S.min;stepShops(1)}
-function townClock(dt){const jumped=S.doy!=CLK.doy&&!(S.doy==CLK.doy%365+1&&S.min<8&&CLK.min>1425)||S.doy==CLK.doy&&(S.min<CLK.min-.01||S.min-CLK.min>Math.max(4,S.speed*dt*3+1));if(jumped){placeAll();return}
+function townClock(dt){const jumped=S.doy!=CLK.doy&&!(S.doy==CLK.doy%365+1&&S.min<8&&CLK.min>1425)||S.doy==CLK.doy&&(S.min<CLK.min-.01||S.min-CLK.min>Math.max(4,S.rate*dt*3+1));if(jumped){placeAll();return}
  if(S.doy!=CLK.doy){for(const n of NPC){n.plan=planFor(n,S.doy);n.pi=0;n.nt=n.plan[1]?n.plan[1].t:1e9;if(n.here!=n.home&&n.goal!=n.home&&n.act?.k!='patrol'&&!(n.here&&n.here.k=='mosque'))setOut(n,n.plan[0])}}CLK.doy=S.doy;CLK.min=S.min}
 /* 7. Shops open when someone is there to open them */
 const SHOPS=[];let SHUT=null,shopT=0;

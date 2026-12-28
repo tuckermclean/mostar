@@ -12,7 +12,7 @@ function lunar(doy,min){const d=2443509.5+doy-1+(min-60)/1440-2451545,R=PI/180,L
 const trans=alt=>{const a=Math.max(alt*180/PI,-1.2),m=1/(Math.sin(Math.max(a,-1.2)*PI/180)+.50572*Math.pow(a+6.07995,-1.6364));return[.060,.125,.265].map(k=>Math.exp(-m*k))};
 const WX={ // cover, darkness, haze, river mist, rain, wind, lightning
  Clear:[.20,.0,.55,.06,0,.25,0],'Sunny spells':[.52,.12,.7,.08,0,.45,0],Overcast:[.92,.45,1.2,.2,0,.5,0],'River mist':[.40,.1,2.2,1,0,.08,0],Rain:[.97,.62,2.6,.45,.62,.55,0],Storm:[1,.86,3.2,.35,1,1,1]};
-const S={min:5*60+45,doy:246,speed:1/60,weather:'Sunny spells',film:'Slide film',snd:1};let indF=0; // Ramazanski bajram, Sunday 3 September 1978, shortly before the namaz
+const S={min:5*60+45,doy:246,speed:1/60,rate:1/60,weather:'Sunny spells',film:'Slide film',snd:1};let indF=0; // Ramazanski bajram, Sunday 3 September 1978, shortly before the namaz
 const wx=WX.Clear.slice();let wet=0,flash=0,nextBolt=6;
 const RT=(w,h,o={})=>new THREE.WebGLRenderTarget(w,h,{type:THREE.HalfFloatType,depthBuffer:false,...o});
 const skyLUT=RT(256,128,{wrapS:THREE.RepeatWrapping});

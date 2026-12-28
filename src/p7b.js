@@ -16,8 +16,8 @@ function buildSeq(e){const q=[];let t=0;const p=(pose,d,snd,cap)=>{q.push({t,pos
  p(17,5,'i_selam','Selam to the right');p(18,5,'i_selam','and to the left');
  if(bj){p(14,19,'tekbiri_in','Hutba, with the Bajram tekbiri');p(14,19,'tekbiri_in');p(16,14,0,'Dova');p(20,16,0,'“Bajram šerif mubarek olsun”')}else{p(19,41,'zikr','Zikr after the namaz');p(16,12,0,'Dova')}
  return{q,dur:t}}
-const SV={ev:null,t:0,lock:null,i:-1,in:0};
-const evEnd=e=>e.done??(e.pr+e.seq.dur/60);
+const SV={ev:null,t:0,i:-1,in:0};
+const evEnd=e=>e.pr+e.seq.dur/60;
 function liveEv(){let b=null;for(const e of prayers(S.doy)){if(S.min>e.pr-24&&S.min<evEnd(e)+(e.k=='sabah'||e.k=='aksam'?26:e.k=='bajram'?16:9))b=b&&S.min>evEnd(b)+2?e:b||e}return b}
 /* Places on the carpet, then the gallery and the portico. A place is given to a person for one prayer; they walk to it and walk away from it. */
 let MSLOT=null;function mosqueSlots(){const r=rng(77),slots=[];for(let j=0;j<8;j++)for(let i=0;i<14;i++){const x=(i-6.5)*.68,z=-3.51+j*1.12;if(x>2.2&&x<3.7&&z<-1.0||z>2.9&&Math.abs(Math.abs(x)-1.62)<.28)continue;slots.push([x,z,0,j*3+Math.abs(x)+r()*1.6])}
@@ -27,12 +27,9 @@ function prayerPlace(n,e){if(!MSLOT)mosqueSlots();const S_=e.slots||(e.slots={m:
  return Object.assign(place('mosque',x,z,{y:MQ.y+.02+s[2],yaw:MQ.yaw+PI,pose:14,via,ed:1}),{ci,up:s[2]>1})}
 // how long someone stays after the last selam, in minutes: some leave at once, the old sit on for the evening zikr
 const leaveAfter=(n,e)=>{const c=n.ci||9;return e.k=='sabah'||e.k=='aksam'?(c<14?14+n.sd*8:.15+n.sd*2.5):(e.k=='bajram'?.5+c*.035+n.sd*3:.12+n.sd*1.8+c*.012)};
-// you have come in and the prayer is due: those on their way arrive now, through the door, and the imam waits for them
-function gatherIn(e){for(const n of NPC){let i=n.plan.findIndex(a=>a.k=='mosque'&&a.e==e);if(i<0||n.here&&n.here.k=='mosque'||n.pi>i)continue;if(n.pi<i||!(n.goal&&n.goal.k=='mosque')){n.task=n.chat=null;n.talk=0;nextAct(n,i)}const T=n.trip;if(!T||!n.goal||n.goal.k!='mosque')continue;let left=0;for(let k=T.i;k<T.p.length;k++){const a=k==T.i?[n.x,n.z]:T.p[k-1];left+=Math.hypot(T.p[k][0]-a[0],T.p[k][1]-a[1])}const keep=16+n.sd*30;if(left>keep){const sp=S.speed;carry(n,left-keep)}n.hurry=n.sd<.5?1:0}}
-function stepService(dt,t,fz){
- const e=SV.lock||liveEv();SV.ev=e;if(SV.lock){const late=SV.t>-4&&SV.t<0&&SV.w<45&&NPC.some(n=>n.goal&&n.goal.k=='mosque');if(late)SV.w+=dt;else SV.t+=dt}else SV.t=e?(S.min-e.pr)*60:0;if(e&&!SV.lock&&e.done!==undefined){SV.post=(SV.post||0)+(fz?dt:0);SV.t=e.seq.dur+(S.min-e.done)*60+SV.post}
+function stepService(dt,t){
+ const e=SV.ev=liveEv();SV.t=e?(S.min-e.pr)*60:0;
  let cur=null;if(e&&SV.t>=0&&SV.t<e.seq.dur){const q=e.seq.q;let i=q.length-1;while(i&&q[i].t>SV.t)i--;cur=q[i];if(i!=SV.i){SV.i=i;if(SV.t-cur.t<1.5)svcCue(cur)}}else SV.i=-1;
- if(SV.lock&&SV.t>=e.seq.dur){e.done=S.min;SV.lock=null;SV.post=0}
  for(const n of NPC){if(n.mode!='cong')continue;n.am=0;let yaw=MQ.yaw+PI,want=14;
   if(n.talk>0||!e||n.act.e!=e||SV.t<0)want=14;else if(cur){const q=e.seq.q,tt=SV.t-(n.ci?.15+n.sd*.55:0);let i=q.length-1;while(i&&q[i].t>tt)i--;want=q[i].pose;if(want==20)yaw+=(n.ci%2?1:-1)*PI/2;if(!n.ci&&(want==14&&q[i].cap?.startsWith('Hutba')))want=1,yaw=MQ.yaw}
   else if(SV.t>=e.seq.dur){const left=leaveAfter(n,e)*60-(SV.t-e.seq.dur);want=left<1.4?0:left<3&&left>=1.4?21:n.ci<14&&(e.k=='sabah'||e.k=='aksam')?19:e.k=='bajram'?20:14}
