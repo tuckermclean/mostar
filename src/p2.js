@@ -41,10 +41,13 @@ function rawH(x,z){
 }
 // far country: Velež to the east, Hum to the south-west, bare karst all round
 function farH(x,z){const r=Math.hypot(x,z),c=rc(clamp(z,-420,420)),d=Math.abs(x-c);
- const rise=sst(230,1700,r),a=Math.atan2(z,x);
- const velez=Math.exp(-Math.pow((a+.25)/.75,2))*980,hum=Math.exp(-Math.pow((Math.abs(a)-2.55)/.42,2)*(z>0?1:3))*560*(1-sst(1300,2300,r)*.6),rest=300;
+ const rise=sst(230,2500,r),a=Math.atan2(z,x);
+ const velez=Math.exp(-Math.pow((a+.25)/.75,2))*400,hum=Math.exp(-Math.pow((Math.abs(a)-2.55)/.42,2)*(z>0?1:3))*520*(1-sst(1500,2600,r)*.6),rest=250;
  const rid=.55+.9*fbm(x*.0021+3,z*.0021+8,6)-.38*Math.abs(fbm(x*.0052+31,z*.0052+4,4)-.47)*2.2+.10*fbm(x*.03,z*.03,3);
  return Math.pow(rise,1.5)*(rest+velez+hum)*rid*sst(30,260,d);}
+// limestone does not weather smoothly: ridges, gullies and ledges on everything above the town
+const ridge=(x,z)=>{let s=0,a=1,f=1/420,w=1;for(let i=0;i<5;i++){let n=1-Math.abs(vn(x*f+i*31.7,z*f+i*17.3)*2-1);n*=n;s+=n*a*w;w=clamp(n*1.7);a*=.5;f*=2.07}return s};
+const crag=(x,z,y)=>{const k=sst(75,300,y);if(k<=0)return 0;const r=ridge(x,z);return k*((r-.75)*(13+y*.028)+7*(Math.abs(((y+r*20)/31)%1-.5)-.25))};
 function blendH(x,z){
  let y=rawH(x,z)+farH(x,z);
  for(const p of PADS){const d=Math.hypot(x-p[0],z-p[1]);y=mix(p[3],y,sst(p[2],p[2]+4.5,d))}
@@ -95,7 +98,11 @@ function buildTerrain(){
    vec3 rn=normalize(gN+(vec3(0.,rx.y,rx.x)*bw.x+vec3(rz.x,rz.y,0.)*bw.z+vec3(ry.x,0.,ry.y)*bw.y)*1.2);
    vec3 nn=normalize(gN+vec3(n.x,0.,n.z)*.8);vec3 rockC=r1.rgb*r1.rgb*mix(.85,1.15,nz);rockC=mix(rockC,rockC*vec3(.55,.60,.50),smoothstep(1.4,.1,vWP.y)*(1.-far));
    al=mix(al,rockC,steep);nn=normalize(mix(nn,rn,steep));ro=mix(ro,.92,steep);ao=mix(ao,rao,steep);
-   {float mq=far*smoothstep(.38,.62,texture2D(tNoise,vWP.xz*.0031).r+.35*(gN.y-.75)+.2*(texture2D(tNoise,vWP.xz*.021).g-.5)-vWP.y*.00045);al=mix(al,vec3(.085,.10,.045)*(.7+.8*nf),mq*.85);al*=mix(1.,.80,far);}
+   if(far>.001){float a1=texture2D(tNoise,vWP.xz*.0031).r,a2=texture2D(tNoise,vWP.xz*.013).g,a3=texture2D(tNoise,vWP.xz*.06+vWP.y*.02).r;
+    // pale beds and dark ledges, scree in the gullies, maquis thinning out with height
+    float bed=texture2D(tNoise,vec2(vWP.y*.021+a1*.8,.37)).r;vec3 lime=mix(vec3(.20,.195,.185),vec3(.38,.365,.335),smoothstep(.30,.68,bed*.6+a2*.55))*(.72+.56*a3);lime=mix(lime,vec3(.40,.35,.28),smoothstep(.55,.72,a1)*.35);
+    float veg=smoothstep(.42,.60,a2*.62+a1*.42+.30*(gN.y-.72)-vWP.y*.00030+.10*(a3-.5));vec3 maq=mix(vec3(.052,.070,.030),vec3(.115,.120,.052),a3)*(.8+.5*nf);
+    al=mix(al,mix(lime,maq,veg*.93),far);ro=mix(ro,.95,far);ao=mix(ao,1.,far);vec3 bn=vec3(texture2D(tNoise,vWP.xz*.021).b,0.,texture2D(tNoise,vWP.xz*.021).a);nn=normalize(mix(nn,gN+bn*.55*(1.-.5*veg),far*.85));}
    vec2 cu=vWP.xz*.42;if(uPom>.5&&dist<11.&&sp.r>.2){vec3 V=normalize(cameraPosition-vWP);vec2 gx=dFdx(cu),gy=dFdy(cu),st=-V.xz/max(V.y,.25)*.030*.42*(1.-smoothstep(6.,11.,dist))/10.;float ly=0.;for(int i=0;i<10;i++){if(ly>=1.-texture2DGradEXT(tCA,cu,gx,gy).a)break;cu+=st;ly+=.1;}}
    vec4 cA=texture2D(tCA,cu),cN=texture2D(tCN,cu);{vec3 av=texture2D(tCA,cu,7.).rgb;av=mix(av,vec3(dot(av,vec3(.34)))*vec3(1.03,1.,.95),.6);cA.rgb=mix(cA.rgb,av,.42);}vec2 c2=cN.rg*2.-1.;
    al=mix(al,cA.rgb*cA.rgb*mix(.8,1.15,nz),sp.r);nn=normalize(mix(nn,normalize(gN+vec3(c2.x,0.,c2.y)*1.15),sp.r));ro=mix(ro,cN.b,sp.r);ao=mix(ao,cN.a,sp.r);
@@ -122,8 +129,10 @@ function buildTerrain(){
    if(i<per&&j<per){const a=j*n+i;I.push(a,a+n,a+1,a+1,a+n,a+n+1)}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(No,3));g.setIndex(I);const me=new THREE.Mesh(g,m);me.receiveShadow=me.castShadow=true;scene.add(me);grp.push(me)}
  // surrounding country, coarse polar grid
- {const R=[];for(let r=150;r<4300;r*=1.052)R.push(r);const A=200,P=[],I=[];
-  R.forEach((r,j)=>{for(let i=0;i<=A;i++){const t=i/A*2*PI,x=-20+Math.cos(t)*r,z=-10+Math.sin(t)*r;const inside=x>GX0+1&&x<GX0+GS-1&&z>GZ0+1&&z<GZ0+GS-1;P.push(x,blendH(x,z)-(inside?Math.min(9,.5+.45*Math.min(x-GX0,GX0+GS-x,z-GZ0,GZ0+GS-z)):.0),z)}});
+ {const R=[],lite=coarse;for(let r=150;r<4300;r*=lite?1.033:1.024)R.push(r);const A=lite?360:560,P=[],I=[];
+  R.forEach((r,j)=>{for(let i=0;i<=A;i++){const t=i/A*2*PI,x=-20+Math.cos(t)*r,z=-10+Math.sin(t)*r;const inside=x>GX0+1&&x<GX0+GS-1&&z>GZ0+1&&z<GZ0+GS-1;const y0=blendH(x,z);P.push(x,y0+(r>330?crag(x,z,y0):0)-(inside?Math.min(9,.5+.45*Math.min(x-GX0,GX0+GS-x,z-GZ0,GZ0+GS-z)):.0),z)}});
   for(let j=0;j<R.length-1;j++)for(let i=0;i<A;i++){const a=j*(A+1)+i,b=a+A+1;I.push(a,a+1,b,a+1,b+1,b)}
-  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();const me=new THREE.Mesh(g,m);scene.add(me)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setIndex(I);g.computeVertexNormals();
+  // cut into sectors so that hills behind you cost nothing
+  const S=10,w=A/S;for(let s=0;s<S;s++){const K=[],n=w+1,Q=new Float32Array(n*R.length*3),M=new Float32Array(n*R.length*3);R.forEach((_,j)=>{for(let i=0;i<n;i++){const a=(j*(A+1)+s*w+i)*3,b=(j*n+i)*3;for(let k=0;k<3;k++){Q[b+k]=g.attributes.position.array[a+k];M[b+k]=g.attributes.normal.array[a+k]}if(j<R.length-1&&i<w){const c=j*n+i,d=c+n;K.push(c,c+1,d,c+1,d+1,d)}}});const h=new THREE.BufferGeometry();h.setAttribute('position',new THREE.BufferAttribute(Q,3));h.setAttribute('normal',new THREE.BufferAttribute(M,3));h.setIndex(K);scene.add(new THREE.Mesh(h,m))}}
 }

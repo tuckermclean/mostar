@@ -20,15 +20,21 @@ then open http://localhost:8000. Three.js 0.169 loads from jsDelivr. PCs start o
 | `tex/hi`, `tex/lo` | Surface scans, two sizes |
 | `ppl/` | The townspeople: meshes at two detail levels, faces and fabrics |
 | `snd/` | Voices |
-| `audio/sing.py` | Makes the stand-in voices |
+| `audio/` | Makes the stand-in voices (`sing.py`) and crowd sounds (`crowd.py`) |
+| `tests/` | Checks for the world rules |
 | `people/` | Builds `ppl/`: who they are and what they wear (`cast.mjs`), fitting and simplifying (`make.mjs`), export, painting, and a test viewer. Expects the MakeHuman kit from [lohanidamodar/makehuman-threejs](https://github.com/lohanidamodar/makehuman-threejs) in `/tmp/kit`, with `node_modules` linked into it |
 | `tools/textures.py` | Turns the source scans into `tex/` (expects them in `/tmp/ph`) |
 | `shot.py`, `q.sh`, `sheet.py` | Takes test screenshots with Playwright (`npm install` first) |
+
+## The town remembers
+
+People, goods and events are entities: see [ENTITIES.md](ENTITIES.md). `npm test` checks the rules.
 
 ## Known stand-ins
 
 - **Voices** are synthesised. Real recordings can be loaded under Settings and stay on that device.
 - **Qur'an recitation** is left silent until there is a real recording.
+- **Prices, wages and people's stories** are invented until someone who was there corrects them.
 - **Weather** is invented, not the 1978 record.
 
 ## Credits

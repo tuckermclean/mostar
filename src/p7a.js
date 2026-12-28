@@ -7,7 +7,7 @@ const BODY={},UPB=[-1,0,1,2,3,4,3,6,7,8,3,10,11,12,0,14,15,0,17,18]; // parent o
 const v3=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),mB=new THREE.Matrix4(),mC=new THREE.Matrix4();
 function frameQ(q,dir,ax){const x=frameQ.x.copy(dir).normalize(),z=frameQ.z.crossVectors(x,ax);if(z.lengthSq()<1e-8)z.set(0,0,1);z.normalize();const y=frameQ.y.crossVectors(z,x);return q.setFromRotationMatrix(mB.makeBasis(x,y,z))}frameQ.x=v3();frameQ.y=v3();frameQ.z=v3();
 async function loadBodies(dir='ppl/',lo){const j=await fetch(dir+'people.json').then(r=>r.json()),tx=atob(j.bin),by=new Uint8Array(tx.length);for(let i=0;i<tx.length;i++)by[i]=tx.charCodeAt(i);const b=by.buffer;j.bin=0;
- for(const k in j.types){const t=j.types[k],J=[];for(let i=0;i<20;i++)J.push(v3(t.J[i*3],t.J[i*3+1],t.J[i*3+2]));const o={J,h:t.h,wide:{coat:.07,imam:.09,shawl:.08,nana:.06,mum:.06,lad2:.03,kid:.05}[k]||0,off:J.map((p,i)=>i?p.clone().sub(J[UPB[i]]):p.clone())};
+ for(const k in j.types){const t=j.types[k],J=[];for(let i=0;i<20;i++)J.push(v3(t.J[i*3],t.J[i*3+1],t.J[i*3+2]));const o={J,h:t.h,face:t.face,wide:{coat:.07,imam:.09,shawl:.08,nana:.06,mum:.06,lad2:.03,kid:.05}[k]||0,off:J.map((p,i)=>i?p.clone().sub(J[UPB[i]]):p.clone())};
   const X=v3(1,0,0),fr=(a,c,ax)=>frameQ(new THREE.Quaternion(),J[c].clone().sub(J[a]),ax).invert();o.arm=[10,6].map((c,s)=>{const u=c+1,ax=v3().crossVectors(J[u+1].clone().sub(J[u]),J[u+2].clone().sub(J[u+1])).normalize(),h=t.hand[1-s];return{c,u,lu:J[u].distanceTo(J[u+1]),lf:J[u+1].distanceTo(J[u+2]),iu:fr(u,u+1,ax),if:fr(u+1,u+2,ax),ih:frameQ(new THREE.Quaternion(),v3(h[0],h[1],h[2]),v3(h[3],h[4],h[5])).invert(),hl:h[6]}});
   o.leg=[17,14].map(c=>({t:c,lt:J[c].distanceTo(J[c+1]),ls:J[c+1].distanceTo(J[c+2]),it:fr(c,c+1,X),is:fr(c+1,c+2,X),ank:J[c+2].y}));
   o.geo=t.lod.map(l=>{const g=new THREE.InstancedBufferGeometry(),n=l.n,a=(nm,A,s,z)=>g.setAttribute(nm,new THREE.BufferAttribute(A,s,z));g.setIndex(new THREE.BufferAttribute(new Uint16Array(b,l.I,l.i),1));a('position',new Int16Array(b,l.pos,n*4),4,true);a('normal',new Int8Array(b,l.nr,n*4),4,false);{const N=new Uint8Array(b,l.nr,n*4),Q=new Uint8Array(n*4);for(let i=0;i<n;i++)Q[i*4]=N[i*4+3];a('aL',Q,4,false)}a('uv',new Int16Array(b,l.uv,n*2),2,true);a('bI',new Uint8Array(b,l.ji,n*4),4,false);a('bW',new Uint8Array(b,l.jw,n*4),4,true);const r=new THREE.InstancedBufferAttribute(new Float32Array(BMAX),1);r.setUsage(THREE.DynamicDrawUsage);g.setAttribute('iR',r);g.instanceCount=0;return g});BODY[k]=o}
@@ -38,6 +38,7 @@ function poseA(o,ps,ph,am,sd,t){const br=Math.sin(t*1.6+sd*20)*.02,sw=Math.sin(t
  else if(ps==15){st();o[12]=0}
  else if(ps==20){st();K(4,.2,.05,.35,.15);o[10]=.07;o[12]=0}
  else if(ps==21){st();K(4,.03,.03,.16,.16);K(8,.07,.07,0,.05);o[12]=0}
+ else if(ps>=22){st();o[12]=0;if(ps==27){o[10]=.17;o[11]=.10}else if(ps==25){o[10]=.03;K(12,.25*Math.sin(t*.8+sd*9),0,0,0)}else if(ps==24){o[10]=-.06;K(0,.04*Math.sin(t*7+sd*9),-.04*Math.sin(t*7+sd*9),-.10-.08*Math.max(0,Math.sin(t*7+sd*9)),-.10-.08*Math.max(0,Math.sin(t*7+sd*9)))}else if(ps==28){o[10]=.05}else if(ps==26&&am>.1){const r=g(ph),l=g(ph+PI);K(0,r[0],l[0],r[1],l[1])}}
  return o}
 const KP=[...Array(20)].map(()=>v3()),KQ=[...Array(20)].map(()=>new THREE.Quaternion()),kA=new Float32Array(16),kB=new Float32Array(16),XA=v3(1,0,0),YA=v3(0,1,0),ZA=v3(0,0,1),k1=v3(),k2=v3(),k3=v3(),k4=v3(),k5=v3(),kq=new THREE.Quaternion(),kr=new THREE.Quaternion();
 const HT={w:v3(),h:v3(),d:v3(),n:v3()},HU={w:v3(),h:v3(),d:v3(),n:v3()};
@@ -55,6 +56,15 @@ function reach(o,ps,s,b,A,t,sd,carry){const i=s<0?0:1,a=b.arm[i],S=KP[a.u],ch=KQ
  case 2:{o.w.lerpVectors(hp,kn,.50);o.w.y+=.125*F;o.h.set(s*.8,-.4,-.9);o.d.subVectors(kn,hp).normalize();o.d.x-=s*.35;o.n.set(0,-1,0);if(s<0){const c=Math.sin(t*.35+sd*50),q=c>.86?Math.min(1,(c-.86)/.08):0,e=q*q*(3-2*q);if(e>0){at(hd,-.075,-.155,.150);HT.q=e;V(k5,0,0,0);o.w.lerpVectors(k4.lerpVectors(hp,kn,.50).add(k5.set(0,.125*F,0)),k3.copy(o.w),e);o.d.lerp(k3.set(.45,.80,.25),e);o.n.lerp(k3.set(.2,.1,-1),e)}}return}
  case 3:if(s>0){at(KP[0],.10,.10,.46);o.h.set(.8,-.6,-.4);o.d.set(-.4,-.1,.9);o.n.set(0,-1,0)}else{const h=Math.pow(.5+.5*Math.sin(t*9+sd),3)*(Math.sin(t*.6+sd*9)>-.35?1:0);at(KP[0],-.13,.16+.24*h,.42-.06*h);o.h.set(-.8,-.6,-.4);o.d.set(.25,.25+.5*h,.8);o.n.set(1,0,0)}return;
  case 20:if(s<0){at(KP[3],-.05,-.20,.36,ch);o.h.set(-.6,-.9,-.3);o.d.set(.15,.05,1);o.n.set(1,0,0);return}}
+ switch(ps){
+ case 22:{const op=Math.abs(Math.sin(t*(8.5+sd*2)+sd*9));at(KP[3],s*(.028+.13*op),.01,.30,ch);o.h.set(s*.8,-.9,-.3);o.d.set(-s*.15,.55,.8);o.n.set(-s,.1,.1);return}
+ case 23:if(s<0){at(KP[3],-.10,.17,.50,ch);o.h.set(-.5,-1,-.2);o.d.set(0,.12,1);o.n.set(0,-1,0);o.d.applyQuaternion(ch);return}break;
+ case 24:at(hd,s*(.24+.05*Math.sin(t*5+sd*20)),.27+.07*Math.sin(t*7.5+sd*12+i),.05);o.h.set(s*.9,-.8,.1);o.d.set(s*.12,1,.1);o.n.set(0,.1,1);return;
+ case 25:at(KP[3],s*.085,-.17,.31,ch);o.h.set(s*.7,-1,-.4);o.d.set(-s*.25,.10,.95);o.n.set(-s*.5,.85,0);return;
+ case 26:if(s<0){at(hd,-.05,.235,.07);o.h.set(-1,-.1,.4);o.d.set(.95,-.05,.15);o.n.set(0,-1,0);return}break;
+ case 27:at(KP[0],s*.23,.045,.33);o.h.set(s*.7,-.3,-.8);o.d.set(-s*.12,-.05,1);o.n.set(0,-1,0);return;
+ case 28:if(s<0){at(hd,-.055,-.075,.150);o.h.set(-.6,-1,0);o.d.set(.55,.80,.12);o.n.set(.1,.05,-1);return}break;
+ case 29:if(s<0){at(hd,-.27+.07*Math.sin(t*8+sd*9),.10,.12);o.h.set(-.8,-1,0);o.d.set(.35*Math.sin(t*8+sd*9),1,.05);o.n.set(0,0,1);return}break}
  // everything else swings from the shoulder
  const f=A[4+i],e=f+A[6+i],ou=A[8+i]*s,c=Math.cos(ou),z=Math.sin(ou);k1.set(z*1,-Math.cos(f)*c,Math.sin(f)*c);if(Math.abs(ou)>.6)k1.set(z,-c*Math.cos(f),Math.sin(f)*.3);k2.set(z*.8-s*Math.sin(A[13])*Math.sin(Math.min(1.5,A[6+i])),-Math.cos(e)*c,Math.sin(e)*c);if(Math.abs(ou)>.6)k2.copy(k1);k1.normalize().applyQuaternion(ch);k2.normalize().applyQuaternion(ch);
  o.w.copy(S).addScaledVector(k1,a.lu).addScaledVector(k2,a.lf);o.h.copy(S).addScaledVector(k1,a.lu).sub(k3.addVectors(S,o.w).multiplyScalar(.5)).normalize().multiplyScalar(2).add(k3.set(s*.05,-.05,-.25));o.d.copy(k2);o.n.set(-s,0,-.25).applyQuaternion(ch);
@@ -62,7 +72,7 @@ function reach(o,ps,s,b,A,t,sd,carry){const i=s<0?0:1,a=b.arm[i],S=KP[a.u],ch=KQ
 const SITS=p=>p==2||p==3||p==7;
 /* n: x,y,z,yaw,pitch,pose,pose2,mixP,ph,am,sd,sit; writes the 20 bones of row r */
 function poseBody(b,n,t,r,sc,carry,lx,lz){const m=n.mixP>.001?n.mixP:0,ps=n.pose|0,p2=n.pose2|0,A=poseA(kA,ps,n.ph,n.am,n.sd,t);if(m){const Z=poseA(kB,p2,n.ph,n.am,n.sd,t);for(let i=0;i<16;i++)A[i]+=(Z[i]-A[i])*m}
- if(ps<2||ps==21){A[8]+=b.wide;A[9]+=b.wide}const J=b.J,F=b.h/1.78,am=n.am,lean=A[10],sway=am*Math.sin(n.ph),set=(q,p,y=0,z=0)=>q.setFromEuler(BSET.set(p,y,z,'YXZ'));
+ if(ps<2||ps==21||ps>21){A[8]+=b.wide;A[9]+=b.wide}A[12]+=n.hy||0;A[11]+=n.hp||0;const J=b.J,F=b.h/1.78,am=n.am,lean=A[10],sway=am*Math.sin(n.ph),set=(q,p,y=0,z=0)=>q.setFromEuler(BSET.set(p,y,z,'YXZ'));
  set(KQ[0],lean*.55+.04*am,sway*-.09,am*.035*Math.cos(n.ph));set(KQ[1],lean*.80,sway*-.02);set(KQ[2],lean*.95,sway*.05);set(KQ[3],lean*1.02,sway*.10);set(KQ[4],lean+A[11]*.45-(am*.02),A[12]*.45);set(KQ[5],lean+A[11]-(lean>1?0:lean*.5),A[12]);
  KP[0].set(am*.012*Math.cos(n.ph),0,0);const kid=(i)=>KP[i].copy(b.off[i]).applyQuaternion(KQ[UPB[i]]).add(KP[UPB[i]]);for(let i=1;i<6;i++)kid(i);
  let low=1e9;for(let i=0;i<2;i++){const L=b.leg[i],s=i?1:-1,a=A[i],k=a+A[2+i],ks=a>.9?.10:.028;kid(L.t);k1.set(s*ks,-Math.cos(a),Math.sin(a));frameQ(KQ[L.t],k1,XA).multiply(L.it);KP[L.t+1].copy(k1).normalize().multiplyScalar(L.lt).add(KP[L.t]);k2.set(s*(ps==13||a>.9?.0:.012),-Math.cos(k),Math.sin(k));frameQ(KQ[L.t+1],k2,XA).multiply(L.is);KP[L.t+2].copy(k2).normalize().multiplyScalar(L.ls).add(KP[L.t+1]);

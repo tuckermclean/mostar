@@ -20,6 +20,19 @@ const SMALL={boy:.72,kid:.68};
 function addNPC(type,o){const r=o.r,pick=a=>a[r()*a.length|0],v=c=>{const k=.8+r()*.4;return c.map(x=>x*k)},old=type=='elder'||type=='nana'||type=='shawl';const n={type,x:o.x,z:o.z,y:o.y??0,yaw:o.yaw??0,ph:r()*6,am:0,pose:o.pose??0,pose2:0,mixP:0,sd:r(),sc:HGT[type]/1.78*(.965+r()*.07),sp:old?.8:1.05+r()*.35,mode:o.mode||'spot',role:o.role||type,off:(r()-.5)*2,...o.x_,sit:o.sit,
   col:[v(pick(SKIN)),v(o.shirt||(type=='imam'?[.05,.055,.065]:type=='kid'?pick([[.45,.08,.07],[.12,.20,.34],[.42,.30,.12]]):type=='lady'?pick([[.40,.10,.10],[.16,.24,.30],[.42,.33,.20],[.12,.20,.16]]):type=='lad2'?pick(JACK):wool(type)||type=='nana'?pick(WOOL):pick(SHIRT))),v(o.pants||(type=='nana'||type=='shawl'?pick(FLOR):type=='lady'?pick(WOOL):pick(PANTS))),v(o.hair||(type=='elder'||type=='imam'?HAIR[4]:HAIR[r()*4|0])),v(o.acc||(type=='nana'||type=='shawl'?pick([[.75,.72,.66],[.55,.50,.46],[.16,.14,.17],[.42,.16,.14],[.62,.58,.40]]):type=='imam'?[.30,.03,.03]:pick(ACC)))]};n.i=NPC.length;NPC.push(n);return n}
 let DIV;const CONG=[];
+// the parapet diver is news too: heads turn, breath is held, hands come together
+function diverSeen(n,t){if(!n.out)return;const near=(R,f)=>{for(const m of NPC)if(m!=n&&m.out&&m.mode!='cong'&&Math.hypot(m.x-n.x,m.z-n.z)<R)f(m)};
+ if(n.st=='stand'&&n.t>12&&!n.hush){n.hush=1;near(34,m=>{if(m.sd<.8)lookAt(m,n.x,n.y+1.5,n.z,7)})}
+ if(n.st=='fly'){n.hush=0;if(!n.told){n.told=1;where();WORLD.act('jumped',{who:n.id,at:[n.x,n.y,n.z],see:75,loud:30,big:.5,data:{form:.95,side:1}});if(Math.hypot(ME.x-n.x,ME.z-n.z)<60)at3('ooh',new V3(n.x,18,n.z),{ref:9,g:.6})}near(75,m=>{if(m.sd<.9)lookAt(m,n.x,Math.max(0,n.y),n.z+.5,1.2)})}
+ if(n.st=='under'&&n.told){n.told=0;near(45,m=>{if(m.sd<.75)joy(m,m.sd<.2?24:22,3.5+3*m.sd)});if(Math.hypot(ME.x-n.x,ME.z-n.z)<70)at3('cheer',new V3(0,18,1),{ref:8,g:.45,wait:.7})}}
+// a face at work: jaw, lips, corners of the mouth and brows, moved in the head's own space before the bones
+const FACEV=`vec4 pal(int k);vec3 live(vec3 p,float lay){if(lay>5.5&&lay!=11.&&lay!=7.)return p;vec4 A=pal(5),B=pal(6),C=pal(7);if(p.y<A.z-.10||p.z<A.w-.12||p.y>A.y+.05)return p;float dm=p.y-A.z,ax=abs(p.x);
+ if(lay==7.){if(ax<.031&&p.y<A.z+.02)p.y-=B.w*.006;return p;}
+ float low=smoothstep(.0016,-.0040,dm),j=B.w*low*smoothstep(.066,.022,ax)*smoothstep(A.w-.105,A.w-.05,p.z)*smoothstep(-.090,-.055,dm);p.y-=j*.0135*(1.-.60*smoothstep(.004,.027,ax)*smoothstep(-.016,-.006,dm));p.z-=j*.0040;
+ p.y+=B.w*.0020*smoothstep(-.0005,.003,dm)*smoothstep(.016,.007,dm)*smoothstep(.028,.012,ax);
+ float c=exp(-pow((ax-.027)/.012,2.)-pow(dm/.013,2.))*step(A.w-.05,p.z);p.y+=C.y*c*.0052;p.x+=sign(p.x)*C.y*c*.0024;p.z-=C.y*c*.0015;
+ float b=smoothstep(.013,.004,abs(p.y-A.y-.021))*smoothstep(.055,.042,ax)*step(A.w-.07,p.z);p.y+=C.x*b*.0042;return p;}
+`;
 function people(){const r=rng(230);
  const w=['lad','coat','lady','elder','nana','girl','mum','worker','lad2','boy','shawl','lady','elder','mum','officer','kid','lad','nana','coat','girl','lad2','worker'];
  const near=[nearNode(38,-30),nearNode(38,-60),nearNode(-46,7),nearNode(-30,1),nearNode(17,0),nearNode(38,-95),nearNode(-70,20),nearNode(26,1),nearNode(-90,72),nearNode(62,-42),nearNode(40,45),nearNode(40,-125),nearNode(-47,-45)];
@@ -36,11 +49,12 @@ function people(){const r=rng(230);
  // one material for everybody; a person is a row of the bone texture, drawn near (full) or far (light)
  const V=q=>{q.uniforms.tBone={value:boneT};q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\n'+BODYV).replace('#include <beginnormal_vertex>','bones();vec3 objectNormal=mat3(bM_)*normal;')};
  const m=new THREE.MeshStandardMaterial({roughness:.8});m.onBeforeCompile=q=>{V(q);Object.assign(q.uniforms,U);q.uniforms.tLN={value:TEX.linen.N};q.uniforms.tP={value:peopleT};
-  q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP,vK;varying vec2 vU;flat varying vec4 vT;').replace('#include <begin_vertex>','vec3 transformed=(bM_*vec4(position*2.4,1.)).xyz;float lt=floor(aL.x+.5),lay=mod(lt,24.),tn=floor(lt/24.);vec4 ac=pal(2);vT=vec4(tn<.5?vec3(1.):pal(int(tn)-1).rgb,lay);if(ac.w<.5&&tn==3.&&(lay==14.||lay==6.))vT=vec4(.20,.19,.175,11.);vU=uv*8.;vK=position*2.4+pal(0).w*vec3(3.1,1.7,2.3);').replace('#include <project_vertex>','#include <project_vertex>\nvWP=(modelMatrix*vec4(transformed,1.)).xyz;');
-  q.fragmentShader=q.fragmentShader.replace('#include <common>',`#include <common>\nuniform mediump sampler2DArray tP;varying vec3 vK;varying vec2 vU;flat varying vec4 vT;uniform float uWet,uT;uniform sampler2D tLN;
-${PBR_HEAD.replace('uniform float uWet,uT,uRain;','uniform float uRain;')}`).replace('#include <map_fragment>',`float sl=vT.w;vec4 tx=texture(tP,vec3(vU,sl));bool skin_=sl<6.5,hair_=sl>14.5&&sl<20.5,cloth_=sl>7.5&&sl<13.5||sl>20.5;vec3 cc=tx.rgb;if(hair_){if(tx.a<.36)discard;cc*=vT.rgb*1.35;}else cc*=mix(vec3(1.),vT.rgb,tx.a);
+  q.vertexShader=q.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP,vK;varying vec2 vU;flat varying vec4 vT,vFb;'+FACEV).replace('#include <begin_vertex>','float lt=floor(aL.x+.5),lay=mod(lt,24.),tn=floor(lt/24.);vFb=pal(6);vec3 transformed=(bM_*vec4(live(position*2.4,lay),1.)).xyz;vec4 ac=pal(2);vT=vec4(tn<.5?vec3(1.):pal(int(tn)-1).rgb,lay);if(ac.w<.5&&tn==3.&&(lay==14.||lay==6.))vT=vec4(.20,.19,.175,11.);if(lay==7.)vT.rgb=pal(4).rgb;vU=uv*8.;vK=position*2.4+pal(0).w*vec3(3.1,1.7,2.3);').replace('#include <project_vertex>','#include <project_vertex>\nvWP=(modelMatrix*vec4(transformed,1.)).xyz;');
+  q.fragmentShader=q.fragmentShader.replace('#include <common>',`#include <common>\nuniform mediump sampler2DArray tP;varying vec3 vK;varying vec2 vU;flat varying vec4 vT,vFb;uniform float uWet,uT;uniform sampler2D tLN;
+${PBR_HEAD.replace('uniform float uWet,uT,uRain;','uniform float uRain;')}`).replace('#include <map_fragment>',`float sl=vT.w;bool eye_=sl==7.;float lid_=0.;vec4 tx=texture(tP,vec3(eye_?clamp(vU-vFb.yz*.5*step(vU.x,1.5),.02,.98):vU,sl));
+   if(eye_){if(vU.x>1.5){tx=vec4(.16,.035,.03,0.);}else{vec2 e=vU*2.-1.;float hi=mix(.40,-.62,vFb.x)-e.x*e.x*.35,lo=mix(-.66,-.52,vFb.x)+e.x*e.x*.2;lid_=max(step(hi,e.y),step(e.y,lo));if(lid_>.5)tx=vec4(vT.rgb*mix(.86,.30,smoothstep(.10,.0,e.y-hi)*step(hi,e.y)),0.);else tx.rgb*=mix(.55,1.,smoothstep(.0,.22,hi-e.y));}}bool skin_=sl<6.5,hair_=sl>14.5&&sl<20.5,cloth_=sl>7.5&&sl<13.5||sl>20.5;vec3 cc=tx.rgb;if(hair_){if(tx.a<.36)discard;cc*=vT.rgb*1.35;}else cc*=mix(vec3(1.),vT.rgb,tx.a);
    vec2 fu=vec2(vK.x*1.2+vK.z*.8,vK.y);float fold=texture2D(tNoise,vec2(vK.x*.9+vK.z*.7,vK.y*.30)).g;if(cloth_)cc*=.70+.55*fold;if(skin_)cc*=.94+.12*texture2D(tNoise,vK.xy*5.+vK.z).r;
-   float ro_=skin_?.50:hair_?.52:sl==7.?.08:sl==14.?.36:.90;diffuseColor.rgb=cc*mix(1.,.68,uWet*(skin_?0.:1.));vec2 nn_=cloth_?texture2D(tLN,fu*5.5).rg*2.-1.:vec2(0.);`).replace('#include <roughnessmap_fragment>','float roughnessFactor=ro_;')
+   float ro_=skin_?.50:hair_?.52:sl==7.?(lid_>.5||vU.x>1.5?.5:.08):sl==14.?.36:.90;diffuseColor.rgb=cc*mix(1.,.68,uWet*(skin_?0.:1.));vec2 nn_=cloth_?texture2D(tLN,fu*5.5).rg*2.-1.:vec2(0.);`).replace('#include <roughnessmap_fragment>','float roughnessFactor=ro_;')
    .replace('#include <normal_fragment_maps>','if(cloth_){vec2 fg=vec2(texture2D(tNoise,vec2(vK.x*.9+vK.z*.7+.012,vK.y*.30)).g-fold,texture2D(tNoise,vec2(vK.x*.9+vK.z*.7,vK.y*.30+.012)).g-fold)*2.2;normal=pertN(-vViewPosition,normal,fu,vec3(nn_*.45-fg,1.),faceDirection);}')
    .replace('#include <emissivemap_fragment>','if(skin_)totalEmissiveRadiance+=diffuseColor.rgb*vec3(.055,.018,.010)*max(max(directionalLights[0].color.r,directionalLights[0].color.g)*.5,.02);')
    .replace('#include <aomap_fragment>','{float ind_=mix(1.5*skyVis(vWP,vec3(0.,1.,0.)),.40,indoor(vWP));reflectedLight.indirectDiffuse*=ind_;reflectedLight.indirectSpecular*=ind_;}')};m.customProgramCacheKey=()=>'body';
@@ -55,28 +69,30 @@ const warmF=()=>sst(125,165,S.doy)*(1-sst(262,285,S.doy)); // is anyone swimming
 function stepPeople(dt,t,P,env){ // env: {night, rain, frozen}
  for(const k in CROWD)CROWD[k].n=[0,0];let un=0,full=0;const rm=Q.msaa?(Q.npc>120?16:10):5,cap=Q.msaa?(Q.npc>120?16:8):4;cam.getWorldDirection(FWD);const fz=env.frozen;
  const share=clamp(1-.80*env.night-.55*env.rain-(S.min<390&&!bajramOf(S.doy)?.5:0),.06,1),limit=Q.npc*(1-.15*load),warm=warmF()>.4,call=servicePull();let drawn=0;
- stepCong(dt,t);
+ stepCong(dt,t);stepChats(dt,t,P);
  for(const n of NPC){
   if(fz&&n.mode!='cong')continue;
   const dx=P.x-n.x,dz=P.z-n.z,pd=Math.hypot(dx,dz);
   if(n.mode!='cong')n.out=n.mode=='walk'?n.sd<share*(1-call*.6):n.role=='bather'||n.role=='jumper'||n.role=='diver'?warm&&env.rain<.25&&env.night<.35:n.type=='tourist'?warm&&env.night<.4&&n.sd<share*1.3:n.role=='cafe'||n.role=='watch'?n.sd<share*1.25*(1-call*.7)&&S.min>420:n.role=='smith'||n.role=='cook'?env.night<.75&&S.min>465&&call<.3&&!(bajramOf(S.doy)):n.role=='kid'?env.night<.5&&env.rain<.4&&S.min>(bajramOf(S.doy)?380:470):n.sd<share*1.4;
-  if(n.talk>0){n.talk-=dt;if(!n.sit&&n.mode!='dive'&&n.mode!='cong'){n.yaw+=angD(n.yaw,Math.atan2(dx,dz))*Math.min(1,dt*6);n.am+=(0-n.am)*Math.min(1,dt*8);if(n.type!='tourist')n.pose=1}if(n.talk<=0)n.pose=n.pose0??n.pose}
+  if(n.task)n.out=true;if(n.joy&&(n.joy.s-=dt)<=0){n.joy=null;n.smile=n.jaw=n.brow=0}
+  if(n.task)stepTask(n,dt,t,P);else if(n.chat){const m=BYID[n.chat.w];n.am+=(0-n.am)*Math.min(1,dt*8);n.yaw+=angD(n.yaw,Math.atan2(m.x-n.x,m.z-n.z))*Math.min(1,dt*5);n.pose=n.chat.me==(Math.floor(t/2.3)&1)?1:0}
+  else if(n.talk>0){n.talk-=dt;if(!n.sit&&n.mode!='dive'&&n.mode!='cong'){n.yaw+=angD(n.yaw,Math.atan2(dx,dz))*Math.min(1,dt*6);n.am+=(0-n.am)*Math.min(1,dt*8);if(n.type!='tourist')n.pose=1}if(n.talk<=0)n.pose=n.pose0??n.pose}
   else if(n.mode=='walk'){const A=ND[n.from],C=ND[n.to],L=Math.hypot(C[0]-A[0],C[1]-A[1])||1,ux=(C[0]-A[0])/L,uz=(C[1]-A[1])/L,lw=(ADJ[n.from].find(q=>q[0]==n.to)||[0,3])[1],o=lw?n.off*lw*.36:(n.off>0?4.7:-4.7);
    const ahead=Math.min(L,((n.x-A[0])*ux+(n.z-A[1])*uz)+1.6),tx=A[0]+ux*ahead-uz*o,tz=A[1]+uz*ahead+ux*o;let gx=tx-n.x,gz=tz-n.z;if((n.x-A[0])*ux+(n.z-A[1])*uz>L-1){const nb=ADJ[n.to].filter(q=>q[0]!=n.from),nx=nb.length?nb[(h2(n.i*7+n.to,t|0)*nb.length)|0][0]:n.from;n.from=n.to;n.to=nx}
-   let sp=n.sp*(env.rain>.4?1.35:1);if(pd<1.5){const s=(dx*Math.cos(n.yaw)-dz*Math.sin(n.yaw))>0?-1:1;gx+=Math.cos(n.yaw)*s*2;gz-=Math.sin(n.yaw)*s*2;if(pd<.75)sp=0}
+   const wetR=env.rain>.25&&!(n.sd%.1<.075);let sp=n.sp*(wetR?2.0:env.rain>.4?1.2:1);n.pose=wetR?26:0;if(pd<1.5){const s=(dx*Math.cos(n.yaw)-dz*Math.sin(n.yaw))>0?-1:1;gx+=Math.cos(n.yaw)*s*2;gz-=Math.sin(n.yaw)*s*2;if(pd<.75)sp=0}
    n.yaw+=angD(n.yaw,Math.atan2(gx,gz))*Math.min(1,dt*4);n.x+=Math.sin(n.yaw)*sp*dt;n.z+=Math.cos(n.yaw)*sp*dt;const fy=floorAt(n.x,n.z,n.y+1);n.y+=(fy-n.y)*Math.min(1,dt*12);n.am+=((sp?1:0)-n.am)*Math.min(1,dt*6);n.ph+=dt*sp*4.6/n.sc}
   else if(n.play!==undefined){const a=t*.9+n.play*1.57;const tx=-86+Math.cos(a)*(2.4+Math.sin(t*.7+n.play)),tz=74+Math.sin(a*1.3)*2.2;const gx=tx-n.x,gz=tz-n.z,d=Math.hypot(gx,gz);if(d>.2){n.yaw+=angD(n.yaw,Math.atan2(gx,gz))*Math.min(1,dt*6);const s=Math.min(2.4,d*2);n.x+=Math.sin(n.yaw)*s*dt;n.z+=Math.cos(n.yaw)*s*dt;n.am=Math.min(1,s/2);n.ph+=dt*s*6}n.y=floorAt(n.x,n.z)}
   else if(n.mode=='dive')stepDiver(n,dt,t);
   if(!n.out||pd>150||drawn>=limit)continue;
   if(pd>9&&-(dx*FWD.x+dz*FWD.z)<-4&&fr>5)continue; // well behind the viewer
   const C=CROWD[n.type],b=BODY[n.type],l=pd<bodyR&&n!==undefined?0:1,r=drawn++;if(!l)full++;const um=env.rain>.25&&(n.mode=='walk'||n.walking)&&n.sd%.1<.075&&un<64;
-  poseBody(b,n,t,r,n.sc*1.78/b.h,um);const w=(r*BW+60)*4;for(let k=0;k<5;k++){const c=n.col[CM[k]];BTX[w+k*4]=c[0];BTX[w+k*4+1]=c[1];BTX[w+k*4+2]=c[2];BTX[w+k*4+3]=1}BTX[w+3]=n.sd;if(n.mode=='cong'&&!n.walking)BTX[w+11]=0; // shoes stay at the mosque door
+  if(pd<42)attend(n,dt,t,P,pd);const p0=n.pose;if(n.joy&&n.mode!='cong'&&!(n.sit&&n.joy.p>24))n.pose=n.sit?p0:n.joy.p;poseBody(b,n,t,r,n.sc*1.78/b.h,um);n.pose=p0;const w=(r*BW+60)*4;faceOf(n,b,w+20,t);for(let k=0;k<5;k++){const c=n.col[CM[k]];BTX[w+k*4]=c[0];BTX[w+k*4+1]=c[1];BTX[w+k*4+2]=c[2];BTX[w+k*4+3]=1}BTX[w+3]=n.sd;if(n.mode=='cong'&&!n.walking)BTX[w+11]=0; // shoes stay at the mosque door
   C.L[l].geometry.attributes.iR.array[C.n[l]++]=r;if(um){_p.set(n.x,n.y,n.z);_e.set(0,n.yaw,0,'YXZ');_s.setScalar(n.sc);umb.setMatrixAt(un++,_m.compose(_p,_q.setFromEuler(_e),_s))}
  }
  bodyR=full>cap?Math.max(2.5,bodyR*.97):Math.min(rm,bodyR*1.01+.01);boneT.needsUpdate=true;
  for(const k in CROWD){const C=CROWD[k];C.L.forEach((q,l)=>{q.visible=C.n[l]>0;q.geometry.instanceCount=C.n[l];q.geometry.attributes.iR.needsUpdate=true})}umb.count=un;umb.visible=un>0;umb.instanceMatrix.needsUpdate=true;_s.setScalar(1);
 }
-function stepDiver(n,dt,t){n.t+=dt;
+function stepDiver(n,dt,t){n.t+=dt;diverSeen(n,t);
  if(n.st=='stand'){n.x=0;n.z=2.07;n.y=deckY(0)+.92;n.yaw=0;n.pose=n.t<11?0:5;n.am=0;n.pitch=0;if(n.t>17&&n.out){n.st='fly';n.t=0;n.vy=2.6;n.pose=8}}
  else if(n.st=='fly'){n.vy-=9.81*dt;n.y+=n.vy*dt;n.z+=2.1*dt;const f=clamp(n.t/1.9);n.pitch=f*PI*.94;n.pose=n.t<1.1?5:8;if(n.y<1.2){splashes.push({x:n.x,z:n.z+.3,t:0,k:1});n.st='under';n.t=0;n.y=-4}}
  else if(n.st=='under'){if(n.t>1.6){n.st='swim';n.y=-1.35;n.z+=3;n.pose=9;n.pitch=1.35}}

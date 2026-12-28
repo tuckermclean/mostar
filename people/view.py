@@ -2,6 +2,11 @@ import sys,os,json,subprocess,atexit
 from playwright.sync_api import sync_playwright
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 h=open(ROOT+'/people/view.html').read().replace('/*P7A*/',open(ROOT+'/src/p7a.js').read())
+P=open(ROOT+'/src/p7.js').read()
+def cut(a,b):
+    i=P.index(a);return P[i:P.index(b,i)+len(b)]
+h=h.replace('/*LIVE*/',cut('const FACEV=`','`;')+'\nconst FRAGA=`'+cut('float sl=vT.w;','hi-e.y));}}')+'`;')
+h=h.replace('/*FRAG*/','')
 srv=subprocess.Popen(['python3','-m','http.server','8124','--bind','127.0.0.1','-d',ROOT],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);atexit.register(srv.kill)
 with sync_playwright() as p:
     b=p.chromium.launch(args=['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']);pg=b.new_page(viewport={'width':1500,'height':760})

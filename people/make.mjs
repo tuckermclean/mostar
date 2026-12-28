@@ -56,6 +56,8 @@ export function build(spec,want){
  const env={parts,skin,wear,ring,skirt,add,J,info,dom,Pm,headW,sst,mix,clamp,L,T,H,collarY:J[4][1],skW,bodyN};
  spec.dress(env);
  for(const e of[eyeL,eyeR]){const R=spec.eyeR||.0123;const p=ring([...Array(9)].map((_,i)=>{const a=Math.PI-i/8*Math.PI;return[Math.cos(a)*R,Math.sin(a)*R+1e-5,Math.sin(a)*R+1e-5]}),14,L.eye,T.none,headW,{name:'eye'});for(let i=0;i<p.P.length;i+=3){const x=p.P[i],y=p.P[i+1],z=p.P[i+2];p.UV[i/3*2]=.5+x/R*.5;p.UV[i/3*2+1]=z>0?.5+y/R*.5:.02;p.P[i]=x+e[0];p.P[i+1]=y+e[1];p.P[i+2]=z+e[2]-.0004}}
+ {// the dark of the mouth, seen only when it opens
+  const m=mouth,P=[],N=[],UV=[],W=[],I=[],nx=8,ny=4;for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){const u=i/nx*2-1,v=j/ny*2-1,x=u*.030,y=v*.013*Math.sqrt(1-u*u*.8);P.push(x,m[1]-.004+y,m[2]-.0135-x*x*17);N.push(0,0,1);UV.push(2,.5);const w=new Float32Array(20);w[5]=1;W.push(w)}for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i,b=a+nx+1;I.push(a,a+1,b,a+1,b+1,b)}add({name:'maw-ring',P,N,UV,W,I,layer:L.eye,tint:T.none})}
  if(want=='raw')return{parts,info,bodyN,dom};
  // merge, then simplify to two levels of detail
  const V={P:[],N:[],UV:[],Lr:[],W:[]},Is=[];for(const p of parts){const b=V.P.length/3;for(const x of p.P)V.P.push(x);for(const x of p.N)V.N.push(x);for(const x of p.UV)V.UV.push(x);for(const w of p.W){V.W.push(w);V.Lr.push(p.layer+24*p.tint)}Is.push({I:Array.from(p.I,i=>i+b),layer:p.layer,name:p.name,two:p.two})}
