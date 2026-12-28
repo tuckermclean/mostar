@@ -87,7 +87,7 @@ const aoMat=fsMat(RECON+`uniform mat4 uP;vec3 at(vec2 u){u=(floor(u/uPx)+.5)*uPx
  gl_FragColor=vec4(pow(clamp(1.-o/11.*1.75,0.,1.),1.25));}`,{...PP,uP:{value:new THREE.Matrix4()}});
 const FG={uHz:{value:0},uMist:{value:0},uL:{value:[...Array(6)].map(()=>new V3(0,-99,0))},uLI:{value:0},uSt:{value:16}};
 const fogMat=fsMat(RECON+SHADOW+`uniform sampler2D tNoise;uniform vec3 uSunDir,uSunCol,uAmb,uHor;uniform float uT,uHz,uMist,uLI,uRain,uSt;uniform vec3 uL[6];
- uniform vec4 uMq;float ind(vec3 p){vec2 d=p.xz-uMq.xy;vec2 l=abs(vec2(d.x*uMq.z-d.y*uMq.w,d.x*uMq.w+d.y*uMq.z));return step(max(l.x,l.y),5.3)*step(16.5,p.y)*step(p.y,31.);}
+ uniform vec4 uMq,uRm,uRh;float ind(vec3 p){vec2 e=p.xz-uRm.xy;e=abs(vec2(e.x*uRm.z-e.y*uRm.w,e.x*uRm.w+e.y*uRm.z))-uRh.xy;if(max(e.x,e.y)<0.&&p.y>uRh.z&&p.y<uRh.w)return .7;vec2 d=p.xz-uMq.xy;vec2 l=abs(vec2(d.x*uMq.z-d.y*uMq.w,d.x*uMq.w+d.y*uMq.z));return step(max(l.x,l.y),5.3)*step(16.5,p.y)*step(p.y,31.);}
  float rho(vec3 p){float m=uMist*exp(-max(p.y,0.)/7.5)*smoothstep(.25,.72,texture2D(tNoise,p.xz*.013+vec2(.004,.011)*uT).r*.7+.3*texture2D(tNoise,vec2(p.x*.04+p.y*.05,p.z*.04)-uT*.013).g);return uHz*(.00115+.0011*uRain)*exp(-max(p.y-10.,0.)/110.)+m*.036+ind(p)*.011;}
  void main(){float d=texture2D(tD,vUv).r;vec3 v=vpos(vUv,min(d,.99999));float D=d>=1.?900.:length(v);vec3 dir=normalize((uCW*vec4(normalize(v),0.)).xyz),o=uCW[3].xyz;float far=min(D,150.);
   float mu=dot(dir,uSunDir),g=.72,ph=.0796*mix(1.,(1.-g*g)/pow(1.+g*g-2.*g*mu,1.5),.80);vec3 amb=uAmb*.95;float T=1.;vec3 L=vec3(0.);float j=ign(gl_FragCoord.xy);

@@ -19,6 +19,13 @@ How the town keeps track of who exists, what happened and who knows about it. Th
 | shop | type, owner, place | opening hours, stock, takings |
 | you | purse, memories, feats, what you hold | reputation, home, debts |
 
+## The rule
+
+**Nobody and nothing exists without a reason.** A person has an address, a household, a trade, belongings and a plan for the day. A thing has an owner and a reason to be where it is (`why`). `npm test` checks the people; the page is generated so the rest holds too.
+
+- `src/town.js`: numbers the houses, fills them with households (`makeHousehold`), finds a way from every door to the street, and writes each person's day (`planFor`): shifts, school, shop hours, prayers, errands, cafés, visits. People are only ever at a place, walking between two places, or indoors. Setting the clock puts everyone where their plan has them (`placeAll`).
+- `src/law.js`: ownership and its consequences. `take` changes who holds a thing, not whose it is. Witnesses react as themselves: the owner chases, a neighbour shouts or runs to tell them, the militia fine you, the rest remember. Also your room, rent, food, parcels and the bicycles.
+
 ## An act
 
     WORLD.act('jumped', { who, to, at, see: 95, loud: 45, big: .92, data: { form, side, style } })
@@ -27,11 +34,11 @@ How the town keeps track of who exists, what happened and who knows about it. Th
 - `big` (0 to 1) is how much it matters. It sets how long people remember: small things fade in hours, a jump lasts for weeks.
 - Two people who stop to chat pass on the strongest thing one knows and the other doesn't. It arrives weaker and marked `told`.
 
-Acts today: `climbed`, `climbed_back`, `jumped`, `bought`. Lines for `drove_at` and `swam` are written but nothing triggers them yet.
+Acts today: `climbed`, `climbed_back`, `jumped`, `bought`, `took`, `returned`, `delivered`, `bumped`, `fined`.
 
 ## Goals
 
-A goal is data (`{k:'save', need:42000}`, `{k:'see', verb:'jumped'}`), and whether it is met is worked out from the World, never stored. People have goals and talk about them, but do **not** act on them yet. Next step: a planner that turns the strongest goal into an errand (`sendTo`), a few people per second.
+A goal is data (`{k:'save', need:42000}`, `{k:'see', verb:'jumped'}`), and whether it is met is worked out from the World, never stored. People have goals and talk about them. Their days follow work, family and habit, but **not yet their goals**. Next step: let the strongest goal bend the plan.
 
 ## Limits to know about
 

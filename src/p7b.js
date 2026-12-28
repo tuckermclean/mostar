@@ -19,26 +19,23 @@ function buildSeq(e){const q=[];let t=0;const p=(pose,d,snd,cap)=>{q.push({t,pos
 const SV={ev:null,t:0,lock:null,i:-1,in:0};
 const evEnd=e=>e.done??(e.pr+e.seq.dur/60);
 function liveEv(){let b=null;for(const e of prayers(S.doy)){if(S.min>e.pr-24&&S.min<evEnd(e)+(e.k=='sabah'||e.k=='aksam'?26:e.k=='bajram'?16:9))b=b&&S.min>evEnd(b)+2?e:b||e}return b}
-function servicePull(){const e=SV.ev;if(!e)return 0;const big=e.k=='bajram'||e.k=='dzuma';return(sst(e.pr-28,e.pr-10,S.min)*(1-sst(evEnd(e)+1,evEnd(e)+7,S.min)))*(big?1:.22)}
-function congregation(r){ // places on the carpet, then the portico; every person knows their way there
- const slots=[];for(let j=0;j<8;j++)for(let i=0;i<14;i++){const x=(i-6.5)*.68,z=-3.51+j*1.12;if(x>2.2&&x<3.7&&z<-1.0||z>2.9&&Math.abs(Math.abs(x)-1.62)<.28)continue;slots.push([x,z,0,j*3+Math.abs(x)+r()*1.6])}
- const w=[];for(let i=0;i<7;i++)w.push([(i<4?-4.6+i*.75:2.4+(i-4)*.8),4.3,3.42,20+r()*9]);const p=[];for(let j=0;j<2;j++)for(let i=0;i<14;i++){const x=(i-6.5)*.78;if(Math.abs(x)<1.15)continue;p.push([x,7.35+j*1.25,-.02,99+j])}
- slots.sort((a,b)=>a[3]-b[3]);const all=[[0,-4.62,0,0,'imam'],...slots.slice(0,16),...w.map(s=>[...s,'w']),...slots.slice(16),...p];const gate=nearNode(40,-125),cache={},starts=[nearNode(38,-30),nearNode(38,-60),nearNode(-46,7),nearNode(-30,1),nearNode(62,-42),nearNode(40,45),nearNode(39,80),nearNode(38,-190),nearNode(-47,-45),nearNode(-70,20)];
- const M_=['coat','lad','elder','worker','lad2','elder','coat','boy','worker','lad'],W_=['nana','shawl','nana','shawl','nana','shawl','nana'];let wi=0;
- all.slice(0,128).forEach((s,i)=>{const st=starts[r()*starts.length|0],type=s[4]=='imam'?'imam':s[4]=='w'?W_[wi++%7]:M_[(r()*M_.length)|0];const n=addNPC(type,{r,x:0,z:0,mode:'cong',role:type=='imam'?'imam':'cong'});const P=(cache[st]||(cache[st]=route(st,gate))).map(k=>[ND[k][0]+n.off*1.1,ND[k][1]+n.off*.7]);const dx=(r()-.5)*1.2;P.push([39,-127.5+dx*.4],[36.8,-127.5+dx*.4],[33,-128.6+dx],[24+dx,-134.6+dx*.5]);for(const[a,b]of[[dx*.8,12.2],[dx*.7,8.6],[dx*.5,5.2]])P.push(mqW(a,b));if(s[1]>7&&s[4]===undefined)P.pop();P.push(mqW(s[0],s[1]));
-  const C=[0];for(let k=1;k<P.length;k++)C.push(C[k-1]+Math.hypot(P[k][0]-P[k-1][0],P[k][1]-P[k-1][1]));const[x,z]=mqW(s[0],s[1]);Object.assign(n,{P,C,len:C[C.length-1],sx:x,sz:z,sy:MQ.y+.02+s[2],arr:i?2+r()*19:21,lin:i<14?22+r()*3:.4+r()*7,lag:i?.15+r()*.55:0,ci:i,up:s[2]>1});CONG.push(n)})}
-const atLen=(n,d)=>{let k=1;while(k<n.C.length-1&&n.C[k]<d)k++;const f=clamp((d-n.C[k-1])/(n.C[k]-n.C[k-1]||1)),a=n.P[k-1],b=n.P[k];return[mix(a[0],b[0],f),mix(a[1],b[1],f),Math.atan2(b[0]-a[0],b[1]-a[1])]};
-function stepCong(dt,t){
- const e=SV.lock||liveEv();SV.ev=e;SV.t=SV.lock?SV.t+dt:e?(S.min-e.pr)*60:0;if(e&&!SV.lock&&e.done!==undefined)SV.t=e.seq.dur+(S.min-e.done)*60;
- let cur=null,nx=null;if(e&&SV.t>=0&&SV.t<e.seq.dur){const q=e.seq.q;let i=q.length-1;while(i&&q[i].t>SV.t)i--;cur=q[i];if(i!=SV.i){SV.i=i;if(SV.t-cur.t<1.5)svcCue(cur)}}else SV.i=-1;
- if(SV.lock&&SV.t>=e.seq.dur){e.done=S.min;SV.lock=null}
- for(const n of CONG){n.walking=0;const w=n.sp*66; // metres a minute
-  if(!e||n.ci>=e.n){n.out=!e&&(n.ci==6||n.ci==11)&&S.min>400&&S.min<1290;if(n.out){n.x=n.sx;n.z=n.sz;n.y=n.sy;n.yaw=MQ.yaw+PI;n.pose=n.pose2=14;n.mixP=0;n.am=0}continue}
-  const end=evEnd(e),rem=SV.lock?0:(e.pr-n.arr-S.min)*w,gone=SV.lock?0:(S.min-end-(e.k=='sabah'||e.k=='aksam'?n.lin:n.lin*(e.k=='bajram'?1.6:.4)))*w;
-  if(rem>n.len||gone>n.len||n.sd<.02&&0){n.out=false;continue}n.out=true;
-  if(rem>0||gone>0){const[x,z,y]=atLen(n,rem>0?n.len-rem:n.len-gone);n.x=x;n.z=z;n.yaw+=angD(n.yaw,rem>0?y:y+PI)*Math.min(1,dt*7);const f=floorAt(x,z,(n.y||20)+3);n.y=Math.abs(f-n.y)>4?f:n.y+(f-n.y)*Math.min(1,dt*10);n.am=S.speed>.5?0:1;n.ph+=dt*n.sp*5;n.pose=0;n.mixP=0;n.walking=1;continue}
-  n.x=n.sx;n.z=n.sz;n.y=n.sy;n.am=0;let yaw=MQ.yaw+PI,want=14;if(n.talk>0)want=14;else if(SV.t<0)want=n.ci?14:14;else if(cur){const q=e.seq.q,tt=SV.t-n.lag;let i=q.length-1;while(i&&q[i].t>tt)i--;want=q[i].pose;if(want==20)yaw+=(n.ci%2?1:-1)*PI/2;if(!n.ci&&(want==14&&q[i].cap?.startsWith('Hutba')))want=1,yaw=MQ.yaw}
-  else if(SV.t>=e.seq.dur)want=n.ci<14&&(e.k=='sabah'||e.k=='aksam')?19:e.k=='bajram'?20:14;
+/* Places on the carpet, then the gallery and the portico. A place is given to a person for one prayer; they walk to it and walk away from it. */
+let MSLOT=null;function mosqueSlots(){const r=rng(77),slots=[];for(let j=0;j<8;j++)for(let i=0;i<14;i++){const x=(i-6.5)*.68,z=-3.51+j*1.12;if(x>2.2&&x<3.7&&z<-1.0||z>2.9&&Math.abs(Math.abs(x)-1.62)<.28)continue;slots.push([x,z,0,j*3+Math.abs(x)+r()*1.6])}
+ const w=[];for(let i=0;i<7;i++)w.push([(i<4?-4.6+i*.75:2.4+(i-4)*.8),4.3,3.42]);for(let j=0;j<2;j++)for(let i=0;i<14;i++){const x=(i-6.5)*.78;if(Math.abs(x)<1.15)continue;slots.push([x,7.35+j*1.25,-.02,99+j])}slots.sort((a,b)=>a[3]-b[3]);MSLOT={m:slots,w}}
+function prayerPlace(n,e){if(!MSLOT)mosqueSlots();const S_=e.slots||(e.slots={m:0,w:0,out:0}),p=ent(n);let s,ci;if(p.job=='imam'){s=[0,-4.62,0];ci=0}else if(p.fem){s=MSLOT.w[S_.w++];if(!s)return null;ci=20+S_.w}else{s=MSLOT.m[S_.m++];if(!s){const k=S_.out++;if(k>30)return null;s=[(k%10-4.5)*.8,9.9+(k/10|0)*1.2,-.02,101]}ci=S_.m}
+ const[x,z]=mqW(s[0],s[1]),d=n.off*.5,W_=(a,b,y)=>[...mqW(a,b),y],via=[];if(p.fem)via.push(W_(s[0]*.6,4.9,MQ.y+1.8),W_(d*.3,5.0,MQ.y));if(s[1]<7){if(!p.fem&&s[1]<3.4)via.push(W_(d*.6,Math.max(s[1]+.55,3.2)));via.push(W_(d*.5,5.2),W_(d*.6,6.4))}via.push(W_(d*.8+(s[1]>7?0:0),9.4),W_(d*.9,12.2),[24+d,-134.6+d*.5],[33,-128.6+d],[36.8,-127.5+d*.4],[39,-127.5+d*.4]);
+ return Object.assign(place('mosque',x,z,{y:MQ.y+.02+s[2],yaw:MQ.yaw+PI,pose:14,via,ed:1}),{ci,up:s[2]>1})}
+// how long someone stays after the last selam, in minutes: some leave at once, the old sit on for the evening zikr
+const leaveAfter=(n,e)=>{const c=n.ci||9;return e.k=='sabah'||e.k=='aksam'?(c<14?14+n.sd*8:.15+n.sd*2.5):(e.k=='bajram'?.5+c*.035+n.sd*3:.12+n.sd*1.8+c*.012)};
+// you have come in and the prayer is due: those on their way arrive now, through the door, and the imam waits for them
+function gatherIn(e){for(const n of NPC){let i=n.plan.findIndex(a=>a.k=='mosque'&&a.e==e);if(i<0||n.here&&n.here.k=='mosque'||n.pi>i)continue;if(n.pi<i||!(n.goal&&n.goal.k=='mosque')){n.task=n.chat=null;n.talk=0;nextAct(n,i)}const T=n.trip;if(!T||!n.goal||n.goal.k!='mosque')continue;let left=0;for(let k=T.i;k<T.p.length;k++){const a=k==T.i?[n.x,n.z]:T.p[k-1];left+=Math.hypot(T.p[k][0]-a[0],T.p[k][1]-a[1])}const keep=16+n.sd*30;if(left>keep){const sp=S.speed;carry(n,left-keep)}n.hurry=n.sd<.5?1:0}}
+function stepService(dt,t,fz){
+ const e=SV.lock||liveEv();SV.ev=e;if(SV.lock){const late=SV.t>-4&&SV.t<0&&SV.w<45&&NPC.some(n=>n.goal&&n.goal.k=='mosque');if(late)SV.w+=dt;else SV.t+=dt}else SV.t=e?(S.min-e.pr)*60:0;if(e&&!SV.lock&&e.done!==undefined){SV.post=(SV.post||0)+(fz?dt:0);SV.t=e.seq.dur+(S.min-e.done)*60+SV.post}
+ let cur=null;if(e&&SV.t>=0&&SV.t<e.seq.dur){const q=e.seq.q;let i=q.length-1;while(i&&q[i].t>SV.t)i--;cur=q[i];if(i!=SV.i){SV.i=i;if(SV.t-cur.t<1.5)svcCue(cur)}}else SV.i=-1;
+ if(SV.lock&&SV.t>=e.seq.dur){e.done=S.min;SV.lock=null;SV.post=0}
+ for(const n of NPC){if(n.mode!='cong')continue;n.am=0;let yaw=MQ.yaw+PI,want=14;
+  if(n.talk>0||!e||n.act.e!=e||SV.t<0)want=14;else if(cur){const q=e.seq.q,tt=SV.t-(n.ci?.15+n.sd*.55:0);let i=q.length-1;while(i&&q[i].t>tt)i--;want=q[i].pose;if(want==20)yaw+=(n.ci%2?1:-1)*PI/2;if(!n.ci&&(want==14&&q[i].cap?.startsWith('Hutba')))want=1,yaw=MQ.yaw}
+  else if(SV.t>=e.seq.dur){const left=leaveAfter(n,e)*60-(SV.t-e.seq.dur);want=left<1.4?0:left<3&&left>=1.4?21:n.ci<14&&(e.k=='sabah'||e.k=='aksam')?19:e.k=='bajram'?20:14}
   if(want==20&&!cur)yaw+=(n.ci%2?1:-1)*PI/2;
   if(n.pose2!=want){if(n.mixP>.5||n.pose2===undefined)n.pose=n.pose2??want;n.pose2=want;n.mixP=0}n.mixP=Math.min(1,n.mixP+dt/(want==13||n.pose==13?1.15:.75));n.yaw+=angD(n.yaw,yaw)*Math.min(1,dt*4)}
 }

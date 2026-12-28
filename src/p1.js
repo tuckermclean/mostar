@@ -21,7 +21,7 @@ const scene=new THREE.Scene(), cam=new THREE.PerspectiveCamera(68,1,.1,5200);
 cam.layers.enable(1); // layer 1: things left out of the mirror passes (rain)
 const blackTex=new THREE.DataTexture(new Uint8Array([0,0,0,255]),1,1);blackTex.needsUpdate=true;
 // every material shares these
-const U={tNoise:{value:null},uT:{value:0},uAut:{value:0},uPom:{value:0},uMq:{value:new THREE.Vector4(0,0,1,0)},uWet:{value:0},uRain:{value:0},uNight:{value:0},uWind:{value:.3},uSunDir:{value:new V3(0,1,0)},uSunCol:{value:new THREE.Color(1,1,1)},
+const U={tNoise:{value:null},uT:{value:0},uAut:{value:0},uPom:{value:0},uMq:{value:new THREE.Vector4(0,0,1,0)},uRm:{value:new THREE.Vector4(0,0,1,0)},uRh:{value:new THREE.Vector4(-9,-9,0,0)},uWet:{value:0},uRain:{value:0},uNight:{value:0},uWind:{value:.3},uSunDir:{value:new V3(0,1,0)},uSunCol:{value:new THREE.Color(1,1,1)},
  uAmb:{value:new THREE.Color(.2,.25,.3)},uHor:{value:new THREE.Color(.4,.5,.6)},tRainH:{value:blackTex},tSkyO:{value:blackTex},tPud:{value:blackTex},uPudM:{value:new THREE.Matrix4()},uPudY:{value:0},uPudOn:{value:0},
  tShadow:{value:blackTex},uShM:{value:new THREE.Matrix4()},uShOn:{value:0},uCam:{value:new V3()}};
 
@@ -139,7 +139,8 @@ const PBR_HEAD=`
 varying vec3 vWP;uniform float uWet,uT,uRain;uniform sampler2D tNoise,tRainH;
 vec3 pertN(vec3 eye,vec3 n,vec2 uv,vec3 m,float fd){vec3 q0=dFdx(eye),q1=dFdy(eye);vec2 s0=dFdx(uv),s1=dFdy(uv);vec3 q1p=cross(q1,n),q0p=cross(n,q0);vec3 T=q1p*s0.x+q0p*s1.x,B=q1p*s0.y+q0p*s1.y;float d=max(dot(T,T),dot(B,B));float sc=d==0.?0.:inversesqrt(d);return normalize(T*(m.x*sc)*fd+B*(m.y*sc)*fd+n*m.z);}
 vec3 wN(vec3 n){return normalize((vec4(n,0.)*viewMatrix).xyz);}
-uniform vec4 uMq;uniform float uPom;float indoor(vec3 p){vec2 d=p.xz-uMq.xy;vec2 l=abs(vec2(d.x*uMq.z-d.y*uMq.w,d.x*uMq.w+d.y*uMq.z));return smoothstep(5.75,5.3,max(l.x,l.y))*step(16.5,p.y)*step(p.y,33.);}
+uniform vec4 uMq,uRm,uRh;uniform float uPom;float inRm(vec3 p){vec2 d=p.xz-uRm.xy;vec2 l=abs(vec2(d.x*uRm.z-d.y*uRm.w,d.x*uRm.w+d.y*uRm.z))-uRh.xy;return smoothstep(.14,.02,max(l.x,l.y))*step(uRh.z-.2,p.y)*step(p.y,uRh.w+.05);}
+float indoor(vec3 p){float r_=inRm(p);if(r_>0.)return r_;vec2 d=p.xz-uMq.xy;vec2 l=abs(vec2(d.x*uMq.z-d.y*uMq.w,d.x*uMq.w+d.y*uMq.z));return smoothstep(5.75,5.3,max(l.x,l.y))*step(16.5,p.y)*step(p.y,33.);}
 uniform sampler2D tSkyO;vec4 skyO(vec2 p){return texture2D(tSkyO,vec2((p.x+200.)/360.,(p.y+190.)/360.));}
 // how much sky a point sees: low in a lane little, up by the eaves more; walls look out over the street in front of them
 float skyVis(vec3 p,vec3 n){vec4 o=skyO(p.xz+n.xz*.9);float up=p.y-o.b;float v=mix(o.r,o.g,smoothstep(.3,3.6,up));v=mix(v,1.,smoothstep(3.5,13.,up));return mix(.30,1.,sqrt(clamp(v,0.,1.)))*(1.-.22*(1.-abs(n.y)))*mix(1.,.62,max(0.,-n.y));}

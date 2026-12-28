@@ -43,3 +43,7 @@ People, goods and events are entities: see [ENTITIES.md](ENTITIES.md). `npm test
 - People: [MakeHuman](http://www.makehumancommunity.org) base body, rig and garments, CC0. Garment authors: MRT (toigo), Namuhekam, and the MakeHuman team (Data Collection AB, Joel Palmius, Jonas Hauquier). Only pieces marked CC0 in their own files were used.
 - [meshoptimizer](https://github.com/zeux/meshoptimizer), MIT.
 - [Three.js](https://threejs.org), MIT.
+
+## The living town
+
+`src/town.js` gives everyone an address and a day; `src/law.js` handles owning, taking, riding, work, rent and food. See `ENTITIES.md`. Surnames, addresses, wages, rent and prices are invented and need a check by someone from Mostar.
