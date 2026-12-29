@@ -3,8 +3,8 @@
 function initAtlas(){
  const dialog=$('atlas'),search=$('atlasSearch'),filter=$('atlasKind'),list=$('atlasList'),
        content=$('atlasContent'),mobile=matchMedia('(max-width:820px)');
- const kinds={person:'People',home:'Homes',shop:'Shops',thing:'Things',place:'Places',event:'Events',body:'Institutions'};
- const single={person:'Person',home:'Home',shop:'Shop',thing:'Thing',place:'Place',event:'Event',body:'Institution'};
+ const kinds={person:'People',home:'Homes',shop:'Shops',thing:'Things',dish:'Food',place:'Places',event:'Events',body:'Institutions'};
+ const single={person:'Person',home:'Home',shop:'Shop',thing:'Thing',dish:'Dish',place:'Place',event:'Event',body:'Institution'};
  const trades={cafe:'Café',copper:'Coppersmith',post:'Postcards',fruit:'Fruit stall',leather:'Leather goods',rug:'Rug shop'};
  const nouns={sto:'table',klupa:'bench',lampa:'lamp',trafika:'kiosk',mačka:'cat',čamac:'boat'};
  const text=v=>esc(String(v)),attr=v=>text(v).replaceAll('"','&quot;');
@@ -15,7 +15,8 @@ function initAtlas(){
  const dist=(a,b)=>Math.hypot(a[0]-b[0],a[2]-b[2]);
  const here=()=>[ME.x,ME.y,ME.z];
  const state=n=>n.task?.k||(n.chat?'Chatting':n.talk>0?'Talking':n.trip?'Walking':n.act?.k||n.mode);
- let records,groups,results,limit,current,history,now;
+ let records,groups,results,limit,current,history,now,net;
+ const network=$('network');
  const label=id=>records.get(id)?.name||id;
  function indexTown(){
   now=S.doy*1440+S.min;
@@ -47,6 +48,15 @@ function initAtlas(){
     add(e,e.kind,capWord(en),e.id,v?[v.x,v.y,v.z]:e.at,[e.type,PRICE[e.type]?.[1],e.why].join(' '));
    }else add(e,'body',e.name||e.id,'Institution',e.at);
   }
+  // The grill is a free-standing counter, outside the generated shop buildings.
+  for(const c of counters){
+   const r=records.get(c.shop)||add({id:c.shop,owner:c.owner,type:'grill'},'shop',c.name,'Bridge lane',[c.x,c.y,c.z]);
+   r.open=c.open;r.menu=c.menu;r.bread=c.bread;
+   r.extra+=' '+r.menu.map(k=>'food '+dishes[k].bs+' '+dishes[k].en).join(' ');
+  }
+  for(const [key,d] of Object.entries(dishes)){
+   add({id:'dish/'+key,...d},'dish',d.bs,d.en,null,'food '+key);
+  }
   for(const r of groups.thing){
    const e=r.e;
    if(e.held&&records.get(e.held)?.at)r.at=records.get(e.held).at;
@@ -65,7 +75,7 @@ function initAtlas(){
   }
   for(const r of records.values()){
    const e=r.e;
-   r.key=fold([r.id,r.name,r.sub,r.extra,label(e.owner),label(e.shop),e.hid].join(' '));
+   r.key=fold([r.id,r.name,r.sub,r.extra,label(e.owner),label(e.shop),e.hid,e.data?.dish].join(' '));
   }
   const cmp=new Intl.Collator('bs',{numeric:true});
   for(const [k,group] of Object.entries(groups))if(k!=='event')
@@ -91,6 +101,10 @@ function initAtlas(){
    row('Attitude',WORLD.waryOf(p,YOU)?'Wary':(p.bonds?.you||0)<-.05?'Distrustful':(p.bonds?.you||0)>.1?'Friendly':'Neutral');
  function person(p){
   const n=BYID[p.id],you=p===YOU,home=you?HOMEA.a?.hid:p.hid;
+  const lastMeal=p.sv?.lastMeal;
+  const dining=(p.sv?.pack?row('Packed',text(dishes[p.sv.pack].bs)):'')+
+   (lastMeal?row('Shared',link(lastMeal.event,dishes[lastMeal.key].bs))+
+    row('With',link(lastMeal.with))+row('When',time(lastMeal.at)):'');
   const bio=(you?'':row('Age',p.age+' · born '+p.born))+
    row('Home',home?link(home):text(p.home||'Away'))+
    row('Purse',money(p.purse))+
@@ -114,7 +128,7 @@ function initAtlas(){
   const story=items(p.story||[],([bs,en])=>`<p class="quote"><i lang="bs">${text(bs)}</i><small class="muted">${text(en)}</small></p>`);
   const faces=items(Object.entries(p.faces||{}),([id,f])=>entry(link(id)+' · '+link(f.thing),time(f.at)));
   const job=you&&p.sv.job;
-  return columns(section('Profile',bio)+section('Goals',goals)+(job?section('Current job',row('From',link(job.by))+row('To',link(job.to))+row('Pay',money(job.pay))):'')+schedule,
+  return columns(section('Profile',bio)+section('Meals',dining)+section('Goals',goals)+(job?section('Current job',row('From',link(job.by))+row('To',link(job.to))+row('Pay',money(job.pay))):'')+schedule,
    section('In their words',story)+section('Household',kin))+
    columns(section('Temperament',traits)+section('Personal belongings',text((p.has||[]).join(', ')))+
     detailList('Bonds',bonds,([id,v])=>entry(link(id),v.toFixed(2))),
@@ -150,15 +164,18 @@ function initAtlas(){
     items(shops,s=>row('Business',link(s.id)))),people('Residents',recordsOf('person',p=>p.hid===id||(p===YOU&&HOMEA.a?.hid===id))));
   }
   if(kind==='shop'){
+
+   const food=r.menu?section(r.bread&&!r.open?'Self-service bread stand':'Food now',
+    items(r.menu,key=>entry(link('dish/'+key),money(dishes[key].price)))):'';
    const stock=recordsOf('thing',t=>t.shop===id&&!t.held&&!t.taken&&t.owner===e.owner);
-   return columns(section('Business',row('Proprietor',link(e.owner))+row('Address',link(r.home))+
+   return columns(section('Business',row('Proprietor',link(e.owner))+row('Address',r.home?link(r.home):link('street/'+r.sub,r.sub))+
     row('Doors',r.open?'Open':'Closed')+(r.helper?row('Helper',link(r.helper)):'')+
-    row('Goods on display',stock.length)),objects('Stock',stock));
+    row('Goods on display',stock.length))+food,objects('Stock',stock));
   }
   if(e.line){
    const homes=recordsOf('home',h=>h.street===e.name);
    return columns(section('Street',row('Surface',({a:'Asphalt',c:'Cobbles',p:'Stone'})[e.surface]||text(e.surface))+
-    row('Width',e.width+' m'))+objects('Businesses',groups.shop.filter(s=>records.get(s.home)?.e.street===e.name)),
+    row('Width',e.width+' m'))+objects('Businesses',groups.shop.filter(s=>(records.get(s.home)?.e.street||s.sub)===e.name)),
     objects('Addresses',homes));
   }
   const near=nearby(r.at,id);
@@ -191,6 +208,11 @@ function initAtlas(){
   let info;
   if(kind==='person')info=person(e);
   else if(kind==='thing')info=thing(e);
+  else if(kind==='dish'){
+   const sellers=groups.shop.filter(s=>s.menu?.includes(id.slice(5)));
+   info=columns(section('Portion',row('Price',money(e.price))+row('Fullness',pct(e.food))+row('Takeaway',e.cup?'No':'Yes')),
+    section('Available now',items(sellers,s=>entry(link(s.id,s.name+' · '+s.sub),Math.round(dist(here(),s.at))+' m'))||'<p>No counter is serving this right now.</p>'));
+  }
   else if(kind==='event')info=eventPage(e);
   else if(kind==='body')info=objects('Public property',recordsOf('thing',q=>q.owner===id));
   else info=places(r);
@@ -199,7 +221,7 @@ function initAtlas(){
    <p class="sub">${text(kind==='thing'?PRICE[e.type]?.[1]||e.type:sub)}</p><p class="id">${text(id)}</p></div>
    ${at?mapView(street):''}</div>`;
   if(kind!=='event'){
-   info+=events('Related events',recordsOf('event',q=>q.who===id||q.to===id||q.place===id||q.data?.thing===id||q.data?.by===id));
+   info+=events('Related events',recordsOf('event',q=>q.who===id||q.to===id||q.place===id||q.data?.thing===id||q.data?.by===id||q.data?.vendor===id||kind==='dish'&&q.data?.dish===name));
   }
   return hero+info+`<details id="atlasRaw"><summary>Record data</summary><pre></pre></details>`;
  }
@@ -253,23 +275,30 @@ function initAtlas(){
  }
  function browse(on,focus=search){
   dialog.classList.toggle('showList',on);
-  $('atlasBrowse').textContent=on?'View page':'Search & browse';
+  $('atlasBrowse').textContent=on?'View':'Search';
   if(on)focus.focus();else drawAtlasMap();
  }
- function show(id,remember=true){
+ function show(id,remember=true,graph=!network.hidden,prior){
   if(id&&!records.has(id))return;
-  if(remember&&current!==id)history.push({id:current,scroll:content.scrollTop});
+  if(remember&&current!==id)history.push({id:current,scroll:content.scrollTop,graph:!network.hidden,state:net.state()});
   current=id;
   $('atlasBack').disabled=!history.length;
   const r=records.get(id);
-  content.innerHTML=r?detail(r):overview();
+  graph=!!r&&graph;
+  network.hidden=!graph;
+  content.hidden=graph;
+  $('netTab').setAttribute('aria-pressed',graph);
+  $('recordTab').setAttribute('aria-pressed',!graph);
+  $('recordTab').textContent=r?'Record':'Town';
+  content.innerHTML=graph?'':r?detail(r):overview();
+  if(graph)net.open(id,prior);
   content.scrollTop=0;
   const raw=$('atlasRaw');
   if(raw)raw.ontoggle=()=>{
    if(raw.open)raw.querySelector('pre').textContent=JSON.stringify({...r.e,at:r.at},null,2);
   };
   for(const b of list.querySelectorAll('[data-ref]'))b.setAttribute('aria-current',b.dataset.ref===id);
-  browse(false);content.focus({preventScroll:true});
+  browse(false);(graph?network:content).focus({preventScroll:true});
  }
  function open(){
   if(dialog.open)return;
@@ -281,15 +310,18 @@ function initAtlas(){
   filter.innerHTML='<option value="">All records</option>'+items(Object.keys(kinds),k=>
    `<option value="${k}">${kinds[k]} (${groups[k].length})</option>`);
   search.value='';query();
-  dialog.showModal();show(null,false);
+  net=atlasNetwork({records,groups,home:HOMEA.a.hid,now,w:WORLD,nearby,attr,text,single});
+  dialog.showModal();show(YOU.id,false,true);
  }
  $('openAtlas').onclick=open;
  $('atlasClose').onclick=()=>dialog.close();
  $('atlasBrowse').onclick=()=>browse(!dialog.classList.contains('showList'));
  $('atlasHome').onclick=()=>show(null);
+ $('netTab').onclick=()=>show(current||YOU.id,true,true);
+ $('recordTab').onclick=()=>show(current,true,false);
  $('atlasBack').onclick=()=>{
   const prev=history.pop();if(!prev)return;
-  show(prev.id,false);content.scrollTop=prev.scroll;
+  show(prev.id,false,prev.graph,prev.state);content.scrollTop=prev.scroll;
  };
  search.oninput=filter.onchange=query;
  search.onkeydown=e=>{if(e.key==='Enter'&&results.length)show(results[0].id)};
@@ -297,12 +329,13 @@ function initAtlas(){
   const b=e.target.closest('button');
   if(!b)return;
   if(b.dataset.ref)show(b.dataset.ref);
+  if(b.hasAttribute('data-record'))show(current,true,false);
   if(b.dataset.kind){filter.value=b.dataset.kind;search.value='';query();browse(mobile.matches,filter);if(!mobile.matches)search.focus()}
   if(b.hasAttribute('data-more')){limit+=70;renderList()}
  });
  dialog.onclose=()=>{
   content.replaceChildren();list.replaceChildren();
-  records=groups=results=history=null;
+  net.destroy();net=records=groups=results=history=null;
   $('menuB').focus({preventScroll:true});
  };
  new ResizeObserver(drawAtlasMap).observe(content);

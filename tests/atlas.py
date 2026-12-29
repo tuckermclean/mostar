@@ -50,8 +50,23 @@ def check(page):
       m.loop.stop=true; m.loop(performance.now()+500);
       return m.S.min===t && atlas.open;
     }""")
+    assert 'You' in page.inner_text('#network .hub')
+    assert 'wary of you' in page.inner_text('#network')
+    click(f'#network [data-ref="{owner}"]')
+    assert 'wary of' in page.inner_text('#network')
+    click('#network [data-ref="bike/1"]')
+    assert 'owned by' in page.inner_text('#network')
+    click('#network [data-ref]:has-text("Returned")')
+    assert 'recipient' in page.inner_text('#network')
+    click('#atlasBack')
+    assert 'Bicycle' in page.inner_text('#network .hub')
     page.fill('#atlasSearch', 'osman hadzic')
     click(f'#atlasList [data-ref="{owner}"]')
+    page.select_option('#netScope','thing')
+    click('#netNext')
+    assert ev('!netPrev.disabled')
+    click('#netPrev')
+    click('#network .hub')
     assert 'Wary' in page.inner_text('#atlasContent')
     click('#atlasRaw summary')
     assert json.loads(page.inner_text('#atlasRaw pre'))['id'] == owner
@@ -70,8 +85,13 @@ def check(page):
     page.wait_for_selector('#atlas', state='hidden')
     page.set_viewport_size({'width': 390, 'height': 780})
     page.keyboard.press('o')
+    click('#atlasBrowse')
+    page.fill('#atlasSearch','osman hadzic')
+    click(f'#atlasList [data-ref="{owner}"]')
+    page.wait_for_selector('#network [data-ref="bike/1"]')
+    click('#atlasHome')
     click('#atlasContent [data-kind="shop"]')
-    click('#atlasList [data-ref]')
+    click('#atlasList [data-ref^="shop/"]')
     assert 'Proprietor' in page.inner_text('#atlasContent')
     click('#atlasContent .row:has-text("Address") [data-ref^="h/"]')
     assert 'Residents' in page.inner_text('#atlasContent')
@@ -114,6 +134,46 @@ def check(page):
     assert not errors, errors
     print('Reset passed with cancellation, storage failure and preserved audio')
 
+    # Enter via the real start button on Bajram morning. Nobody is on shift yet.
+    click('#go')
+    page.wait_for_selector('#intro', state='detached')
+    ev('__m.tick(.04)')
+    stall = '#hint button:has-text("Buy food")'
+    assert 'Bread stand' in page.inner_text(stall)
+    click(stall)
+    assert 'Self-service' in page.inner_text('#foodMenu')
+    click('#foodChoices div:has-text("Sirnica") button:has-text("Pack")')
+    assert ev("__m.YOU.purse===285 && __m.YOU.sv.pack==='sirnica'")
+    assert ev("__m.WORLD.log.at(-1).data.dish==='Sirnica'")
+    # Bring a resident into talking range of the player and use conversation actions.
+    guest = ev("""() => {
+      const m=__m, p=m.ME;
+      for(const q of m.NPC)q.out=false;
+      const n=m.NPC.find(q=>m.ent(q).age>21&&m.ent(q).job==='soko');
+      Object.assign(n,{x:p.x+1,y:p.y,z:p.z,out:true,here:null,mode:'spot',task:null});
+      m.talk();
+      m.acts().find(a=>a[0]==='Have you eaten?')[1]();
+      return n.id;
+    }""")
+    click('#foodChoices button:has-text("Split Sirnica")')
+    assert 'Half for you' in page.inner_text('#foodMenu')
+    assert ev("!__m.YOU.sv.pack && __m.WORLD.log.at(-1).verb==='shared food'")
+    assert ev("id=>JSON.parse(localStorage.mostar78).p[id].sv.shared.key", guest) == 'sirnica'
+    click('#foodChoices button:has-text("What’s on your mind?")')
+    assert page.inner_text('#foodSub')
+    click('#foodClose')
+    page.keyboard.press('o')
+    assert 'ate with' in page.inner_text('#network')
+    click('#atlasBrowse')
+    page.fill('#atlasSearch','sirnica')
+    click('#atlasList [data-ref="dish/sirnica"]')
+    page.wait_for_selector('#network [data-ref^="shop/"]')
+    assert 'served at' in page.inner_text('#network')
+    click('#recordTab')
+    assert 'Bridge lane 2' in page.inner_text('#atlasContent')
+    click('#atlasClose')
+    assert not errors, errors
+    print('Bought breakfast at spawn, shared it in conversation and found the link in the atlas')
 
 with TemporaryDirectory() as directory, sync_playwright() as api:
     (Path(directory)/'mostar').symlink_to(root/'dist', target_is_directory=True)

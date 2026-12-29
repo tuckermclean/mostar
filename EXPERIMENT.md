@@ -1,5 +1,7 @@
 # Iva went back on Sunday
 
+These results predate café meals. Current runs also simulate people treating one another at tables, which can change purses, memories and subsequent choices.
+
 Mostar, July 15–21, 1978. The player is out of town. Of the 746 people here, 135 want to see a dive. What changes if they're allowed to do something about it?
 
 ## One resident, two versions of the week
