@@ -82,3 +82,5 @@ People, goods and events are entities: see [ENTITIES.md](ENTITIES.md). `npm test
 ## The living town
 
 `src/town.js` gives everyone an address and a day; `src/law.js` handles owning, taking, riding, work, rent and food. See `ENTITIES.md`. Surnames, addresses, wages, rent and prices are invented and need a check by someone from Mostar.
+
+See [Bridge lane](experiments/lane/README.md) for the headless neighbourhood experiment, matched results and replay instructions.

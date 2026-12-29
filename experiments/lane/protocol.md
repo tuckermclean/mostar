@@ -9,3 +9,9 @@ Frozen before measuring outcomes. No player, language model, named encounters, g
 * Switch the hazard signal on only for days 6–9 vs never, holding population fixed. Measure co-location of vulnerable agents with potential hazards before, during and after. Compare relief and unmet need too.
 * Compare G against F for information transfer and subsequent performance. Test an additional need and a new public source using the same engine. Verify that changing the vocabulary has no effect on trajectories.
 * Measure conservation of units, bounded deficits and balanced purses. Report paired per-seed differences, including failures and reversals. Inspect seed 1 before looking for other stories. Keep the full seed table and a replay path. No inference about real people, animals or historical Mostar.
+
+## Exploratory follow-up after the pilot
+
+The pilot accidentally cleared the focal agent's generosity outside treatment arms. Discard all preliminary measurements and verify the corrected default with a test. Pilot traces also showed an agent repeatedly reversing direction. Add a reversal count (an edge immediately retraced on the next tick), and an exploratory arm that bids for staying based on the same familiar individuals and remembered opportunities as a move, at the same discount. Compare against G for reversals, unmet need and repeat gifts. Keep G unchanged apart from the setup correction. Report this separately from the initial hypotheses.
+
+Second exploratory arm. The pilot also suggested that remembered successes can indefinitely outweigh available alternatives. When an agent moves on the strength of an individual association, halve that association if the individual does not supply anything by the end of the mover's next decision. Keep location memory intact. Compare with G and anonymous, using the same seeds. This intervention changes the learning rule, so it does not count as independent confirmation.
