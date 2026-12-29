@@ -15,7 +15,8 @@ function initAtlas(){
  const dist=(a,b)=>Math.hypot(a[0]-b[0],a[2]-b[2]);
  const here=()=>[ME.x,ME.y,ME.z];
  const state=n=>n.task?.k||(n.chat?'Chatting':n.talk>0?'Talking':n.trip?'Walking':n.act?.k||n.mode);
- let records,groups,results,limit,current,history,now;
+ let records,groups,results,limit,current,history,now,net;
+ const network=$('network');
  const label=id=>records.get(id)?.name||id;
  function indexTown(){
   now=S.doy*1440+S.min;
@@ -253,23 +254,30 @@ function initAtlas(){
  }
  function browse(on,focus=search){
   dialog.classList.toggle('showList',on);
-  $('atlasBrowse').textContent=on?'View page':'Search & browse';
+  $('atlasBrowse').textContent=on?'View':'Search';
   if(on)focus.focus();else drawAtlasMap();
  }
- function show(id,remember=true){
+ function show(id,remember=true,graph=!network.hidden,prior){
   if(id&&!records.has(id))return;
-  if(remember&&current!==id)history.push({id:current,scroll:content.scrollTop});
+  if(remember&&current!==id)history.push({id:current,scroll:content.scrollTop,graph:!network.hidden,state:net.state()});
   current=id;
   $('atlasBack').disabled=!history.length;
   const r=records.get(id);
-  content.innerHTML=r?detail(r):overview();
+  graph=!!r&&graph;
+  network.hidden=!graph;
+  content.hidden=graph;
+  $('netTab').setAttribute('aria-pressed',graph);
+  $('recordTab').setAttribute('aria-pressed',!graph);
+  $('recordTab').textContent=r?'Record':'Town';
+  content.innerHTML=graph?'':r?detail(r):overview();
+  if(graph)net.open(id,prior);
   content.scrollTop=0;
   const raw=$('atlasRaw');
   if(raw)raw.ontoggle=()=>{
    if(raw.open)raw.querySelector('pre').textContent=JSON.stringify({...r.e,at:r.at},null,2);
   };
   for(const b of list.querySelectorAll('[data-ref]'))b.setAttribute('aria-current',b.dataset.ref===id);
-  browse(false);content.focus({preventScroll:true});
+  browse(false);(graph?network:content).focus({preventScroll:true});
  }
  function open(){
   if(dialog.open)return;
@@ -281,15 +289,18 @@ function initAtlas(){
   filter.innerHTML='<option value="">All records</option>'+items(Object.keys(kinds),k=>
    `<option value="${k}">${kinds[k]} (${groups[k].length})</option>`);
   search.value='';query();
-  dialog.showModal();show(null,false);
+  net=atlasNetwork({records,groups,home:HOMEA.a.hid,now,w:WORLD,nearby,attr,text,single});
+  dialog.showModal();show(YOU.id,false,true);
  }
  $('openAtlas').onclick=open;
  $('atlasClose').onclick=()=>dialog.close();
  $('atlasBrowse').onclick=()=>browse(!dialog.classList.contains('showList'));
  $('atlasHome').onclick=()=>show(null);
+ $('netTab').onclick=()=>show(current||YOU.id,true,true);
+ $('recordTab').onclick=()=>show(current,true,false);
  $('atlasBack').onclick=()=>{
   const prev=history.pop();if(!prev)return;
-  show(prev.id,false);content.scrollTop=prev.scroll;
+  show(prev.id,false,prev.graph,prev.state);content.scrollTop=prev.scroll;
  };
  search.oninput=filter.onchange=query;
  search.onkeydown=e=>{if(e.key==='Enter'&&results.length)show(results[0].id)};
@@ -297,12 +308,13 @@ function initAtlas(){
   const b=e.target.closest('button');
   if(!b)return;
   if(b.dataset.ref)show(b.dataset.ref);
+  if(b.hasAttribute('data-record'))show(current,true,false);
   if(b.dataset.kind){filter.value=b.dataset.kind;search.value='';query();browse(mobile.matches,filter);if(!mobile.matches)search.focus()}
   if(b.hasAttribute('data-more')){limit+=70;renderList()}
  });
  dialog.onclose=()=>{
   content.replaceChildren();list.replaceChildren();
-  records=groups=results=history=null;
+  net.destroy();net=records=groups=results=history=null;
   $('menuB').focus({preventScroll:true});
  };
  new ResizeObserver(drawAtlasMap).observe(content);

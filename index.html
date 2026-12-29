@@ -195,6 +195,80 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--red);displa
  #atlas .hero .atlasMap{margin-top:15px}
 }
 </style>
+<style>
+#atlas{width:min(1400px,97vw);height:min(970px,96dvh)}
+#atlasBody{grid-template-columns:270px 1fr}
+#atlasTop{gap:16px;padding:0 18px;min-height:50px}
+#atlasTop #netTab{margin-left:auto}
+#atlasTop button[aria-pressed]{border-bottom:3px solid transparent;padding:4px 3px 1px;color:#6e6b5f}
+#atlasTop button[aria-pressed=true]{border-color:#ba4d29;color:#134c42}
+#atlas [hidden]{display:none!important}
+#network{display:flex;flex-direction:column;flex:1;min-height:0;container-type:size;background:#faf6eb}
+#network:focus{outline:none}
+#netStage{flex:1;position:relative;overflow:hidden;touch-action:none;user-select:none;cursor:grab;background:radial-gradient(#bfb49c80 .8px,transparent 1px) 50% 50%/16px 16px}
+#netStage:active{cursor:grabbing}
+#netLayer,.edges{position:absolute;inset:0}
+.edges path{fill:none;stroke:#799a90;stroke-width:1.6}
+.edges path.near{stroke-dasharray:4 4}
+.edges path.side{stroke:#bd873f;stroke-width:1.4;opacity:.7}
+#atlas .vertex{position:absolute;display:flex;align-items:center;flex-direction:column;width:156px;text-align:center;transform:translate(-50%,-28px);--node:#116458;line-height:1.14}
+#atlas .vertex.thing{--node:#ae502c}
+#atlas .vertex.shop{--node:#916425}
+#atlas .vertex.home,#atlas .vertex.body{--node:#39577a}
+#atlas .vertex.place{--node:#536b39}
+#atlas .vertex.event{--node:#7c4f75}
+.glyph{display:grid;place-items:center;color:white;background:var(--node);border-radius:50%;width:56px;height:56px;box-shadow:0 0 0 4px #faf6eb,0 0 0 5px var(--node);transition:transform .15s}
+.glyph svg{width:57%;fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;stroke-width:1.5}
+:is(.home,.shop,.body)>.glyph{border-radius:12px}
+:is(.thing,.event,.place)>.glyph{border-radius:13px;transform:rotate(45deg) scale(.87)}
+:is(.thing,.event,.place)>.glyph svg{transform:rotate(-45deg)}
+#atlas .hub{transform:translate(-50%,-42px);width:190px}
+.hub .glyph{width:84px;height:84px;box-shadow:0 0 0 4px #faf6eb,0 0 0 6px var(--node),0 0 0 12px #efe2c8,0 0 0 13px #cbb486}
+.vName,.vertex small,.relation{background:#faf6eb;padding:1px 4px;border-radius:5px}
+.vName,.vertex small{max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.vName{font-size:16px;font-weight:600;margin-top:9px;color:#162e29}
+.vertex small{font-size:13px;color:#675e4e}
+.hub .vName{font:normal 24px Georgia,serif;margin-top:16px}
+.vertex:hover .glyph,.vertex:focus-visible .glyph{outline:3px solid #c86e36;outline-offset:6px}
+.vertex:hover .vName{text-decoration:underline}
+.relation{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;border:1px solid #dcd1b9;color:#304b41;font-size:13px;line-height:1.25;padding:2px 7px;border-radius:12px}
+#netTools{display:flex;align-items:center;gap:6px;padding:6px 12px;border-top:1px solid var(--line);color:#17473e;font-size:14px}
+#netTools button{min-width:35px;min-height:36px;text-align:center;font-size:20px}
+#netTools button:hover{background:#ece4d4}
+#netTools button:disabled{opacity:.35}
+#netTools #netFit{font-size:14px}
+#netScope{max-width:35%;font-size:15px;padding:6px;background:#faf6eb;border:1px solid #cbbfa5;border-radius:5px;margin-right:auto}
+#netHint{text-align:center;font-size:13px;padding:6px 8px;color:#645b49;border-bottom:1px solid #ddd2bb}
+@media(max-width:820px){
+ #atlas{width:100%;height:100dvh}
+ #atlasTop{gap:12px;font-size:14px;padding:0 12px}
+ #atlas.showList #network{display:none}
+ #atlasTop .browse{margin-left:0}
+}
+@container (width < 690px) or (height < 520px){
+ #atlas .vertex{width:112px;transform:translate(-50%,-21px)}
+ .glyph{width:42px;height:42px}
+ .vName{font-size:14px}
+ .vertex small{font-size:12px}
+ #atlas .hub{width:140px;transform:translate(-50%,-29px)}
+ .hub .glyph{width:58px;height:58px}
+ .hub .vName{font-size:18px}
+ .relation{font-size:12px;padding:2px 4px}
+}
+@container (width < 540px){
+ #netTools{gap:1px;padding:5px;font-size:12px}
+ #netScope{font-size:13px;max-width:30%;padding:5px 0}
+ #netTools button{min-width:30px}
+ #atlas .vertex{width:103px}
+ #atlas .hub{width:128px}
+ .relation{font-size:11px}
+}
+@container (height < 400px){
+ #netHint,.vertex small{display:none}
+ #netTools{padding-block:0}
+ .hub .vName{font-size:16px}
+}
+</style>
 <dialog id="atlas" aria-label="World atlas">
 <header>
 <svg viewBox="0 0 56 32" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 24h8C15 5 41 5 47 24h8M1 9q27-14 54 0M4 9v14m48-14v14M9 7v9M47 7v9M2 29q6-3 13 0t13 0 13 0 13 0"/></svg>
@@ -209,7 +283,14 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--red);displa
 </div><div id="atlasList"></div>
 </div>
 <div id="atlasMain">
-<nav id="atlasTop" aria-label="Atlas navigation"><button id="atlasBack">← Back</button><button id="atlasHome">Overview</button><button class="browse" id="atlasBrowse">Search &amp; browse</button></nav>
+<nav id="atlasTop" aria-label="Atlas navigation"><button id="atlasBack">← Back</button><button id="atlasHome">Overview</button><button id="netTab" aria-pressed="true">Network</button><button id="recordTab" aria-pressed="false">Record</button><button class="browse" id="atlasBrowse">Search</button></nav>
+<div id="network" tabindex="-1" aria-label="Connections">
+<div id="netHint">Select a neighbour to explore · Centre opens record · Dashed lines show proximity</div>
+<div id="netStage"><div id="netLayer"></div></div>
+<div id="netTools"><select id="netScope" aria-label="Show connections by type"></select>
+<button id="netPrev" aria-label="Previous links">‹</button><span id="netPage" role="status"></span><button id="netNext" aria-label="Next links">›</button>
+<button id="netOut" aria-label="Zoom out">−</button><button id="netFit">Fit</button><button id="netIn" aria-label="Zoom in">+</button>
+</div></div>
 <div id="atlasContent" tabindex="-1"></div>
 </div></div>
 </dialog>
@@ -2397,6 +2478,183 @@ function jumpPay(){if(!JP.pay||ME.swim||ME.air||JP.st||ME.y>9)return;const d=JP.
 function capProp(){const n=JP.collector;if(!CAPM){const sv=B.d,m0=B.m.clone();B.d={};B.m.identity();B.lathe('cloth',0,0,0,[[0,.004],[.085,.0],[.118,.05],[.112,.052],[.08,.012],[0,.012]],18,[.05,.05,.06]);const b=Object.values(B.d)[0];B.d=sv;B.m.copy(m0);CAPM=new THREE.Mesh(rawGeo(b),M.cloth);CAPM.castShadow=true;scene.add(CAPM)}const on=n&&n.task&&n.task.k=='cap'&&!n.task.path.length&&!n.joy;CAPM.visible=!!on;if(on){const k=n.sc;CAPM.position.set(n.x+Math.sin(n.yaw)*.40*k,n.y+1.215*k,n.z+Math.cos(n.yaw)*.40*k);CAPM.rotation.y=n.yaw}}
 function thump(v){if(!AC)return;const n=AC.currentTime;for(const[d,g]of[[0,1],[.17,.6]]){const o=AC.createOscillator(),q=AC.createGain();o.frequency.setValueAtTime(78,n+d);o.frequency.exponentialRampToValueAtTime(38,n+d+.12);q.gain.setValueAtTime(0,n+d);q.gain.linearRampToValueAtTime(.75*v*g,n+d+.012);q.gain.exponentialRampToValueAtTime(.001,n+d+.19);o.connect(q).connect(master);o.start(n+d);o.stop(n+d+.22)}}
 function coin(v=.6){if(!AC)return;const n=AC.currentTime;for(let i=0;i<3;i++)for(const f of[4100,6300]){const o=AC.createOscillator(),q=AC.createGain(),a=n+i*.055;o.frequency.value=f*(.94+Math.random()*.12);q.gain.setValueAtTime(.05*v,a);q.gain.exponentialRampToValueAtTime(.0003,a+.13);o.connect(q).connect(master);o.start(a);o.stop(a+.15)}}
+/* Each edge has two readings, from either end. Build only when the atlas opens. */
+function atlasRelations(records,groups,home,now,w){
+ const graph=new Map();
+ function edge(a,b,out,back){
+  if(a===b||!records.has(a)||!records.has(b))return;
+  function add(id,other,label){
+   if(!graph.has(id))graph.set(id,new Map());
+   const links=graph.get(id);
+   if(!links.has(other))links.set(other,new Set());
+   links.get(other).add(label);
+  }
+  add(a,b,out);add(b,a,back);
+ }
+ const you=w.get('you');
+ for(const {id,e} of groups.person){
+  if(e===you)continue;
+  if(e.faces?.you)edge(id,'you',w.waryOf(e,you)?'wary of':'recognises',w.waryOf(e,you)?'wary of you':'knows your face');
+  if(e.met)edge(id,'you','met','met');
+ }
+ for(const {id,e} of groups.person){
+  edge(id,e===you?home:e.hid,'lives at','resident');
+  for(const other of e.kin||[])edge(id,other,'family','family');
+  edge(id,e.pursuit?.pending?.to,'wants to tell','has news for');
+  edge(id,e.at_wheel,'drives','driver');
+  if(e.sv?.job)edge(id,e.sv.job.by,'working for','hired');
+ }
+ for(const {id,e,home,helper} of groups.shop){
+  edge(id,e.owner,'run by','runs');
+  edge(id,home,'located at','houses');
+  edge(id,helper,'helper','helping at');
+ }
+ for(const {id,e} of groups.home)edge(id,'street/'+e.street,'on','address');
+ for(const {id,e} of groups.thing){
+  edge(id,e.held,'held by','holds');
+  if(e.lent?.till>now)edge(id,e.lent.to,'lent to','borrowed');
+  if(!e.shop)edge(id,e.owner,'owned by','owns');
+ }
+ for(const {id,e} of groups.event){
+  edge(id,e.who,'actor','did');
+  edge(id,e.to,'recipient','involved in');
+  edge(id,e.place,'at','site of');
+  edge(id,e.data?.thing,'object','involved in');
+  for(const p of e.wit)edge(id,p,'witness','witnessed');
+ }
+ for(const {id,e} of groups.person){
+  for(const m of e.mem||[]){
+   edge(id,m.e,m.how==='told'?'told about':m.how,'remembered by');
+   edge(id,m.from,'heard from','told');
+  }
+  for(const [p,v] of Object.entries(e.bonds||{})){
+   if(v&&!(e.kin||[]).includes(p))edge(id,p,v>0?'likes':'distrusts',v>0?'liked by':'distrusted by');
+  }
+ }
+ for(const {id,e} of groups.thing)if(e.shop){
+  edge(id,e.owner,'owned by','owns');
+  edge(id,e.shop,'from','goods');
+ }
+ for(const r of groups.place)if(!r.e.line){
+  for(const other of [...groups.home,...groups.shop,...groups.person]){
+   if(other.at&&Math.hypot(r.at[0]-other.at[0],r.at[2]-other.at[2])<=r.e.radius)
+    edge(r.id,other.id,'nearby','near');
+  }
+ }
+ return graph;
+}
+
+/* A bounded local graph keeps hundreds of witnesses or shop items navigable. */
+function atlasNetwork({records,groups,home,now,w,nearby,attr,text,single}){
+ const graph=atlasRelations(records,groups,home,now,w);
+ const stage=$('netStage'),layer=$('netLayer'),page=$('netPage'),scope=$('netScope');
+ let focus,links,filtered,offset=0,size=0,zoom=1,dx=0,dy=0,drag;
+ const icons={
+  person:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21a8 7 0 0 1 16 0',
+  home:'M2 11 12 3l10 8M5 9v12h14V9M10 21v-7h4v7',
+  shop:'M3 10 5 4h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0ZM5 13v7h14v-7M9 10l1-6m5 6-1-6',
+  place:'M12 22S4 14 4 9a8 8 0 1 1 16 0c0 5-8 13-8 13ZM12 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z',
+  thing:'M12 2 3 7v10l9 5 9-5V7ZM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5',
+  body:'M2 9 12 3l10 6H2Zm3 3v6m5-6v6m4-6v6m5-6v6M2 21h20',
+  event:'M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2M12 8l4 4-4 4-4-4Z',
+  bicikl:'M5.5 20a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm13 0a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM5.5 16l4-8h6l-4 8h-6Zm6 0L8 5H6m9-1h2l1.5 12'
+ };
+ function reset(){zoom=1;dx=dy=0;move()}
+ function move(){layer.style.transform=`translate(${dx}px,${dy}px) scale(${zoom})`}
+ function magnify(f,x=0,y=0){
+  const next=clamp(zoom*f,.65,2.5);
+  dx=x-(x-dx)*next/zoom;dy=y-(y-dy)*next/zoom;zoom=next;move();
+ }
+ function open(id,prior){
+  focus=records.get(id);
+  const edges=new Map(graph.get(id));
+  // A fresh player has few relationships. Mark spatial context explicitly.
+  if(focus.at&&(id==='you'||edges.size<3)){
+   const near=nearby(focus.at,id).filter(q=>q.d<=35);
+   for(const kind of ['person','shop','thing','place','home','person','thing','person']){
+    const hit=near.find(({r})=>r.kind===kind&&!edges.has(r.id));
+    if(hit)edges.set(hit.r.id,new Set(['nearby']));
+   }
+  }
+  links=[...edges].map(([key,set])=>({r:records.get(key),labels:[...set]}));
+  // Show different kinds before a large family or inventory fills the first ring.
+  const kinds=[...new Set(links.map(l=>l.r.kind))];
+  const first=kinds.map(k=>links.find(l=>l.r.kind===k));
+  links=first.concat(links.filter(l=>!first.includes(l)));
+  scope.innerHTML=`<option value="">All links (${links.length})</option>`+kinds.map(k=>
+   `<option value="${k}">${single[k]} (${links.filter(l=>l.r.kind===k).length})</option>`).join('');
+  scope.value=prior?.kind||'';
+  filter(prior?.offset||0);
+ }
+ function filter(start){
+  filtered=links.filter(l=>!scope.value||l.r.kind===scope.value);
+  offset=start;reset();draw();
+ }
+ function draw(){
+  const W=stage.clientWidth,H=stage.clientHeight;
+  if(!W||!H||!focus)return;
+  const narrow=W<540,short=H<370;
+  size=short?4:narrow||W<690||H<465?6:8;
+  offset=Math.floor(offset/size)*size;
+  const cluster=filtered.slice(offset,offset+size),count=cluster.length;
+  page.textContent=count?`${offset+1}–${offset+count} of ${filtered.length}`:'No links';
+  $('netPrev').disabled=!offset;$('netNext').disabled=offset+count>=filtered.length;
+  const cx=W/2,cy=H/2-12;
+  const rx=cx-(narrow?57:85),ry=cy-(short?38:57);
+  const pos=cluster.map(({r,labels},i)=>{
+   const a=(i/count)*2*Math.PI+(count===4?Math.PI/4:count%2?Math.PI/2:0);
+   const x=cx+rx*Math.cos(a),y=cy+ry*Math.sin(a);
+   return {x,y,r,labels};
+  });
+  const path=(d,cls='')=>`<path class="${cls}" d="${d}"/>`;
+  let lines='',nodes='',captions='';
+  function node({r,x,y,labels},root=false){
+   const sub=r.kind==='person'?r.sub.split(' · ')[0]:r.kind==='thing'?r.id:r.kind==='event'?r.sub.split(' · ').pop():r.sub;
+   const icon=icons[r.e.type]||icons[r.kind];
+   const title=(root?'Open record':labels.join(', '))+' · '+r.name+' · '+r.sub;
+   return `<button class="vertex ${r.kind} ${root?'hub':''}" style="left:${x}px;top:${y}px"
+     ${root?'data-record':`data-ref="${attr(r.id)}"`} title="${attr(title)}" aria-label="${attr(title)}">
+     <span class="glyph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icon}"/></svg></span>
+     <span class="vName">${text(r.name)}</span><small>${text(sub)}</small></button>`;
+  }
+  for(const [i,p] of pos.entries()){
+   const {x,y,r,labels}=p,near=labels[0]==='nearby'||labels[0]==='near';
+   // Curves on the perimeter show additional ties between immediate neighbours.
+   const q=pos[(i+1)%count],side=graph.get(r.id)?.get(q.r.id);
+   if(side&&count>2){
+    const a=cx+((x+q.x)/2-cx)*1.22,b=cy+((y+q.y)/2-cy)*1.22;
+    lines+=`<g><title>${text([r.name,...side,q.r.name].join(' · '))}</title>${path(`M${x} ${y}Q${a} ${b} ${q.x} ${q.y}`,'side')}</g>`;
+   }
+   lines+=path(`M${cx} ${cy}L${x} ${y}`,near?'near':'');
+   const t=y>cy+50?.59:y<cy-50?.43:.5;
+   captions+=`<span class="relation" style="left:${cx+(x-cx)*t}px;top:${cy+(y-cy)*t}px">${text(labels[0])}</span>`;
+   nodes+=node(p);
+  }
+  layer.innerHTML=`<svg class="edges" width="100%" height="100%">${lines}</svg>${captions}${nodes}${node({r:focus,x:cx,y:cy},true)}`;
+ }
+ const events=new AbortController(),on=(el,k,fn)=>el.addEventListener(k,fn,{signal:events.signal});
+ on(scope,'change',()=>filter(0));
+ on($('netNext'),'click',()=>filter(offset+size));
+ on($('netPrev'),'click',()=>filter(offset-size));
+ on($('netFit'),'click',reset);
+ on($('netIn'),'click',()=>magnify(1.25));
+ on($('netOut'),'click',()=>magnify(.8));
+ on(stage,'wheel',e=>{
+  e.preventDefault();const b=stage.getBoundingClientRect();
+  magnify(e.deltaY<0?1.12:1/1.12,e.clientX-b.x-b.width/2,e.clientY-b.y-b.height/2);
+ });
+ on(stage,'pointerdown',e=>{
+  if(e.target.closest('button')||e.button!==0)return;
+  stage.setPointerCapture(e.pointerId);
+  drag={x:e.clientX-dx,y:e.clientY-dy,id:e.pointerId};
+ });
+ on(stage,'pointermove',e=>{
+  if(drag?.id===e.pointerId){dx=e.clientX-drag.x;dy=e.clientY-drag.y;move()}
+ });
+ on(stage,'lostpointercapture',()=>{drag=null});
+ const resize=new ResizeObserver(draw);resize.observe(stage);
+ return {open,state:()=>({kind:scope.value,offset}),destroy(){resize.disconnect();events.abort();layer.replaceChildren()}};
+}
 /* World atlas. Build a read-only index on demand, while the town is paused.
    Streets and landmarks are map records only. Never add them to the simulation. */
 function initAtlas(){
@@ -2414,7 +2672,8 @@ function initAtlas(){
  const dist=(a,b)=>Math.hypot(a[0]-b[0],a[2]-b[2]);
  const here=()=>[ME.x,ME.y,ME.z];
  const state=n=>n.task?.k||(n.chat?'Chatting':n.talk>0?'Talking':n.trip?'Walking':n.act?.k||n.mode);
- let records,groups,results,limit,current,history,now;
+ let records,groups,results,limit,current,history,now,net;
+ const network=$('network');
  const label=id=>records.get(id)?.name||id;
  function indexTown(){
   now=S.doy*1440+S.min;
@@ -2652,23 +2911,30 @@ function initAtlas(){
  }
  function browse(on,focus=search){
   dialog.classList.toggle('showList',on);
-  $('atlasBrowse').textContent=on?'View page':'Search & browse';
+  $('atlasBrowse').textContent=on?'View':'Search';
   if(on)focus.focus();else drawAtlasMap();
  }
- function show(id,remember=true){
+ function show(id,remember=true,graph=!network.hidden,prior){
   if(id&&!records.has(id))return;
-  if(remember&&current!==id)history.push({id:current,scroll:content.scrollTop});
+  if(remember&&current!==id)history.push({id:current,scroll:content.scrollTop,graph:!network.hidden,state:net.state()});
   current=id;
   $('atlasBack').disabled=!history.length;
   const r=records.get(id);
-  content.innerHTML=r?detail(r):overview();
+  graph=!!r&&graph;
+  network.hidden=!graph;
+  content.hidden=graph;
+  $('netTab').setAttribute('aria-pressed',graph);
+  $('recordTab').setAttribute('aria-pressed',!graph);
+  $('recordTab').textContent=r?'Record':'Town';
+  content.innerHTML=graph?'':r?detail(r):overview();
+  if(graph)net.open(id,prior);
   content.scrollTop=0;
   const raw=$('atlasRaw');
   if(raw)raw.ontoggle=()=>{
    if(raw.open)raw.querySelector('pre').textContent=JSON.stringify({...r.e,at:r.at},null,2);
   };
   for(const b of list.querySelectorAll('[data-ref]'))b.setAttribute('aria-current',b.dataset.ref===id);
-  browse(false);content.focus({preventScroll:true});
+  browse(false);(graph?network:content).focus({preventScroll:true});
  }
  function open(){
   if(dialog.open)return;
@@ -2680,15 +2946,18 @@ function initAtlas(){
   filter.innerHTML='<option value="">All records</option>'+items(Object.keys(kinds),k=>
    `<option value="${k}">${kinds[k]} (${groups[k].length})</option>`);
   search.value='';query();
-  dialog.showModal();show(null,false);
+  net=atlasNetwork({records,groups,home:HOMEA.a.hid,now,w:WORLD,nearby,attr,text,single});
+  dialog.showModal();show(YOU.id,false,true);
  }
  $('openAtlas').onclick=open;
  $('atlasClose').onclick=()=>dialog.close();
  $('atlasBrowse').onclick=()=>browse(!dialog.classList.contains('showList'));
  $('atlasHome').onclick=()=>show(null);
+ $('netTab').onclick=()=>show(current||YOU.id,true,true);
+ $('recordTab').onclick=()=>show(current,true,false);
  $('atlasBack').onclick=()=>{
   const prev=history.pop();if(!prev)return;
-  show(prev.id,false);content.scrollTop=prev.scroll;
+  show(prev.id,false,prev.graph,prev.state);content.scrollTop=prev.scroll;
  };
  search.oninput=filter.onchange=query;
  search.onkeydown=e=>{if(e.key==='Enter'&&results.length)show(results[0].id)};
@@ -2696,12 +2965,13 @@ function initAtlas(){
   const b=e.target.closest('button');
   if(!b)return;
   if(b.dataset.ref)show(b.dataset.ref);
+  if(b.hasAttribute('data-record'))show(current,true,false);
   if(b.dataset.kind){filter.value=b.dataset.kind;search.value='';query();browse(mobile.matches,filter);if(!mobile.matches)search.focus()}
   if(b.hasAttribute('data-more')){limit+=70;renderList()}
  });
  dialog.onclose=()=>{
   content.replaceChildren();list.replaceChildren();
-  records=groups=results=history=null;
+  net.destroy();net=records=groups=results=history=null;
   $('menuB').focus({preventScroll:true});
  };
  new ResizeObserver(drawAtlasMap).observe(content);
