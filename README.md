@@ -12,9 +12,19 @@ then open http://localhost:8000. Three.js 0.169 loads from jsDelivr. PCs start o
 
 If the streets are invisible, try http://localhost:8000/?ground=simple to force the reduced terrain material. The game also tries this automatically on terrain shader link failure.
 
+## Breakfast on Bridge lane
+
+At the West gate, choose **Buy food · Bread stand**. The café shutters are still down. Take somun or sirnica from the outdoor stand and leave the money in the tin. The four café stands are self-service around the clock. Staffed cafés also offer coffee and baklava. Look for the fruit stalls and the grill on Bridge lane when the vendors are working.
+
+Orange dots on the compass mark nearby food. Tap the clock or press **T** to check your purse, appetite and nearest counter. **Eat** works immediately. **Pack** saves one portion for later. Eat it from the clock panel or talk to a resident, ask **Have you eaten?** and offer to split it. Someone who is full, fasting or wary can say no. A neighbour you fed may offer to pay for two the next time you talk near a counter when they're hungry again.
+
+Food prices, the self-service stands and the rules for hospitality are gameplay choices. Stands have unlimited stock. A portion represents one purchase, with no spoilage timer.
+
 ## Explore the town
 
-Open **Settings → World atlas** or press **O**. The game pauses while the atlas is open. Browse the map, nearby people, homes, shops, streets, landmarks, things and recent events. Each page links to related records. Expand **Record data** for the underlying fields and location.
+Open **Settings → World atlas** or press **O**. The game pauses while the atlas is open. The network starts with you at the centre. Follow a labelled line by selecting its other end. Dashed lines mean proximity and gold curves connect neighbours to one another. Filter by type or page through a large set of links at the bottom. Drag to pan and use the wheel or buttons to zoom. Select the centre or **Record** for details, **Overview** for the town map, and **Back** to retrace your steps.
+
+Search for `somun` or select **Food** to find a dish and see where it's served right now. A meal links its participants, dish and vendor when there is one. The town remembers who paid, who ate together and who took a portion away.
 
 Try searching for `osman hadzic`. Pick the café keeper on Bridge lane, follow his bicycle to its recent history, then follow an event back to its witnesses. **Your record** shows who remembers your face. The atlas gives you a view of the whole simulation, including things your character hasn't learned. It rebuilds when opened and shows only events the town still retains.
 
@@ -31,7 +41,7 @@ To reproduce the Pages build and run its browser test from the repository root, 
     npm run site
     python3 tests/atlas.py
 
-The browser test serves `dist/` under `/mostar/` on a temporary local server. Use the `CHROMIUM` environment variable to select a specific browser executable. It skips GPU draw calls and checks navigation, event history, cancellation, storage errors and reset.
+The browser test serves `dist/` under `/mostar/` on a temporary local server. Use the `CHROMIUM` environment variable to select a specific browser executable. It skips GPU draw calls and checks the network, event history, cancellation, storage errors, reset and a shared breakfast.
 
 ## What's where
 

@@ -53,6 +53,11 @@ function makeWorld(seed=1978){
    if(w.recentTheft(observer,actor)||face.lastGreeting===day)return;
    face.lastGreeting=day;
   }
+  if(actor.id==='you'){
+   const sv=observer.sv??={},day=Math.floor(w.now/1440);
+   if(sv.greeted===day)return;
+   sv.greeted=day;
+  }
   w.bond(observer,actor,.06);
   observer.touched=w.dirty=1;
  };

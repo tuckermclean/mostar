@@ -106,6 +106,28 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--red);displa
 <button id="resetGame">Reset game</button>
 <p>Stone, wood and plaster surfaces: Poly Haven and ambientCG, public domain.</p>
 </div>
+<style>
+#foodMenu{padding:24px;background:#faf4e6;color:var(--ink);border:0;border-radius:10px;width:min(430px,94vw);max-height:90dvh;overflow:auto}
+#foodMenu::backdrop{background:#081e1bbd}
+#foodMenu h2{margin:8px 0 4px;font:normal 29px Georgia,serif;color:#144e44}
+#foodCash{font-size:14px;color:#864223;font-weight:600}
+#foodSub{margin:6px 0 14px;font-size:17px}
+#foodChoices>div{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;padding:12px 0;border-top:1px solid var(--line)}
+#foodChoices strong{text-align:right;color:#8b4423}
+#foodChoices small{grid-column:span 2;font-size:14px;margin-bottom:4px}
+#foodChoices p{margin:-10px 0 18px;color:#585341;font-style:italic}
+#foodChoices button,#eatPacked{min-height:43px;padding:8px;border-radius:5px;background:var(--river);color:#fff}
+#foodChoices>button{width:100%;margin-bottom:8px}
+#foodChoices div button+button{background:#ece2c9;color:var(--ink)}
+#foodChoices button:disabled{opacity:.42}
+#foodMenu button:focus-visible{outline:2px solid #b55428;outline-offset:2px}
+#foodClose{min-height:42px;width:100%;color:var(--river);font-weight:600;margin-top:8px}
+</style>
+<dialog id="foodMenu" aria-labelledby="foodTitle">
+<div id="foodCash"></div><h2 id="foodTitle"></h2><p id="foodSub" lang="bs"></p>
+<div id="foodChoices"></div>
+<form method="dialog"><button id="foodClose" autofocus>Close</button></form>
+</dialog>
 <dialog id="resetPrompt" aria-labelledby="resetTitle" aria-describedby="resetDescription">
 <h2 id="resetTitle">Are you sure?</h2>
 <p id="resetDescription">Resetting erases your progress and everyone’s memories in this browser, including other tabs of this game. Your recordings will stay. This cannot be undone.</p>
@@ -212,6 +234,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--red);displa
 .edges path.near{stroke-dasharray:4 4}
 .edges path.side{stroke:#bd873f;stroke-width:1.4;opacity:.7}
 #atlas .vertex{position:absolute;display:flex;align-items:center;flex-direction:column;width:156px;text-align:center;transform:translate(-50%,-28px);--node:#116458;line-height:1.14}
+#atlas .vertex.dish{--node:#953447}
 #atlas .vertex.thing{--node:#ae502c}
 #atlas .vertex.shop{--node:#916425}
 #atlas .vertex.home,#atlas .vertex.body{--node:#39577a}

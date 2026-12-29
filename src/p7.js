@@ -57,7 +57,7 @@ const warmF=()=>sst(125,165,S.doy)*(1-sst(262,285,S.doy)); // is anyone swimming
 function stepPeople(dt,t,P,env){ // env: {night, rain}
  for(const k in CROWD)CROWD[k].n=[0,0];let un=0,full=0;const rm=Q.msaa?(Q.npc>120?16:10):5,cap=Q.msaa?(Q.npc>120?16:8):4;cam.getWorldDirection(FWD);
  const limit=Math.min(BMAX-2,Q.npc*(1-.15*load)),D=stepPeople.D;D.length=0;let drawn=0;
- townClock(dt);backgroundContacts();stepService(dt,t);stepChats(dt,t,P);stepShops(dt);stepDoors(dt);stepLaw(dt,t,P);
+ townClock(dt);backgroundContacts();stepService(dt,t);stepChats(dt,t,P);stepShops(dt);tableCompany();stepDoors(dt);stepLaw(dt,t,P);
  for(const n of NPC){
   if(n.joy&&(n.joy.s-=dt)<=0){n.joy=null;n.smile=n.jaw=n.brow=0}
   if(n.outing)checkOuting(n);

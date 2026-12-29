@@ -15,19 +15,24 @@ function atlasRelations(records,groups,home,now,w){
  for(const {id,e} of groups.person){
   if(e===you)continue;
   if(e.faces?.you)edge(id,'you',w.waryOf(e,you)?'wary of':'recognises',w.waryOf(e,you)?'wary of you':'knows your face');
+  if(e.sv?.shared)edge(id,'you','ate with','ate with');
   if(e.met)edge(id,'you','met','met');
  }
  for(const {id,e} of groups.person){
   edge(id,e===you?home:e.hid,'lives at','resident');
   for(const other of e.kin||[])edge(id,other,'family','family');
   edge(id,e.pursuit?.pending?.to,'wants to tell','has news for');
+  edge(id,e.sv?.lastMeal?.with,'ate with','ate with');
+  if(e.sv?.pack)edge(id,'dish/'+e.sv.pack,'packed','carried by');
   edge(id,e.at_wheel,'drives','driver');
   if(e.sv?.job)edge(id,e.sv.job.by,'working for','hired');
  }
- for(const {id,e,home,helper} of groups.shop){
+ const food=new Map(groups.dish.map(d=>[d.name,d.id]));
+ for(const {id,e,home,helper,menu,sub} of groups.shop){
   edge(id,e.owner,'run by','runs');
-  edge(id,home,'located at','houses');
+  edge(id,home||'street/'+sub,'located at','houses');
   edge(id,helper,'helper','helping at');
+  for(const k of menu||[])edge(id,'dish/'+k,'serves','served at');
  }
  for(const {id,e} of groups.home)edge(id,'street/'+e.street,'on','address');
  for(const {id,e} of groups.thing){
@@ -39,6 +44,8 @@ function atlasRelations(records,groups,home,now,w){
   edge(id,e.who,'actor','did');
   edge(id,e.to,'recipient','involved in');
   edge(id,e.place,'at','site of');
+  edge(id,food.get(e.data?.dish),'dish','meal');
+  edge(id,e.data?.vendor,'vendor','sold');
   edge(id,e.data?.thing,'object','involved in');
   for(const p of e.wit)edge(id,p,'witness','witnessed');
  }
@@ -71,6 +78,7 @@ function atlasNetwork({records,groups,home,now,w,nearby,attr,text,single}){
  let focus,links,filtered,offset=0,size=0,zoom=1,dx=0,dy=0,drag;
  const icons={
   person:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21a8 7 0 0 1 16 0',
+  dish:'M2 12h20c-1 5-5 8-10 8S3 17 2 12Zm6 10h8M7 9c-3-3 3-4 0-6m5 6c-3-3 3-4 0-6m5 6c-3-3 3-4 0-6',
   home:'M2 11 12 3l10 8M5 9v12h14V9M10 21v-7h4v7',
   shop:'M3 10 5 4h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0ZM5 13v7h14v-7M9 10l1-6m5 6-1-6',
   place:'M12 22S4 14 4 9a8 8 0 1 1 16 0c0 5-8 13-8 13ZM12 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z',
@@ -129,7 +137,7 @@ function atlasNetwork({records,groups,home,now,w,nearby,attr,text,single}){
   const path=(d,cls='')=>`<path class="${cls}" d="${d}"/>`;
   let lines='',nodes='',captions='';
   function node({r,x,y,labels},root=false){
-   const sub=r.kind==='person'?r.sub.split(' · ')[0]:r.kind==='thing'?r.id:r.kind==='event'?r.sub.split(' · ').pop():r.sub;
+   const sub=r.kind==='person'?r.sub.split(' · ')[0]:r.kind==='thing'?r.id:r.kind==='event'?r.e.data?.dish||r.sub.split(' · ').pop():r.sub;
    const icon=icons[r.e.type]||icons[r.kind];
    const title=(root?'Open record':labels.join(', '))+' · '+r.name+' · '+r.sub;
    return `<button class="vertex ${r.kind} ${root?'hub':''}" style="left:${x}px;top:${y}px"
