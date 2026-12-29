@@ -3,8 +3,8 @@
 function initAtlas(){
  const dialog=$('atlas'),search=$('atlasSearch'),filter=$('atlasKind'),list=$('atlasList'),
        content=$('atlasContent'),mobile=matchMedia('(max-width:820px)');
- const kinds={person:'People',home:'Homes',shop:'Shops',thing:'Things',dish:'Food',place:'Places',event:'Events',body:'Institutions'};
- const single={person:'Person',home:'Home',shop:'Shop',thing:'Thing',dish:'Dish',place:'Place',event:'Event',body:'Institution'};
+ const kinds={person:'People',animal:'Animals',home:'Homes',shop:'Shops',thing:'Things',dish:'Food',place:'Places',event:'Events',body:'Institutions'};
+ const single={person:'Person',animal:'Animal',home:'Home',shop:'Shop',thing:'Thing',dish:'Dish',place:'Place',event:'Event',body:'Institution'};
  const trades={cafe:'Café',copper:'Coppersmith',post:'Postcards',fruit:'Fruit stall',leather:'Leather goods',rug:'Rug shop'};
  const nouns={sto:'table',klupa:'bench',lampa:'lamp',trafika:'kiosk',mačka:'cat',čamac:'boat'};
  const text=v=>esc(String(v)),attr=v=>text(v).replaceAll('"','&quot;');
@@ -37,7 +37,8 @@ function initAtlas(){
     const role=e===YOU?'Player':LORE.job[e.job]?.[0]||e.job||'Resident';
     const home=e===YOU?HOMEA.a?.label:e.home;
     add(e,e.kind,e===YOU?'You':full(e),[capWord(role),home].filter(Boolean).join(' · '),pos);
-   }else if(e.kind==='home')add(e,e.kind,e.label,'Home',e.at);
+   }else if(e.kind==='animal')add(e,e.kind,e.name,capWord(e.type),e.at);
+   else if(e.kind==='home')add(e,e.kind,e.label,'Home',e.at);
    else if(e.kind==='shop'){
     const shop=shops.get(e.id);
     const r=add(e,e.kind,trades[e.type]||capWord(e.type),e.name||e.id,e.at,e.type);
@@ -192,7 +193,7 @@ function initAtlas(){
  const mapView=caption=>`<div class="atlasMap"><canvas aria-label="Town map"></canvas><span class="mapCaption">${text(caption)}</span></div>`;
  function overview(){
   const near=nearby(here(),YOU.id);
-  const cards=items(['person','home','shop','thing','place','event'],k=>
+  const cards=items(['person','animal','home','shop','thing','place','event'],k=>
    `<button class="category" data-kind="${k}"><b>${groups[k].length.toLocaleString('en-GB')}</b>${kinds[k]}</button>`);
   const nearLinks=(title,accept)=>section(title,items(near.filter(({r})=>accept(r)).slice(0,5),
    ({r,d})=>entry(link(r.id,r.kind==='shop'?r.name+' · '+r.sub:r.name),Math.round(d)+' m')));
@@ -207,6 +208,10 @@ function initAtlas(){
   const {id,kind,e,name,sub,at}=r;
   let info;
   if(kind==='person')info=person(e);
+  else if(kind==='animal')info=columns(section('In the street',
+   row('Hunger',pct(e.hunger/100))+row('Last choice',text(e.action||'Resting'))+
+   (e.reason?row('Reason',text(e.reason)):'')),
+   section('Recognises',items(e.familiar,id=>row('Familiar',link(id)))||'No familiar faces yet'));
   else if(kind==='thing')info=thing(e);
   else if(kind==='dish'){
    const sellers=groups.shop.filter(s=>s.menu?.includes(id.slice(5)));

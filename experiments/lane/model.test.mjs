@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {simulate,routes} from './model.mjs';
+import {create,simulate,routes} from './model.mjs';
 import {extra,trial} from './run.mjs';
 import data from './lane.json' with {type:'json'};
 
@@ -50,4 +50,39 @@ test('risk pulse leaves the matched control unchanged before day six',()=>{
  const a=simulate(data,1,{days:6,risk:'pulse'}),b=simulate(data,1,{days:6,risk:'off'});
  assert.deepEqual(a.days.slice(0,5),b.days.slice(0,5));
  assert.notDeepEqual(a.days[5],b.days[5]);
+});
+
+test('a hosted round cannot consume a resource until the body arrives',()=>{
+ const profile={...data.profiles[2],count:1,homes:[0],rate:[1],gain:[20]};
+ const scene={sites:[['a'],['b']],needs:['charge'],edges:[[0,1]],sources:[],
+  profiles:[profile],resources:[{label:'cell',need:0,loss:0}]};
+ const frame={day:1,place:()=>null,elapsed:0,travel:true};
+ const events=[],sim=create(scene,17,{},e=>events.push(e));
+ sim.step(frame);
+ const start=sim.agents[0].site,target=1-start;
+ sim.agents[0].needs[0]=80;
+ sim.supply(target,0,1);
+ sim.step(frame);
+ assert.equal(events.at(-1).verb,'move');
+ assert.equal(sim.sites[target].here.length,0);
+ assert.equal(sim.sites[target].loose[0],1);
+ sim.step(frame);
+ assert.equal(events.at(-1).verb,'collect');
+ assert.equal(sim.agents[0].needs[0],60);
+ assert.equal(sim.sites[target].loose[0],0);
+});
+
+test('hosted decisions resume with the same stock, relationships and turn order',()=>{
+ const trace=[],replay=[],a=create(data,42,{},e=>trace.push(e)),b=create(data,42,{},e=>replay.push(e));
+ const host={day:10,elapsed:1,decay:.99,open:()=>true,place:agent=>agent.duty?.site,travel:true};
+ for(let i=0;i<50;i++)a.step(host);
+ const saved=JSON.parse(JSON.stringify(a.save()));
+ assert.ok(saved.agents.some(x=>x[4].length));
+ assert.ok(b.restore(saved));
+ // In Mostar the world save restores wallets, independently of the decision state.
+ for(const agent of b.agents)agent.purse=a.agents[agent.id].purse;
+ trace.length=0;
+ for(let i=0;i<15;i++){a.step(host);b.step(host)}
+ assert.deepEqual(trace,replay);
+ assert.deepEqual(a.save(),b.save());
 });

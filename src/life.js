@@ -5,8 +5,8 @@ const ent=n=>WORLD.get(n.id);
 const townSaveKey='mostar78';
 let resetting=false;
 function linkWorld(){for(const t of WORLD.all('thing')){const s=t.shop&&WORLD.get(t.shop);if(s)t.owner=s.owner;if(t.owner0===undefined)t.owner0=t.owner}
- try{WORLD.load(JSON.parse(localStorage.getItem(townSaveKey)||'null'))}catch(e){}for(const t of WORLD.all('thing'))if(t.held)hideThing(t);restoreThings()}
-function saveWorld(){if(resetting||!WORLD.dirty)return;try{localStorage.setItem(townSaveKey,JSON.stringify(WORLD.save()))}catch(e){}}
+ try{const snapshot=JSON.parse(localStorage.getItem(townSaveKey)||'null');if(WORLD.load(snapshot))savedStreet=snapshot.street}catch(e){}for(const t of WORLD.all('thing'))if(t.held)hideThing(t);restoreThings()}
+function saveWorld(){if(resetting||!WORLD.dirty)return;try{localStorage.setItem(townSaveKey,JSON.stringify({...WORLD.save(),street:street?.save()}))}catch(e){}}
 const where=()=>{WORLD.now=S.doy*1440+S.min;for(const n of NPC){const p=ent(n);if(p){p.at[0]=n.x;p.at[1]=n.y;p.at[2]=n.z}}YOU.at=[ME.x,ME.y,ME.z]};
 // can this person see it: awake and about, not deep in prayer, no house in the way
 const clearLine=(a,b)=>{const L=Math.hypot(b[0]-a[0],b[2]-a[2]),k=Math.min(40,Math.ceil(L/2));for(let i=1;i<k;i++){const t=i/k,x=mix(a[0],b[0],t),z=mix(a[2],b[2],t),y=mix(a[1]+1.6,b[1]+1.6,t);if(gH(x,z)>y+.3)return false;for(const h of COL.get(Math.floor(x/10)+','+Math.floor(z/10))||[]){if(h.r||h.off||y<h.y0||y>h.y1&&y>gH(x,z)+7)continue;const dx=x-h.x,dz=z-h.z;if(Math.abs(h.c*dx-h.s*dz)<h.hx&&Math.abs(h.s*dx+h.c*dz)<h.hz)return false}}return true};

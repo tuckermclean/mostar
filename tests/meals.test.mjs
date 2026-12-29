@@ -78,3 +78,18 @@ test('repeating a greeting on the same day does not build unlimited trust',()=>{
  w.now+=1440;w.greet(friend,you);
  assert.equal(w.bond(friend,you),.12);
 });
+
+test('a sale removes one available batch and a sold-out order never charges the player',()=>{
+ const {m,stall,you,seller}=scene();
+ let batches=1;
+ stall.available=()=>batches>0;
+ stall.release=()=>batches--;
+ assert.ok(!m.order(you,stall,'voce',false));
+ assert.equal(batches,1);
+ assert.ok(m.order(you,stall,'somun',false));
+ assert.equal(batches,0);
+ assert.ok(!m.order(you,stall,'somun',true));
+ assert.equal(you.purse,95);
+ assert.equal(seller.purse,105);
+ assert.equal(you.sv.pack,undefined);
+});

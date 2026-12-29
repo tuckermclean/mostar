@@ -12,6 +12,7 @@ function atlasRelations(records,groups,home,now,w){
   add(a,b,out);add(b,a,back);
  }
  const you=w.get('you');
+ for(const {id,e} of groups.animal||[])for(const other of e.familiar)edge(id,other,'recognises','recognised by');
  for(const {id,e} of groups.person){
   if(e===you)continue;
   if(e.faces?.you)edge(id,'you',w.waryOf(e,you)?'wary of':'recognises',w.waryOf(e,you)?'wary of you':'knows your face');
@@ -63,7 +64,7 @@ function atlasRelations(records,groups,home,now,w){
   edge(id,e.shop,'from','goods');
  }
  for(const r of groups.place)if(!r.e.line){
-  for(const other of [...groups.home,...groups.shop,...groups.person]){
+  for(const other of [...groups.home,...groups.shop,...groups.person,...(groups.animal||[])]){
    if(other.at&&Math.hypot(r.at[0]-other.at[0],r.at[2]-other.at[2])<=r.e.radius)
     edge(r.id,other.id,'nearby','near');
   }
@@ -78,6 +79,7 @@ function atlasNetwork({records,groups,home,now,w,nearby,attr,text,single}){
  let focus,links,filtered,offset=0,size=0,zoom=1,dx=0,dy=0,drag;
  const icons={
   person:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21a8 7 0 0 1 16 0',
+  animal:'M8 12q4-5 8 0l4 6q0 5-8 2-8 3-8-2ZM4 7a2 2 0 1 0 0 4 2 2 0 0 0 0-4M20 7a2 2 0 1 0 0 4 2 2 0 0 0 0-4M9 2v4M15 2v4',
   dish:'M2 12h20c-1 5-5 8-10 8S3 17 2 12Zm6 10h8M7 9c-3-3 3-4 0-6m5 6c-3-3 3-4 0-6m5 6c-3-3 3-4 0-6',
   home:'M2 11 12 3l10 8M5 9v12h14V9M10 21v-7h4v7',
   shop:'M3 10 5 4h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0ZM5 13v7h14v-7M9 10l1-6m5 6-1-6',
@@ -99,7 +101,7 @@ function atlasNetwork({records,groups,home,now,w,nearby,attr,text,single}){
   // A fresh player has few relationships. Mark spatial context explicitly.
   if(focus.at&&(id==='you'||edges.size<3)){
    const near=nearby(focus.at,id).filter(q=>q.d<=35);
-   for(const kind of ['person','shop','thing','place','home','person','thing','person']){
+   for(const kind of ['person','shop','thing','place','home','animal','person','thing','person']){
     const hit=near.find(({r})=>r.kind===kind&&!edges.has(r.id));
     if(hit)edges.set(hit.r.id,new Set(['nearby']));
    }

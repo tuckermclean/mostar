@@ -21,10 +21,10 @@ function ownThings(){const people=WORLD.all('person'),hd=(x,z,f)=>{let b=null,bd
  const add=(id,type,x,z,o,price,why,X={})=>{const t=WORLD.add({kind:'thing',id,type,at:[x,gH(x,z),z],size:1,owner:o.id,price,why,...X});return t};
  BIKES.forEach((b,i)=>{const o=hd(b.x,b.z,p=>p.age>12&&p.age<66&&p.job!='mil');o.wheels='bike/'+i;const t=add('bike/'+i,'bicikl',b.x,b.z,o,Math.round((700+800*h2(i,3))/50)*50,'parked near home');t.home=[b.x,b.z,b.yaw];const R={...b,id:t.id,i,v:0,t};RIDE.push(R)});bikeReady();
  CARS.forEach((c,i)=>{c.id='car/'+i;if(c.drive){const p=WORLD.add(makePerson(WORLD,'road/'+i,['worker','coat','lad'][i%3],'towns',{job:['taksi','voza','taksi'][i%3],fam:'abc'[i%3]}));p.type='worker';p.at=[0,0,0];p.at_wheel=c.id;c.t=add(c.id,'auto',c.x,c.z,p,48000,'on the road')}else{const o=hd(c.x,c.z,p=>p.age>24&&p.age<70);o.wheels=c.id;c.t=add(c.id,'auto',c.x,c.z,o,Math.round(26+30*h2(i,9))*1000,'parked by the house');c.t.home=[c.x,c.z,c.yaw]}});
- // furniture of the street: cafés own their tables, the town owns the benches and lamps, cats own themselves but eat somewhere
+ // furniture of the street: cafés own their tables, the town owns the benches and lamps
  const caf=SHOPS.filter(s=>s.e.type=='cafe');const near=(x,z,L,f)=>L.slice().sort((a,b)=>Math.hypot(f(a)[0]-x,f(a)[1]-z)-Math.hypot(f(b)[0]-x,f(b)[1]-z))[0];const seen=new Set();for(const p of PL.cafe){if(seen.has(p.tb))continue;seen.add(p.tb);const s=near(p.x,p.z,caf,q=>[q.h.x,q.h.z]);add('table/'+p.tb,'sto',p.x,p.z,{id:s.e.owner},380,'the café’s, for guests')}
  WORLD.add({kind:'body',id:'opstina',name:'Općina Mostar'});PL.bench.forEach((p,i)=>i%2||add('bench/'+i/2,'klupa',p.x,p.z,{id:'opstina'},600,'put there by the town'));LAMPS.forEach((l,i)=>add('lamp/'+i,'lampa',l.x,l.z,{id:'opstina'},2200,'lights the street'));KIOSKS.forEach((k,i)=>add('kiosk/'+i,'trafika',k.x,k.z,{id:k.who},90000,'papers and cigarettes'));
- [[-29.4,-3],[36.2,-60.5],[33.6,-113.1],[-87.4,68],[-45.7,13.2]].forEach(([x,z],i)=>add('cat/'+i,'mačka',x,z,hd(x,z,p=>p.fem),0,'fed at this door'));add('boat/0','čamac',-24.6,24,{id:DIV.id},3200,'the divers’ rescue boat')}
+ add('boat/0','čamac',-24.6,24,{id:DIV.id},3200,'the divers’ rescue boat')}
 /* taking, and what follows */
 const own=t=>WORLD.get(t.owner),mineNow=t=>t.owner=='you'||t.lent&&t.lent.to=='you'&&WORLD.now<t.lent.till,full=p=>p?(p.sur?p.name+' '+p.sur:p.name):'someone';
 function takeThing(t,o){where();const e=WORLD.take(YOU,t,[ME.x,ME.y,ME.z],o);if(!e)return;react(t,e);saveWorld()}
