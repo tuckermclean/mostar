@@ -12,6 +12,27 @@ then open http://localhost:8000. Three.js 0.169 loads from jsDelivr. PCs start o
 
 If the streets are invisible, try http://localhost:8000/?ground=simple to force the reduced terrain material. The game also tries this automatically on terrain shader link failure.
 
+## Explore the town
+
+Open **Settings → World atlas** or press **O**. The game pauses while the atlas is open. Browse the map, nearby people, homes, shops, streets, landmarks, things and recent events. Each page links to related records. Expand **Record data** for the underlying fields and location.
+
+Try searching for `osman hadzic`. Pick the café keeper on Bridge lane, follow his bicycle to its recent history, then follow an event back to its witnesses. **Your record** shows who remembers your face. The atlas gives you a view of the whole simulation, including things your character hasn't learned. It rebuilds when opened and shows only events the town still retains.
+
+**Settings → Reset game** asks for confirmation before erasing the local town save and reloading. Cancel or press Escape to keep playing. A reset affects tabs sharing that save in this browser. Custom recordings stay on the device.
+
+## Publish to GitHub Pages
+
+Choose **GitHub Actions** under **Settings → Pages** in the repository. Pull requests to `main` test and build the site. A push to `main` or a manual run on `main` deploys it. The published game includes a local copy of Three.js and uses relative asset paths.
+
+To reproduce the Pages build and run its browser test from the repository root, use Node 24 and Python with Playwright and Chromium installed.
+
+    npm ci
+    npm test
+    npm run site
+    python3 tests/atlas.py
+
+The browser test serves `dist/` under `/mostar/` on a temporary local server. Use the `CHROMIUM` environment variable to select a specific browser executable. It skips GPU draw calls and checks navigation, event history, cancellation, storage errors and reset.
+
 ## What's where
 
 | Path | What it is |

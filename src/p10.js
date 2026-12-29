@@ -127,7 +127,31 @@ function clockUI(){const el=$('cp');const q=prayers(S.doy),bj=bajramOf(S.doy);el
  SPD.forEach(([v,l])=>{const b=document.createElement('button');b.textContent=l;b.setAttribute('aria-pressed',S.speed==v);b.onclick=()=>{setSpeed(v);clockUI();sync()};$('cp1').appendChild(b)});
  const go=(l,f)=>{const b=document.createElement('button');b.textContent=l;b.onclick=()=>{f();$('cp').classList.remove('on')};$('cp2').appendChild(b)};const nz=nextEz();{const d=document.createElement('div');d.className='ppl';d.innerHTML=peopleNote();$('cp').appendChild(d)}
  go(`Next ezan: ${nz[1].name.toLowerCase()}, ${fmt(nz[1].ez)}`,()=>jumpTo(nz[0],nz[1].ez-.12));go('Next Džuma',()=>{const[d,e]=nextDay(e=>e.k=='dzuma');jumpTo(d,e.ez-.12)});go('Next Bajram',()=>{const[d,e]=nextDay(e=>e.k=='bajram');jumpTo(d,e.pr-13)});go('A Ramazan evening',()=>{const d=ramazan(S.doy)?S.doy%365+1:224,e=prayers(d).find(e=>e.k=='aksam');jumpTo(d,e.ez-1)});go('Summer afternoon',()=>jumpTo(196,16*60+30))}
+function restartTown(){
+ resetting=true;
+ location.reload();
+}
 function ui(){
+ initAtlas();
+ const reset=$('resetPrompt');
+ $('resetGame').onclick=()=>{
+  $('resetError').hidden=true;
+  reset.showModal();
+ };
+ $('cancelReset').onclick=()=>reset.close();
+ $('confirmReset').onclick=()=>{
+  try{localStorage.removeItem(townSaveKey)}
+  catch{
+   $('resetError').textContent='Could not erase the save. Check your browser’s storage permissions.';
+   $('resetError').hidden=false;
+   return;
+  }
+  restartTown();
+ };
+ // Stop other tabs from writing the old town back after a reset.
+ addEventListener('storage',e=>{
+  if(e.key===townSaveKey&&e.newValue===null&&e.storageArea===localStorage)restartTown();
+ });
  $('clock').onclick=()=>{const o=$('cp').classList.toggle('on');if(o)clockUI();panel(0)};
  for(const n of['ezan','sabah','tekbiri'])$('f_'+n).onchange=async e=>{const f=e.target.files[0];if(!f)return;audio();try{const b=await f.arrayBuffer();USERV[n]=await AC.decodeAudioData(b.slice(0));$('u_'+n).textContent=f.name.slice(0,26);idb('put',n,b).catch(()=>{})}catch(_){$('u_'+n).textContent='could not read that file'}};
  chips('cSpeed',SPD,()=>S.speed,setSpeed);
@@ -136,7 +160,7 @@ function ui(){
  $('iTime').oninput=e=>{S.min=+e.target.value;envT=0;sync()};$('iDate').oninput=e=>{S.doy=+e.target.value;envT=0;sync()};
  $('menuB').onclick=()=>panel(!$('panel').classList.contains('on'));$('close').onclick=()=>panel(0);
  $('aRun').onclick=()=>{inp.run=!inp.run;$('aRun').setAttribute('aria-pressed',inp.run)};$('aJump').onclick=()=>ME.car?leaveCar():jump();$('aTalk').onclick=()=>closest()?talk():doActN(0);$('aPhoto').onclick=()=>document.body.classList.add('photo');
- addEventListener('keydown',e=>{if(e.target.tagName=='INPUT'||!started)return;inp.k[e.code]=1;if(e.code=='Space'){ME.car?0:jump();e.preventDefault()}if(e.repeat)return;if(JP.st){if(e.code=='KeyF')leap('noge');if(e.code=='KeyS'||e.code=='Backspace')stepBack();return}if(e.code=='KeyE'||e.code=='Digit1')doActN(0);if(e.code=='KeyF'||e.code=='Digit2')doActN(1);if(e.code=='KeyG'||e.code=='Digit3')doActN(2);if(e.code=='KeyT')$('clock').click();if(e.code=='KeyP')document.body.classList.toggle('photo');if(e.code=='KeyM')panel(!$('panel').classList.contains('on'));if(e.code=='Escape'){panel(0);$('cp').classList.remove('on')}});
+ addEventListener('keydown',e=>{if(reset.open||$('atlas').open||e.target.tagName=='INPUT'||!started)return;if(e.code=='KeyO'&&!e.repeat){$('openAtlas').click();return}inp.k[e.code]=1;if(e.code=='Space'){ME.car?0:jump();e.preventDefault()}if(e.repeat)return;if(JP.st){if(e.code=='KeyF')leap('noge');if(e.code=='KeyS'||e.code=='Backspace')stepBack();return}if(e.code=='KeyE'||e.code=='Digit1')doActN(0);if(e.code=='KeyF'||e.code=='Digit2')doActN(1);if(e.code=='KeyG'||e.code=='Digit3')doActN(2);if(e.code=='KeyT')$('clock').click();if(e.code=='KeyP')document.body.classList.toggle('photo');if(e.code=='KeyM')panel(!$('panel').classList.contains('on'));if(e.code=='Escape'){panel(0);$('cp').classList.remove('on')}});
  addEventListener('keyup',e=>{inp.k[e.code]=0});addEventListener('blur',()=>{inp.k={}});
  // touch: left half steers, the rest looks; mouse: drag, or click for pointer lock
  const v=$('view'),st=$('stick'),kn=$('knob');let sid=null,lid=null,sx,sy,lx,ly,mv=0;
@@ -191,7 +215,7 @@ function pace(ms){if(ms>400)return;const p=PACE;if(p.wait-->0)return;const px=()
  if(ms>41){p.good=0;if(p.did=='px'&&ms>p.prev*.93){dyn=Math.min(1,dyn/.85);p.no=1;p.did='';sizeAll();p.wait=1}
   if(load<3){load++;p.did='load'}else if(!p.no&&px()*.85>=MINPX()){p.prev=ms;p.did='px';dyn*=.85;sizeAll()}else if(qName!='Low'){const l=load;setQ(qName=='High'?'Medium':'Low');load=l;p.no=0;p.did=''}p.wait=2}
  else if(ms<24&&++p.good>8&&dyn<1&&p.did!='px'){dyn=Math.min(1,dyn/.85);sizeAll();p.good=-40;p.wait=2}else if(p.did=='px')p.did=''}
-function loop(now){if(!loop.stop)requestAnimationFrame(loop);const raw=(now-last)/1000;last=now;if(document.hidden)return;const dt=Math.min(.06,Math.max(.001,raw));tick(dt);draw(started?ME:{y:0});
+function loop(now){if(!loop.stop)requestAnimationFrame(loop);const raw=(now-last)/1000;last=now;if(document.hidden||resetting||$('resetPrompt').open||$('atlas').open)return;const dt=Math.min(.06,Math.max(.001,raw));tick(dt);draw(started?ME:{y:0});
  acc+=raw;if(++nf==45){const ms=acc/45*1000;$('oFps').textContent=Math.round(1000/ms)+' fps';acc=0;nf=0;pace(ms)}}
 const BAR=(p,t)=>{document.querySelector('#bar i').style.width=p*100+'%';$('go').textContent=t;return new Promise(r=>setTimeout(r,16))};
 async function boot(saved){
