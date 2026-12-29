@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "build": "sh build.sh",
+    "site": "npm run build && node tools/site.mjs",
     "test": "node tests/world.test.mjs && node --test tests/pursuit.test.mjs tests/recognition.test.mjs"
   },
   "dependencies": {
