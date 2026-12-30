@@ -18,7 +18,13 @@ At the West gate, choose **Buy food · Bread stand**. The café shutters are sti
 
 Orange dots on the compass mark nearby food. Tap the clock or press **T** to check your purse, appetite and nearest counter. **Eat** works immediately. **Pack** saves one portion for later. Eat it from the clock panel or talk to a resident, ask **Have you eaten?** and offer to split it. Someone who is full, fasting or wary can say no. A neighbour you fed may offer to pay for two the next time you talk near a counter when they're hungry again.
 
-Food prices, the self-service stands and the rules for hospitality are gameplay choices. Stands have unlimited stock. A portion represents one purchase, with no spoilage timer.
+Food prices, the self-service stands and the rules for hospitality are gameplay choices. Somun, sirnica and ćevapi have daily stock shared with the neighbourhood. Other dishes are unlimited. A portion represents one purchase, with no spoilage timer.
+
+## Who else is on Bridge lane?
+
+Start at **West gate** and look towards the arch. On a fresh morning you can see a ginger cat and pigeons among the pedestrians. They move on their own. Search **Animals** in the World atlas for `mačka` or `golub` (also `cat` or `pigeon`). Open **Record** for hunger, the last decision and familiar individuals. The network links animals to the people they recognise.
+
+The [Bridge lane experiment](experiments/lane/README.md) and the game call the same decision engine. The game puts six cats and 24 pigeons on the actual streets. Local residents can spend money, eat, share and leave scraps. Try eating a somun near the birds. They can notice crumbs, weigh danger and remember where they found them. A visit or a gift is never guaranteed.
 
 ## Explore the town
 
@@ -82,3 +88,5 @@ People, goods and events are entities: see [ENTITIES.md](ENTITIES.md). `npm test
 ## The living town
 
 `src/town.js` gives everyone an address and a day; `src/law.js` handles owning, taking, riding, work, rent and food. See `ENTITIES.md`. Surnames, addresses, wages, rent and prices are invented and need a check by someone from Mostar.
+
+See [Bridge lane](experiments/lane/README.md) for the headless neighbourhood experiment, matched results and replay instructions.

@@ -142,7 +142,10 @@ def check(page):
     assert 'Bread stand' in page.inner_text(stall)
     click(stall)
     assert 'Self-service' in page.inner_text('#foodMenu')
+    stock = '() => __m.street.engine.sources.reduce((n,s)=>n+s.stock,0)'
+    before = ev(stock)
     click('#foodChoices div:has-text("Sirnica") button:has-text("Pack")')
+    assert ev(stock) == before-10
     assert ev("__m.YOU.purse===285 && __m.YOU.sv.pack==='sirnica'")
     assert ev("__m.WORLD.log.at(-1).data.dish==='Sirnica'")
     # Bring a resident into talking range of the player and use conversation actions.
@@ -172,6 +175,38 @@ def check(page):
     click('#recordTab')
     assert 'Bridge lane 2' in page.inner_text('#atlasContent')
     click('#atlasClose')
+    # No second crowd. Visible bodies, decisions, atlas and save refer to the same IDs.
+    assert ev("""() => {
+      const m=__m,s=m.street,animals=m.WORLD.all('animal');
+      return animals.filter(a=>a.type==='cat').length===6 &&
+        animals.filter(a=>a.type==='pigeon').length===24 &&
+        s.entities.length===m.NPC.length+30 &&
+        s.bodies.every(b=>m.WORLD.get(b.e.id)===b.e&&b.e.hunger===s.engine.agents[b.id].needs[0]) &&
+        s.engine.sites.some(x=>x.loose.some(Boolean));
+    }""")
+    page.keyboard.press('o')
+    click('#atlasBrowse')
+    page.fill('#atlasSearch','macka')
+    click('#atlasList [data-ref="cat/0"]')
+    click('#recordTab')
+    assert 'Hunger' in page.inner_text('#atlasContent')
+    click('#atlasBrowse')
+    page.fill('#atlasSearch','pigeon')
+    click('#atlasList [data-ref="pigeon/0"]')
+    assert 'Golub' in page.inner_text('#atlas')
+    click('#atlasClose')
+    state = ev("""() => {
+      const m=__m,s=m.street;
+      const b=s.bodies.find(b=>b.trip),start=b.e.at.slice();
+      for(let i=0;i<40;i++)m.tick(.05);
+      if(!b.e.at.some((v,i)=>v!==start[i]))throw Error('Body did not move');
+      m.WORLD.dirty=1;m.saveWorld();
+      return s.save();
+    }""")
+    page.reload(wait_until='domcontentloaded', timeout=60000)
+    page.wait_for_function('!!window.__m', timeout=180000)
+    assert ev('__m.street.save()') == state
+    print('Verified living animals, movement, meal residue, atlas and reload')
     assert not errors, errors
     print('Bought breakfast at spawn, shared it in conversation and found the link in the atlas')
 

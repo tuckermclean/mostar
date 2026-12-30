@@ -701,6 +701,389 @@ function tellMemory(w,p,m,you='you'){const e=w.event(m.e);if(!e)return null;cons
  if(e.verb=='drove_at'&&mine)return['Polako s tim autom! Ovdje se živi.','Slow down in that car! People live here.'];
  if(e.verb=='swam'&&mine)return['Mokri se ne sjeda na moju stolicu.','No sitting on my chair while you’re wet.'];
  return null}
+// The batch runner and the street both advance this engine one decision at a time.
+// Scenario profiles describe capabilities. Labels never enter a bid.
+const Neighbourhood=(()=>{
+function routes(data,level){
+ const n=data.sites.length, adj=Array.from({length:n},()=>[]);
+ for(const [a,b,k=0] of data.edges)if(level>=k){adj[a].push(b);adj[b].push(a)}
+ const next=[],dist=[];
+ for(let i=0;i<n;i++){
+  const row=dist[i]=Array(n).fill(Infinity),via=next[i]=[],queue=[i];
+  row[i]=0;
+  for(const x of queue)for(const y of adj[x])if(row[y]===Infinity){
+   row[y]=row[x]+1;via[y]=x===i?y:via[x];queue.push(y);
+  }
+ }
+ return {adj,dist,next};
+}
+
+// Draws keyed to agent, tick and option keep counterfactuals aligned after divergence.
+function noise(t,a,b){
+ let x=Math.imul(t+1,0x9e3779b1)^Math.imul(a+1,0x85ebca6b)^Math.imul(b+1,0xc2b2ae35);
+ x=Math.imul(x^(x>>>16),0x7feb352d);x=Math.imul(x^(x>>>15),0x846ca68b);
+ return ((x^(x>>>16))>>>0)/4294967296;
+}
+function expectation(a,site,need,others,recognise){
+ let v=need*a.map[site];
+ if(recognise)for(const b of others)v=Math.max(v,need*a.ties[b.id]);
+ return v;
+}
+
+function create(data,seed,cfg={},record=null){
+ const w=cfg.world??makeWorld(seed),level=cfg.level??7,learn=level>=3,recognise=level>=5&&!cfg.noTies;
+ const count=data.needs.length,goods=data.resources,plans=new Map(),agents=[];
+ const sites=data.sites.map((_,i)=>({i,here:[],loose:goods.map(()=>0),sources:[],danger:0}));
+ const sources=data.sources.map((s,i)=>{
+  const obj={...s,i,stock:0,active:false};sites[s.site].sources.push(obj);return obj;
+ });
+ const total=data.profiles.reduce((sum,p)=>sum+p.count,0);
+ data.profiles.forEach((p,group)=>{
+  if(!plans.has(p.mobility))plans.set(p.mobility,routes(data,p.mobility));
+  for(let j=0;j<p.count;j++){
+   const id=agents.length,r=w.rng('agent/'+id),site=p.homes[j%p.homes.length];
+   const a={id,kind:'agent',group,p,site,purse:p.money,route:plans.get(p.mobility),
+    duty:sources.find(s=>s.owner===id),needs:p.rate.map(()=>15+r()*45),
+    rate:p.rate.map(v=>v*(.85+.3*r())),give:p.give*(.25+.75*r()),
+    carry:goods.map(()=>0),load:0,mem:data.needs.map(()=>new Float64Array(sites.length)),
+    ties:new Float64Array(total),givers:new Map(),travel:0,relief:0,helped:new Set(),departed:-2,previous:-1};
+   if(id===cfg.subject&&cfg.generosity!==undefined)a.give=cfg.generosity;
+   agents.push(a);sites[site].here.push(a);
+  }
+ });
+ const money=()=>agents.reduce((sum,a)=>sum+a.purse,0);
+ let initial=money();
+ const supplied=goods.map(()=>0),consumed=goods.map(()=>0),discarded=goods.map(()=>0);
+ const pairs=new Set(),days=[],probe=[];
+ const order=agents.slice(),N=agents.length;
+ const fresh=()=>({moved:0,gained:0,lack:0,exposed:0,atRisk:0,gifts:0,repeat:0,subject:0,
+   tips:0,takes:0,sales:0,waste:0,supply:0,spent:0,approach:0,reversed:0,
+   groups:data.profiles.map(()=>({moved:0,gained:0,lack:0,got:0,missing:0})),
+   relieved:data.needs.map(()=>0),unmet:data.needs.map(()=>0)});
+ let tick,day,hour,m,signal=0;
+ function move(a,to){
+  const from=sites[a.site],dest=sites[to];
+  if(a.route.dist[a.site][to]!==1)throw Error('invalid move');
+  from.here.splice(from.here.indexOf(a),1);dest.here.push(a);
+  from.danger-=a.p.signal;dest.danger+=a.p.signal;
+  if(a.departed===tick-1&&a.previous===to)m.reversed++;
+  a.previous=a.site;a.departed=tick;
+  m.moved++;m.groups[a.group].moved++;a.travel++;a.site=to;
+ }
+ for(const a of agents)sites[a.site].danger+=a.p.signal;
+ function effect(a,k,q){
+  const g=goods[k],d=g.need,amount=Math.min(a.needs[d],a.p.gain[k]*q);
+  if(!(amount>0&&q>0))throw Error('invalid relief');
+  a.needs[d]-=amount;a.relief+=amount;m.gained+=amount;
+  m.groups[a.group].gained+=amount;m.relieved[d]+=amount;consumed[k]+=q;
+  return amount;
+ }
+ function balance(){
+  if(money()!==initial||agents.some(a=>a.purse<0||!Number.isSafeInteger(a.purse)))throw Error('cash drift');
+  const remaining=goods.map(()=>0);
+  function check(k,n){
+   if(!Number.isSafeInteger(n)||n<0)throw Error('invalid stock');remaining[k]+=n;
+  }
+  for(const s of sources)check(s.resource,s.stock);
+  for(const site of sites)site.loose.forEach((v,k)=>check(k,v));
+  for(const a of agents){
+   if(a.load!==a.carry.reduce((x,y)=>x+y,0)||a.load>a.p.capacity)throw Error('invalid inventory');
+   if(!a.needs.every(x=>x>=0&&x<=100))throw Error('invalid state');
+   a.carry.forEach((v,k)=>check(k,v));
+  }
+  for(let k=0;k<goods.length;k++)
+   if(supplied[k]!==remaining[k]+consumed[k]+discarded[k])throw Error('balance '+k);
+  return remaining;
+ }
+ function expire(k,v){discarded[k]+=v;m.waste+=v}
+ function dawn(){
+  for(const a of agents){a.load=0;a.carry.forEach((v,k)=>{expire(k,v);a.carry[k]=0})}
+  for(const s of sites)s.loose.forEach((v,k)=>{expire(k,v);s.loose[k]=0});
+  for(const s of sources){
+   expire(s.resource,s.stock);
+   s.stock=Math.round(s.daily*(cfg.supply??1));supplied[s.resource]+=s.stock;m.supply+=s.stock;
+  }
+ }
+ function turn(a){
+  const p=a.p,origin=a.site,here=sites[origin],links=a.route.adj[origin],base=tick+seed*100003;
+  const duty=a.duty?.active?a.duty:null;
+  const risk=p.risk*signal,pressure=Math.max(...a.needs)/100;
+  let best=-Infinity,verb,who,k,q,via,second=-Infinity,alt,tag,slot=0;
+  function bid(u,action,target=null,kind=null,units=0,to=origin,why=''){
+   const draw=noise(base,a.id,++slot);
+   const score=level===1?draw:u+.035*draw;
+   if(score>best){
+    second=best;alt=verb;best=score;verb=action;who=target;k=kind;q=units;via=to;tag=why;
+   }else if(score>second){second=score;alt=action}
+  }
+  const danger=risk*(here.danger-p.signal);
+  let remain=.09;
+  if(cfg.consistent)for(let d=0;d<count;d++){
+   const local=expectation({map:a.mem[d],ties:a.ties},origin,a.needs[d]/100,here.here,recognise);
+   remain=Math.max(remain,local-.12);
+  }
+  bid(remain-danger,'stay',null,null,0,origin,remain>.09?'expectation':'');
+  // Observation is local. Remember the availability, not an oracle for future stock.
+  function inspect(place,local){
+   const site=sites[place];
+   let potential=0;
+   if(learn&&local)for(const row of a.mem)row[place]*=.52;
+   for(let i=0;i<goods.length;i++){
+    const g=goods[i],d=g.need,y=p.gain[i],need=a.needs[d];
+    if(!y||need<1)continue;
+    const weight=need/100;
+    if(local&&a.carry[i]){
+     const used=Math.min(p.portion,a.carry[i],Math.ceil(need/y));
+     const loss=Math.min(used-1,g.loss);
+     bid(weight+.2*Math.min(1,(used-loss)*y/need)-danger,'use',null,i,used);
+    }
+    if(site.loose[i]){
+     const units=Math.min(p.portion,site.loose[i],Math.ceil(need/y));
+     if(learn)a.mem[d][place]=1;
+     if(local)bid(weight+.16-danger,'collect',null,i,units);
+     potential=Math.max(potential,weight+.09);
+    }
+   }
+   for(const s of site.sources){
+    const i=s.resource,g=goods[i],d=g.need;
+    if(!s.active||(s.owner!=null&&!site.here.includes(agents[s.owner]))||!s.stock||!p.gain[i]||a.carry[i]||a.load>=p.capacity)continue;
+    const owned=s.owner===a.id||s.owner==null;
+    const price=owned?0:s.price;
+    if(!owned&&!p.access)continue;
+    const units=Math.min(s.stock,g.batch,p.capacity-a.load);
+    if(units<g.batch&&price)continue;
+    const need=a.needs[d]/100;
+    if(price<=a.purse){
+     if(learn)a.mem[d][place]=.87;
+     const appeal=need-.10-price*.008;
+     if(local)bid(appeal-danger,'acquire',s,i,units);
+     potential=Math.max(potential,appeal);
+    }
+    // Only physically accessible stock is a candidate. Taking risks a confrontation.
+    if(!owned&&price>0&&local){
+     const cost=.24+.03*Math.min(6,site.here.length)+(level>=6?p.property:0);
+     bid(need-cost-danger,'take',s,i,units);
+    }
+   }
+   return potential;
+  }
+  inspect(origin,true);
+  if(level>=6&&a.give&&a.load){
+   for(const b of here.here)if(a!==b){
+    for(let i=0;i<goods.length;i++)if(a.carry[i]&&b.p.gain[i]){
+     const d=goods[i].need;
+     // Others' state is only observed as a coarse signal.
+     const distress=Math.floor(b.needs[d]/25)/4;
+     if(distress<.5)continue;
+     const amount=Math.min(a.carry[i],b.p.portion,Math.ceil(25/b.p.gain[i]));
+     const cost=.07+amount/a.load*a.needs[d]/100;
+     bid(a.give*distress-cost-danger,'give',b,i,amount);
+    }
+   }
+  }
+  // Only observed neighbours, decaying maps and identified individuals can attract a move.
+  if(!a.fixed&&(!duty||origin!==duty.site)){
+   for(const to of links){
+    const site=sites[to];
+    if(duty&&a.route.next[origin][duty.site]!==to)continue;
+    const seen=inspect(to,false);
+    let expected=0,reason='explore';
+    for(let d=0;d<count;d++){
+     const need=a.needs[d]/100;
+     const known=expectation({map:a.mem[d],ties:a.ties},to,need,site.here,recognise);
+     if(known>expected){
+      expected=known;reason=known>need*a.mem[d][to]?'familiar':'memory';
+     }
+    }
+    const curiosity=.015+noise(base,a.id,1000+to)*.12+.04*pressure;
+    let value=Math.max(seen-.07,expected-.12,curiosity);
+    if(value===curiosity)reason='explore';else if(value===seen-.07)reason='visible';
+    if(duty){value=5;reason='duty'}
+    bid(value-risk*site.danger,'move',null,null,0,to,reason);
+   }
+   if(learn&&!duty){
+    for(let d=0;d<count;d++){
+     const row=a.mem[d];
+     for(let j=0;j<row.length;j++){
+      if(row[j]<.16)continue;
+      const hops=a.route.dist[origin][j],step=a.route.next[origin][j];
+      if(hops<=1||!Number.isFinite(hops))continue;
+      bid(row[j]*a.needs[d]/100-.09*hops-risk*sites[step].danger,'move',null,null,0,step,'memory');
+     }
+    }
+   }
+  }
+  let relieved=0,lead=null;
+  if(tag==='familiar'){
+   // Attribute a choice to the strongest cue at decision time, before anyone moves.
+   for(const b of sites[via].here)if(lead===null||a.ties[b.id]>a.ties[lead])lead=b.id;
+  }
+  if(verb==='move'){
+   move(a,via);
+   // A physical body is unavailable for exchanges until it arrives.
+   if(frame?.travel){sites[via].here.pop();sites[via].danger-=p.signal}
+   if(tag==='familiar')m.approach++;
+  }else if(verb==='use'){
+   a.carry[k]-=q;a.load-=q;
+   const g=goods[k],loss=Math.min(q-1,g.loss);
+   if(loss){
+    here.loose[g.residue]+=loss;
+    supplied[k]-=loss;supplied[g.residue]+=loss;
+   }
+   relieved=effect(a,k,q-loss);
+  }else if(verb==='collect'){
+   here.loose[k]-=q;relieved=effect(a,k,q);
+  }else if(verb==='give'){
+   a.carry[k]-=q;a.load-=q;
+   relieved=effect(who,k,q);
+   const pair=a.id*N+who.id;
+   if(pairs.has(pair))m.repeat++;
+   pairs.add(pair);m.gifts++;a.helped.add(who.id);
+   if(a.id===cfg.subject)m.subject++;
+   m.groups[who.group].got++;
+   who.givers.set(a.id,[origin,goods[k].need]);
+   if(who.pending===a.id)who.pending=null;
+   if(recognise)who.ties[a.id]=Math.min(1.5,who.ties[a.id]+.8);
+   if(learn)who.mem[goods[k].need][origin]=1;
+  }else if(verb==='acquire'||verb==='take'){
+   if(verb==='take')m.takes++;
+   else if(who.owner!=null&&who.owner!==a.id&&who.price){
+    if(!w.pay(a,agents[who.owner],who.price))throw Error('payment');
+    m.sales++;m.spent+=who.price;
+    if(recognise)a.ties[who.owner]=Math.min(1,a.ties[who.owner]+.18);
+   }
+   who.stock-=q;a.carry[k]+=q;a.load+=q;
+  }
+  if(cfg.feedback){
+   if(a.pending!=null&&!(verb==='acquire'&&who.owner===a.pending))a.ties[a.pending]*=.5;
+   a.pending=lead;
+  }
+  if(record)record({tick,lead,id:a.id,origin,to:via,verb,tag,other:verb==='give'?who.id:who?.owner,
+   k,q,relieved,best,second,alt,needs:[...a.needs],load:a.load,purse:a.purse});
+ }
+ function exchange(){
+  for(const s of sites)for(const b of s.here)if(b.p.communicate)
+   for(const a of s.here)if(a!==b&&a.p.communicate){
+    for(let d=0;d<count;d++)if(b.needs[d]>=50){
+     const row=a.mem[d],dest=b.mem[d];
+     let i=-1;
+     for(let j=0;j<row.length;j++)if(row[j]>.72&&dest[j]<.25&&(i<0||row[j]>row[i]))i=j;
+     if(i>=0){dest[i]=.7*row[i];m.tips++}
+    }
+   }
+ }
+ // A host can supply positions and opening times. Without a host, days
+ // consist of 48 twenty-minute turns and all motion is instantaneous.
+ let cursor=0,frame;
+ function step(host=null){
+  frame=host;
+  tick=cursor++;
+  const nextDay=host?.day??Math.floor(tick/48),newDay=nextDay!==day;
+  day=nextDay;hour=tick%48;
+  const elapsed=host?.elapsed??1;
+  if(newDay){
+   m=fresh();
+   if(!host)days.push(m);
+   dawn();
+  }
+  signal=level<4||cfg.risk==='off'?0:cfg.risk==='pulse'&&(day<5||day>=9)?0:.7;
+  if(!host)w.now=day*1440+300+hour*20;
+  else {
+   for(const s of sites){s.here.length=0;s.danger=0}
+   for(const a of agents){
+    const location=host.place(a);
+    a.fixed=location!=null;
+    if(a.fixed)a.site=location;
+    if(a.site<0)continue;
+    sites[a.site].here.push(a);sites[a.site].danger+=a.p.signal;
+   }
+   // Outside transactions may have occurred since the previous round.
+   initial=money();
+  }
+  for(const s of sources)s.active=host?host.open(s):hour>=s.hours[0]&&hour<s.hours[1];
+  for(const a of agents){
+   for(let d=0;d<count;d++)a.needs[d]=Math.min(100,a.needs[d]+a.rate[d]*elapsed);
+   if(learn&&(host?elapsed>0:hour%4===0)){
+    const decay=host?.decay??.96;
+    for(const row of a.mem)for(let j=0;j<row.length;j++)row[j]*=decay;
+   }
+   if(recognise&&newDay)for(let j=0;j<N;j++)a.ties[j]*=.8;
+  }
+   // Random serial execution prevents two agents claiming the same unit.
+   for(let i=N-1;i;i--){
+    const j=Math.floor(noise(seed,tick,i)*(i+1));
+    const a=order[i];order[i]=order[j];order[j]=a;
+   }
+   for(const a of order)if(a.site>=0)turn(a);
+   if(level>=7)exchange();
+   for(const a of agents){
+    if(a.site<0)continue;
+    if(a.p.risk){m.atRisk++;if(sites[a.site].danger>0)m.exposed++}
+    m.lack+=a.needs[0];m.groups[a.group].lack+=a.needs[0];
+    for(let d=0;d<count;d++)m.unmet[d]+=a.needs[d];
+   }
+  if(host||hour===47)balance();
+ }
+ // Transfers from outside (for example, a portion of a purchased item).
+ function supply(site,k,n,recipient=null){
+  if(!Number.isInteger(n)||n<=0||!goods[k])throw Error('invalid supply');
+  if(recipient){
+   if(recipient.load+n>recipient.p.capacity)return false;
+   recipient.load+=n;recipient.carry[k]+=n;
+  }else sites[site].loose[k]+=n;
+  supplied[k]+=n;
+  return true;
+ }
+ // An external actor can take a batch from exactly the same stock.
+ function withdraw(s,n){
+  if(!Number.isInteger(n)||n<=0||s.stock<n)return false;
+  s.stock-=n;consumed[s.resource]+=n;
+  return true;
+ }
+ function result(){
+ // Separate choice probe. The same two options, held at equal travel cost and risk.
+ for(const a of agents)for(const [id,[site,d]] of a.givers){
+  const familiar=agents[id];
+  const state={map:[a.mem[d][site],0],ties:a.ties};
+  const past=expectation(state,0,1,[],true);
+  probe.push([a.id,id,expectation(state,1,1,[familiar],true)-past,
+   expectation(state,1,1,[familiar],false)-past]);
+ }
+ return {days,probe,distinct:pairs.size,reach:agents[cfg.subject??0].helped.size,
+  final:balance(),supplied,discarded,consumed,initial};
+ }
+ // Only decision state crosses a save boundary. Balances restart with the
+ // restored stock as input. The host owns the clock, bodies and wallets.
+ const sparse=row=>{
+  const out=[];
+  for(let i=0;i<row.length;i++)if(row[i])out.push([i,row[i]]);
+  return out;
+ };
+ function save(){
+  return {cursor,day,order:order.map(a=>a.id),stock:sources.map(s=>s.stock),
+   loose:sites.flatMap(s=>s.loose.some(Boolean)?[[s.i,s.loose.slice()]]:[]),
+   agents:agents.map(a=>[a.site,a.needs.slice(),a.carry.slice(),a.mem.map(sparse),sparse(a.ties),a.pending??null])};
+ }
+ function restore(snapshot){
+  if(cursor||!snapshot||snapshot.agents.length!==N||snapshot.stock.length!==sources.length)return false;
+  cursor=snapshot.cursor;day=snapshot.day;m=fresh();
+  snapshot.order.forEach((id,i)=>order[i]=agents[id]);
+  sources.forEach((s,i)=>{s.stock=snapshot.stock[i];supplied[s.resource]+=s.stock});
+  for(const [i,row] of snapshot.loose)row.forEach((n,k)=>{if(n)supply(i,k,n)});
+  for(const [i,[site,needs,carry,maps,ties,pending]] of snapshot.agents.entries()){
+   const a=agents[i];
+   a.site=site;a.needs=needs.slice();a.pending=pending;
+   carry.forEach((n,k)=>{if(n)supply(null,k,n,a)});
+   maps.forEach((row,d)=>{for(const [j,v] of row)a.mem[d][j]=v});
+   for(const [j,v] of ties)a.ties[j]=v;
+  }
+  return true;
+ }
+ return {step,result,agents,sites,sources,supply,withdraw,save,restore};
+}
+return {create,routes,expectation};
+})();
+const townTraits={"needs":["hunger"],"resources":[{"key":"somun","label":"Somun","need":0,"batch":10,"loss":1,"residue":3},{"key":"sirnica","label":"Sirnica","need":0,"batch":10,"loss":1,"residue":3},{"key":"cevap","label":"Ćevapi","need":0,"batch":10,"loss":1,"residue":4},{"label":"Crumbs","need":0,"batch":1,"loss":0},{"label":"Scraps","need":0,"batch":1,"loss":0}],"profiles":[{"label":"Adult","count":12,"homes":[6,7,8,9],"rate":[3.9],"gain":[7,8,9,0,0],"portion":6,"capacity":12,"money":850,"mobility":0,"risk":0,"signal":0,"give":1,"property":0.95,"access":true,"communicate":true},{"label":"Child","count":4,"homes":[6,7,8,9],"rate":[3.3],"gain":[9,10,10,0,0],"portion":5,"capacity":10,"money":500,"mobility":0,"risk":0,"signal":0,"give":0.6,"property":0.75,"access":true,"communicate":true},{"label":"Cat","count":6,"homes":[3,4,5,10,11,12],"rate":[3.5],"gain":[9,17,26,0,28],"portion":2,"capacity":2,"money":0,"mobility":1,"risk":0,"signal":1,"give":0,"property":0,"access":false,"communicate":false},{"label":"Pigeon","count":24,"homes":[11,12,3,4],"rate":[3],"gain":[34,22,0,36,0],"portion":1,"capacity":1,"money":0,"mobility":2,"risk":1,"signal":0,"give":0,"property":0,"access":false,"communicate":false}]};
 /* The planner has no map, player, timetable of other people or list of future events.
    Providers describe possible outcomes. Only the World can confirm them. */
 function makePursuit(w) {
@@ -1450,8 +1833,6 @@ function streetLife(){const r=rng(62);
  for(let i=0;i<150;i++){const z=-150+r()*290,s=r()<.5?1:-1,x=rc(z)+s*(hw(z)+r()*3.4-1.0);if(Math.abs(z)<4)continue;const R=.25+r()*r()*1.3,y=gH(x,z);B.tilt(x,y+R*.1,z,r()*3,r()*6,r()*3,()=>{const n=6,pr=[];for(let k=0;k<=n;k++){const a=k/n*PI;pr.push([Math.sin(a)*R*(.75+.4*r()),-Math.cos(a)*R*(.6+.3*r())])}pr[0][0]=pr[n][0]=0;B.lathe('rock',0,0,0,pr,7,tint(r,.1),0,2*PI,1)})}
  // stepped edges on the river paths
  for(const s of ST)if(s[0].startsWith('Steps')||s[0].startsWith('Down'))for(let i=0;i<s[3].length-1;i++){const a=s[3][i],b=s[3][i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.floor(L/.55),yaw=Math.atan2(b[0]-a[0],b[1]-a[1]);for(let k=0;k<n;k++){const t=(k+.5)/n,x=mix(a[0],b[0],t),z=mix(a[1],b[1],t);B.at(x,gH(x,z)+.0,z,yaw,()=>B.box('ashlar',(r()-.5)*.1,-.06,0,2.5+r()*.2,.20,.34,tint(r,.08,1.05),'d'))}}
- // cats asleep in the sun
- for(const[x,z,y,c]of[[-29.4,-3,.4,[.5,.3,.14]],[36.2,-60.5,1.2,[.12,.11,.1]],[33.6,-113.1,2,[.7,.66,.6]],[-87.4,68,3,[.42,.38,.33]],[-45.7,13.2,0,[.6,.36,.16]]])G(x,z,y,()=>{B.lathe('cloth',0,.0,0,[[0,0],[.10,.02],[.115,.10],[.085,.20],[.05,.28],[0,.29]],10,c);B.lathe('cloth',0,.26,.05,[[0,0],[.05,.02],[.062,.06],[.045,.11],[0,.125]],10,c);for(const s of[-1,1]){B.lathe('cloth',s*.034,.35,.05,[[.02,0],[0,.045]],5,c);B.lathe('cloth',s*.035,0,.10,[[.02,0],[.018,.14]],5,c)}let p=[0,.02,-.1];for(let i=1;i<6;i++){const q=[Math.sin(i*.5)*.12,.02,-.1-Math.cos(i*.4)*.02-i*.02+.03*i*i*.4];B.rod('cloth',p,q,.017,c,5);p=q}});
 }
 /* ───────── 6. Fig, cypress, vine and grass; the town beyond; birds and smoke ───────── */
 const LEAF=[[],[],[],[],[]]; // broadleaf, geranium, small green, cypress, grass
@@ -1720,8 +2101,8 @@ const ent=n=>WORLD.get(n.id);
 const townSaveKey='mostar78';
 let resetting=false;
 function linkWorld(){for(const t of WORLD.all('thing')){const s=t.shop&&WORLD.get(t.shop);if(s)t.owner=s.owner;if(t.owner0===undefined)t.owner0=t.owner}
- try{WORLD.load(JSON.parse(localStorage.getItem(townSaveKey)||'null'))}catch(e){}for(const t of WORLD.all('thing'))if(t.held)hideThing(t);restoreThings()}
-function saveWorld(){if(resetting||!WORLD.dirty)return;try{localStorage.setItem(townSaveKey,JSON.stringify(WORLD.save()))}catch(e){}}
+ try{const snapshot=JSON.parse(localStorage.getItem(townSaveKey)||'null');if(WORLD.load(snapshot))savedStreet=snapshot.street}catch(e){}for(const t of WORLD.all('thing'))if(t.held)hideThing(t);restoreThings()}
+function saveWorld(){if(resetting||!WORLD.dirty)return;try{localStorage.setItem(townSaveKey,JSON.stringify({...WORLD.save(),street:street?.save()}))}catch(e){}}
 const where=()=>{WORLD.now=S.doy*1440+S.min;for(const n of NPC){const p=ent(n);if(p){p.at[0]=n.x;p.at[1]=n.y;p.at[2]=n.z}}YOU.at=[ME.x,ME.y,ME.z]};
 // can this person see it: awake and about, not deep in prayer, no house in the way
 const clearLine=(a,b)=>{const L=Math.hypot(b[0]-a[0],b[2]-a[2]),k=Math.min(40,Math.ceil(L/2));for(let i=1;i<k;i++){const t=i/k,x=mix(a[0],b[0],t),z=mix(a[2],b[2],t),y=mix(a[1]+1.6,b[1]+1.6,t);if(gH(x,z)>y+.3)return false;for(const h of COL.get(Math.floor(x/10)+','+Math.floor(z/10))||[]){if(h.r||h.off||y<h.y0||y>h.y1&&y>gH(x,z)+7)continue;const dx=x-h.x,dz=z-h.z;if(Math.abs(h.c*dx-h.s*dz)<h.hx&&Math.abs(h.s*dx+h.c*dz)<h.hz)return false}}return true};
@@ -2102,10 +2483,10 @@ function ownThings(){const people=WORLD.all('person'),hd=(x,z,f)=>{let b=null,bd
  const add=(id,type,x,z,o,price,why,X={})=>{const t=WORLD.add({kind:'thing',id,type,at:[x,gH(x,z),z],size:1,owner:o.id,price,why,...X});return t};
  BIKES.forEach((b,i)=>{const o=hd(b.x,b.z,p=>p.age>12&&p.age<66&&p.job!='mil');o.wheels='bike/'+i;const t=add('bike/'+i,'bicikl',b.x,b.z,o,Math.round((700+800*h2(i,3))/50)*50,'parked near home');t.home=[b.x,b.z,b.yaw];const R={...b,id:t.id,i,v:0,t};RIDE.push(R)});bikeReady();
  CARS.forEach((c,i)=>{c.id='car/'+i;if(c.drive){const p=WORLD.add(makePerson(WORLD,'road/'+i,['worker','coat','lad'][i%3],'towns',{job:['taksi','voza','taksi'][i%3],fam:'abc'[i%3]}));p.type='worker';p.at=[0,0,0];p.at_wheel=c.id;c.t=add(c.id,'auto',c.x,c.z,p,48000,'on the road')}else{const o=hd(c.x,c.z,p=>p.age>24&&p.age<70);o.wheels=c.id;c.t=add(c.id,'auto',c.x,c.z,o,Math.round(26+30*h2(i,9))*1000,'parked by the house');c.t.home=[c.x,c.z,c.yaw]}});
- // furniture of the street: cafés own their tables, the town owns the benches and lamps, cats own themselves but eat somewhere
+ // furniture of the street: cafés own their tables, the town owns the benches and lamps
  const caf=SHOPS.filter(s=>s.e.type=='cafe');const near=(x,z,L,f)=>L.slice().sort((a,b)=>Math.hypot(f(a)[0]-x,f(a)[1]-z)-Math.hypot(f(b)[0]-x,f(b)[1]-z))[0];const seen=new Set();for(const p of PL.cafe){if(seen.has(p.tb))continue;seen.add(p.tb);const s=near(p.x,p.z,caf,q=>[q.h.x,q.h.z]);add('table/'+p.tb,'sto',p.x,p.z,{id:s.e.owner},380,'the café’s, for guests')}
  WORLD.add({kind:'body',id:'opstina',name:'Općina Mostar'});PL.bench.forEach((p,i)=>i%2||add('bench/'+i/2,'klupa',p.x,p.z,{id:'opstina'},600,'put there by the town'));LAMPS.forEach((l,i)=>add('lamp/'+i,'lampa',l.x,l.z,{id:'opstina'},2200,'lights the street'));KIOSKS.forEach((k,i)=>add('kiosk/'+i,'trafika',k.x,k.z,{id:k.who},90000,'papers and cigarettes'));
- [[-29.4,-3],[36.2,-60.5],[33.6,-113.1],[-87.4,68],[-45.7,13.2]].forEach(([x,z],i)=>add('cat/'+i,'mačka',x,z,hd(x,z,p=>p.fem),0,'fed at this door'));add('boat/0','čamac',-24.6,24,{id:DIV.id},3200,'the divers’ rescue boat')}
+ add('boat/0','čamac',-24.6,24,{id:DIV.id},3200,'the divers’ rescue boat')}
 /* taking, and what follows */
 const own=t=>WORLD.get(t.owner),mineNow=t=>t.owner=='you'||t.lent&&t.lent.to=='you'&&WORLD.now<t.lent.till,full=p=>p?(p.sur?p.name+' '+p.sur:p.name):'someone';
 function takeThing(t,o){where();const e=WORLD.take(YOU,t,[ME.x,ME.y,ME.z],o);if(!e)return;react(t,e);saveWorld()}
@@ -2517,8 +2898,9 @@ const dishes={
 function mealRules(w){
  function order(player,stall,key,pack){
   const d=dishes[key],vendor=w.get(stall.owner);
-  if(!d||!stall.menu.includes(key)||!vendor||vendor===player||(!pack&&player.sv.food>=1)||
+  if(!d||stall.available?.(key)===false||!stall.menu.includes(key)||!vendor||vendor===player||(!pack&&player.sv.food>=1)||
      (pack&&(d.cup||player.sv.pack))||!w.pay(player,vendor,d.price))return false;
+  stall.release?.(key);
   if(pack)player.sv.pack=key;
   else player.sv.food=Math.min(1,player.sv.food+d.food);
   w.act(pack?'packed':'ate',{who:player.id,to:vendor.id,place:stall.shop,at:player.at.slice(),
@@ -2665,6 +3047,7 @@ function orderAt(c){
   const row=document.createElement('div');
   row.innerHTML=`<b lang="bs">${d.bs}</b><strong>${d.price} din</strong><small>${d.en} · +${Math.round(d.food*100)}%</small>`;
   $('foodChoices').append(row);
+  if(c.available?.(key)===false){row.append('Sold out');continue}
   const buy=pack=>{
    where();
    if(foodDistance(c)>4.5||!meals.order(YOU,c,key,pack))return;
@@ -2777,6 +3160,279 @@ function tableCompany(){
   }
  }
 }
+// Bridge between the town clock, bodies, wallets, and the decision engine.
+let street,savedStreet;
+function streetLifeSim(){
+ const sites=ND.map(([x,z])=>({x,z})),edges=[];
+ function point(x,z){return sites.push({x,z})-1}
+ for(const {a,b} of SEG){
+  const A=sites[a],B=sites[b],steps=Math.ceil(Math.hypot(B.x-A.x,B.z-A.z)/6);
+  let prev=a;
+  for(let i=1;i<=steps;i++){
+   const next=i===steps?b:point(mix(A.x,B.x,i/steps),mix(A.z,B.z,i/steps));
+   edges.push([prev,next]);prev=next;
+  }
+ }
+ for(const s of sites)s.y=floorAt(s.x,s.z);
+ function nearest(x,z,y,range=Infinity){
+  let best=-1,dist=range**2;
+  for(let i=0;i<sites.length;i++){
+   const s=sites[i],d=(s.x-x)**2+(s.z-z)**2+(y==null?0:(s.y-y)**2);
+   if(d<dist){dist=d;best=i}
+  }
+  return best;
+ }
+ // Counters and tables lie just off the street centreline.
+ function connect(x,z){
+  const node=nearest(x,z);
+  if(Math.hypot(x-sites[node].x,z-sites[node].z)<1.7)return node;
+  const i=point(x,z);sites[i].y=floorAt(x,z);edges.push([node,i]);return i;
+ }
+ const {profiles,resources,needs}=structuredClone(townTraits);
+ const [adult,child,...free]=profiles,entities=[],bodies=[],sources=[];
+ for(const p of [adult,child]){
+  const residents=NPC.filter(n=>(ent(n).age<18)===(p===child));
+  p.count=residents.length;p.homes=[0];
+  for(const n of residents)entities.push(ent(n));
+ }
+ const humans=entities.length,ids=new Map(entities.map((p,i)=>[p.id,i]));
+ const stalls=new Map(),products=resources.map(g=>g.key);
+ for(const c of counters){
+  const owner=ids.get(c.owner);
+  if(owner==null||!c.bread&&c.shop!=='counter/grill')continue;
+  const site=connect(c.x,c.z);
+  stalls.set(owner,{site,c});
+  for(const [resource,key] of products.entries()){
+   if(!key||!(c.bread?c.menu.includes(key):key==='cevap'))continue;
+   const price=dishes[products[resource]].price;
+   sources.push({site,owner,resource,price,daily:resources[resource].batch*18});
+  }
+ }
+ const tables=new Set();
+ for(const seat of PL.cafe)if(!tables.has(seat.tb)){
+  connect(seat.x,seat.z);tables.add(seat.tb);
+ }
+ // Placement and anatomy are scene data. No destination or encounter is scripted.
+ const cast=[
+  {type:'cat',bs:'Mačka',homes:[[-26,1],[36,-60],[38,-113],[-87,68],[-45,7],[24,1]]},
+  {type:'pigeon',bs:'Golub',lift:1.25,homes:[[-26,1],[-30,1],[26,1],[38,-60],[-46,7],[0,0],[38,-125],[-90,72]]}
+ ];
+ for(const [i,p] of free.entries()){
+  const {type,bs,homes,lift=0}=cast[i];
+  p.homes=homes.map(([x,z])=>nearest(x,z));
+  for(let j=0;j<p.count;j++){
+   const id=type+'/'+j,e=WORLD.add({id,kind:'animal',type,name:bs+' '+(j+1),at:[0,0,0],familiar:[]});
+   bodies.push({e,lift,id:entities.length,index:j,yaw:j*2.4-1.1});
+   entities.push(e);
+  }
+ }
+ const engine=Neighbourhood.create({sites,edges,profiles,resources,needs,sources},WORLD.seed,
+  {world:WORLD,feedback:true},decision);
+ const {agents}=engine;
+ for(const [owner,{c}] of stalls){
+  const stock=new Map(engine.sources.filter(s=>s.owner===owner).map(s=>[products[s.resource],s]));
+  c.available=key=>{
+   const s=stock.get(key);
+   return !s||s.stock>=resources[s.resource].batch;
+  };
+  c.release=key=>{
+   const s=stock.get(key);
+   if(s&&!engine.withdraw(s,resources[s.resource].batch))throw Error('unavailable batch');
+  };
+ }
+ for(let i=0;i<humans;i++){
+  const p=entities[i],a=agents[i];
+  Object.defineProperty(a,'purse',{get:()=>p.purse,set:v=>p.purse=v});
+  a.give=a.p.give*p.kind_;
+ }
+ const signature=[sites.length,...entities.map(e=>e.id)].join('|');
+ const restored=savedStreet?.signature===signature&&engine.restore(savedStreet.state);
+ let last=restored?savedStreet.last:WORLD.now,clock=restored?savedStreet.clock:0;
+ function position(b,site){
+  const s=sites[site],angle=b.index*2.4+b.id*.31,r=.42+.22*(b.index%4);
+  const x=s.x+Math.cos(angle)*r,z=s.z+Math.sin(angle)*r;
+  return [x,floorAt(x,z),z];
+ }
+ function describe(b){
+  const a=agents[b.id];
+  b.e.hunger=a.needs[0];
+  b.e.familiar=entities.flatMap((e,i)=>a.ties[i]>.12?[e.id]:[]);
+ }
+ for(const [i,b] of bodies.entries()){
+  const a=agents[b.id];
+  b.e.at=position(b,a.site);
+  if(restored){
+   const {at,trip,yaw,action,reason}=savedStreet.motion[i];
+   Object.assign(b,{trip,yaw});Object.assign(b.e,{at,action,reason});
+  }
+  describe(b);
+ }
+ savedStreet=null;
+ const paint=animalRenderer(bodies);
+ function decision(d){
+  const e=entities[d.id],other=entities[d.other],b=bodies[d.id-humans];
+  if(b){
+   e.action=d.verb;e.reason=d.tag;
+   if(d.verb==='move'){
+    const to=position(b,d.to),from=e.at.slice();
+    b.trip={from,to,t:0};b.yaw=Math.atan2(to[0]-from[0],to[2]-from[2]);
+   }
+   if(d.verb==='collect')b.peck=1.6;
+  }
+  if(d.verb==='give'||d.verb==='use'||d.verb==='collect'){
+   const receiver=other||e;
+   const event=WORLD.act(d.verb==='give'?'gave a portion':d.verb==='use'?'ate a portion':'picked up',
+    {who:e.id,to:other?.id,at:e.at.slice(),see:4,loud:0,big:.1,data:{dish:resources[d.k].label,units:d.q}});
+   if(receiver.kind==='person'){
+    (receiver.sv??={}).lastMeal={at:WORLD.now,key:products[d.k],with:other?e.id:null,event:event.id};
+    if(other){WORLD.bond(other,e,.03);other.touched=1}
+   }else if(other)bodies[d.other-humans].peck=1.6;
+  }else if(d.verb==='acquire'||d.verb==='take'){
+   WORLD.act(d.verb==='take'?'took a portion':other===e?'set a portion aside':'bought a portion',
+    {who:e.id,to:other.id,place:stalls.get(d.other).c.shop,at:e.at.slice(),see:3,loud:0,big:.1,
+     data:{dish:resources[d.k].label,units:d.q}});
+  }
+ }
+ function place(a){
+  if(a.id>=humans)return null;
+  const p=entities[a.id],n=BYID[p.id],stall=stalls.get(a.id);
+  if(!n.out||n.mode==='cong'||n.task||fastingToday(p))return -1;
+  if(stall?.c.open)return stall.site;
+  return nearest(n.x,n.z,n.y,3.5);
+ }
+ function round(){
+  where();
+  const delta=WORLD.now-last;
+  const elapsed=delta>=1?Math.min(72,delta/20):0;
+  if(elapsed||delta<0)last=WORLD.now;
+  engine.step({day:S.doy,elapsed,decay:.96**(elapsed/4),travel:true,place,open:s=>stalls.get(s.owner).c.open});
+  for(const b of bodies)describe(b);
+  WORLD.dirty=1;
+ }
+ // A meal beyond the engine can leave residue just as a 'use' decision can.
+ function meal(event){
+  const k=products.findIndex(key=>key&&dishes[key].bs===event.data.dish);
+  const g=resources[k], [x,y,z]=event.at,site=nearest(x,z,y,4);
+  if(site>=0&&g?.loss)engine.supply(site,g.residue,g.loss);
+  for(const id of [event.who,...(event.verb==='ate'?[]:[event.to])]){
+   const a=agents[ids.get(id)];
+   if(a)a.needs[0]=0;
+  }
+ }
+ for(const verb of ['ate','shared food','treated'])(WORLD.on[verb]??=[]).push(meal);
+ const interval=6;
+ function advance(dt,t){
+  clock+=dt;
+  for(const b of bodies){
+   b.peck=Math.max(0,(b.peck||0)-dt);
+   if(!b.trip)continue;
+   const tr=b.trip,u=clamp((tr.t+=dt)/5.6);
+   const x=mix(tr.from[0],tr.to[0],u),z=mix(tr.from[2],tr.to[2],u);
+   b.e.at=[x,floorAt(x,z)+b.lift*Math.sin(PI*u),z];
+   if(u>=1)b.trip=null;
+  }
+  if(clock>=interval){clock%=interval;round()}
+  paint(t);
+ }
+ function save(){
+  return {signature,clock,last,state:engine.save(),
+   motion:bodies.map(b=>({at:b.e.at.slice(),trip:b.trip,yaw:b.yaw,action:b.e.action,reason:b.e.reason}))};
+ }
+ if(!restored){where();last=WORLD.now;round()}
+ paint(0);
+ return {advance,save,engine,entities,bodies,sites};
+}
+// Three batches for the whole population. Local +Z is forward.
+function animalRenderer(bodies){
+ const count=bodies.length;
+ function batch(geometry,material,n){
+  const mesh=new THREE.InstancedMesh(geometry,material,n*count);
+  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  mesh.frustumCulled=false;scene.add(mesh);return mesh;
+ }
+ const matte=new THREE.MeshLambertMaterial({flatShading:true});
+ const round=batch(new THREE.SphereGeometry(1,9,6),matte,34);
+ const tips=batch(new THREE.ConeGeometry(1,1,5),matte,2);
+ const shadows=batch(new THREE.CircleGeometry(1,12),new THREE.MeshBasicMaterial({
+  color:0x281c18,transparent:true,opacity:.29,depthWrite:false}),1);
+ const root=new THREE.Object3D(),part=new THREE.Object3D(),matrix=new THREE.Matrix4(),tint=new THREE.Color();
+ function draw(mesh,c,x,y,z,w,h,d,pitch=0,roll=0){
+  part.position.set(x,y,z);part.scale.set(w,h,d);part.rotation.set(pitch,0,roll);
+  part.updateMatrix();matrix.multiplyMatrices(root.matrix,part.matrix);
+  mesh.setMatrixAt(mesh.count,matrix);
+  if(c!=null)mesh.setColorAt(mesh.count,tint.setHex(c));
+  mesh.count++;
+ }
+ const ball=(...v)=>draw(round,...v);
+ const cream=0xffe2b6,black=0x211d24;
+ function cat(b,t){
+  const coat=[0xe88737,0x413734,0xe6d5b7,0x80746a,0xba5626,0x423e41][b.index%6];
+  const stripe=[0x90431b,black,0x817161,0x474142,0x773223,black][b.index%6];
+  const moving=!!b.trip,phase=t*10,bob=moving?.012*Math.cos(phase*2):.005*Math.sin(t*3);
+  const head=.35+bob-(b.peck?.16+.035*Math.sin(t*9):0);
+  ball(coat,0,.233+bob,0,.111,.13,.276);
+  ball(cream,0,.212+bob,.148,.088,.115,.121);
+  ball(coat,0,head,.25,.121,.116,.117);
+  for(const side of [-1,1]){
+   draw(tips,coat,side*.076,head+.107,.233,.056,.137,.053,-.12,-side*.16);
+   ball(cream,side*.03,head-.037,.343,.042,.036,.039);
+   ball(0xdde36c,side*.053,head+.016,.35,.021,.022,.014);
+   ball(black,side*.053,head+.016,.362,.008,.018,.005);
+   for(const end of [-1,1]){
+    const stride=moving?side*end*Math.sin(phase):0;
+    const x=side*.061,z=end*.152+.055*stride,y=.035*Math.max(0,side*end*Math.cos(phase))*moving;
+    ball(coat,x,.126+y,z,.044,.13,.048,-stride*.42);
+    ball(cream,x,.032+y,z+.016+stride*.042,.043,.033,.051);
+   }
+  }
+  ball(0x713e33,0,head-.018,.38,.022,.014,.013);
+  for(let j=0;j<3;j++)ball(stripe,0,.31+bob,-.11+j*.085,.09,.057,.021);
+  for(let j=0;j<8;j++){
+   const f=j/7;
+   ball(j%3===1?stripe:coat,.095*f*Math.sin(t*2-f*2),.27+.32*f,-.216-.18*Math.sin(f*2),.03,.052,.04,-.72+f);
+  }
+ }
+ function pigeon(b,t){
+  const wing=[0x97a2af,0xc5bebe,0x737e93,0xebe4d8][b.index%4];
+  const neck=0x326863,slate=0x404357,foot=0xd36248;
+  const flight=b.trip?Math.sin(PI*clamp(b.trip.t/5.6)):0;
+  const nod=b.peck?.104+.052*Math.sin(t*11):.009*Math.sin(t*5);
+  const z=.096+nod*.45+.011*Math.sin(t*6);
+  ball(0x788198,0,.127,0,.079,.089,.147,-.25);
+  ball(slate,0,.119,-.137,.071,.021,.127,-.1);
+  ball(neck,0,.192-nod*.54,z,.062,.09,.063,.3+nod*6);
+  ball(slate,0,.255-nod,z+.02,.059,.056,.061);
+  draw(tips,0xeab378,0,.247-nod,z+.095,.022,.067,.025,PI/2+.25);
+  for(const side of [-1,1]){
+   ball(0xffab37,side*.049,.261-nod,z+.043,.011,.012,.012);
+   ball(black,side*.056,.261-nod,z+.043,.007,.008,.008);
+   ball(foot,side*.029,.034,.018,.009,.036,.01);
+   ball(foot,side*.029,.009,.04,.018,.008,.037);
+   const f=clamp(flight*5),angle=.94*Math.sin(t*21);
+   const x=side*(.055+.125*f*Math.cos(angle)),y=.145+.125*f*Math.sin(angle);
+   ball(wing,x,y,-.038,.039+.132*f,.054-.031*f,.143-.067*f,-.06,side*f*angle);
+   for(const bar of [-.087,-.049])ball(slate,x+side*.015,y+.004,bar,.029+.07*f,.051-.023*f,.012,0,side*f*angle);
+  }
+ }
+ const batches=[round,tips,shadows];
+ return t=>{
+  for(const m of batches)m.count=0;
+  for(const b of bodies){
+   const [x,y,z]=b.e.at;
+   if((cam.position.x-x)**2+(cam.position.z-z)**2>90**2)continue;
+   const bird=b.e.type==='pigeon';
+   const ground=b.lift&&b.trip?floorAt(x,z):y;
+   root.position.set(x,ground+.018,z);root.rotation.y=b.yaw;root.updateMatrix();
+   draw(shadows,null,0,0,0,bird?.123:.19,bird?.19:.334,1,-PI/2);
+   root.position.y=y+.018;root.updateMatrix();
+   (bird?pigeon:cat)(b,t+b.index*1.92);
+  }
+  for(const m of batches){
+   m.instanceMatrix.needsUpdate=true;
+   if(m.instanceColor)m.instanceColor.needsUpdate=true;
+  }
+ };
+}
 /* Each edge has two readings, from either end. Build only when the atlas opens. */
 function atlasRelations(records,groups,home,now,w){
  const graph=new Map();
@@ -2791,6 +3447,7 @@ function atlasRelations(records,groups,home,now,w){
   add(a,b,out);add(b,a,back);
  }
  const you=w.get('you');
+ for(const {id,e} of groups.animal||[])for(const other of e.familiar)edge(id,other,'recognises','recognised by');
  for(const {id,e} of groups.person){
   if(e===you)continue;
   if(e.faces?.you)edge(id,'you',w.waryOf(e,you)?'wary of':'recognises',w.waryOf(e,you)?'wary of you':'knows your face');
@@ -2842,7 +3499,7 @@ function atlasRelations(records,groups,home,now,w){
   edge(id,e.shop,'from','goods');
  }
  for(const r of groups.place)if(!r.e.line){
-  for(const other of [...groups.home,...groups.shop,...groups.person]){
+  for(const other of [...groups.home,...groups.shop,...groups.person,...(groups.animal||[])]){
    if(other.at&&Math.hypot(r.at[0]-other.at[0],r.at[2]-other.at[2])<=r.e.radius)
     edge(r.id,other.id,'nearby','near');
   }
@@ -2857,6 +3514,7 @@ function atlasNetwork({records,groups,home,now,w,nearby,attr,text,single}){
  let focus,links,filtered,offset=0,size=0,zoom=1,dx=0,dy=0,drag;
  const icons={
   person:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21a8 7 0 0 1 16 0',
+  animal:'M8 12q4-5 8 0l4 6q0 5-8 2-8 3-8-2ZM4 7a2 2 0 1 0 0 4 2 2 0 0 0 0-4M20 7a2 2 0 1 0 0 4 2 2 0 0 0 0-4M9 2v4M15 2v4',
   dish:'M2 12h20c-1 5-5 8-10 8S3 17 2 12Zm6 10h8M7 9c-3-3 3-4 0-6m5 6c-3-3 3-4 0-6m5 6c-3-3 3-4 0-6',
   home:'M2 11 12 3l10 8M5 9v12h14V9M10 21v-7h4v7',
   shop:'M3 10 5 4h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0ZM5 13v7h14v-7M9 10l1-6m5 6-1-6',
@@ -2878,7 +3536,7 @@ function atlasNetwork({records,groups,home,now,w,nearby,attr,text,single}){
   // A fresh player has few relationships. Mark spatial context explicitly.
   if(focus.at&&(id==='you'||edges.size<3)){
    const near=nearby(focus.at,id).filter(q=>q.d<=35);
-   for(const kind of ['person','shop','thing','place','home','person','thing','person']){
+   for(const kind of ['person','shop','thing','place','home','animal','person','thing','person']){
     const hit=near.find(({r})=>r.kind===kind&&!edges.has(r.id));
     if(hit)edges.set(hit.r.id,new Set(['nearby']));
    }
@@ -2967,8 +3625,8 @@ function atlasNetwork({records,groups,home,now,w,nearby,attr,text,single}){
 function initAtlas(){
  const dialog=$('atlas'),search=$('atlasSearch'),filter=$('atlasKind'),list=$('atlasList'),
        content=$('atlasContent'),mobile=matchMedia('(max-width:820px)');
- const kinds={person:'People',home:'Homes',shop:'Shops',thing:'Things',dish:'Food',place:'Places',event:'Events',body:'Institutions'};
- const single={person:'Person',home:'Home',shop:'Shop',thing:'Thing',dish:'Dish',place:'Place',event:'Event',body:'Institution'};
+ const kinds={person:'People',animal:'Animals',home:'Homes',shop:'Shops',thing:'Things',dish:'Food',place:'Places',event:'Events',body:'Institutions'};
+ const single={person:'Person',animal:'Animal',home:'Home',shop:'Shop',thing:'Thing',dish:'Dish',place:'Place',event:'Event',body:'Institution'};
  const trades={cafe:'Café',copper:'Coppersmith',post:'Postcards',fruit:'Fruit stall',leather:'Leather goods',rug:'Rug shop'};
  const nouns={sto:'table',klupa:'bench',lampa:'lamp',trafika:'kiosk',mačka:'cat',čamac:'boat'};
  const text=v=>esc(String(v)),attr=v=>text(v).replaceAll('"','&quot;');
@@ -3001,7 +3659,8 @@ function initAtlas(){
     const role=e===YOU?'Player':LORE.job[e.job]?.[0]||e.job||'Resident';
     const home=e===YOU?HOMEA.a?.label:e.home;
     add(e,e.kind,e===YOU?'You':full(e),[capWord(role),home].filter(Boolean).join(' · '),pos);
-   }else if(e.kind==='home')add(e,e.kind,e.label,'Home',e.at);
+   }else if(e.kind==='animal')add(e,e.kind,e.name,capWord(e.type),e.at);
+   else if(e.kind==='home')add(e,e.kind,e.label,'Home',e.at);
    else if(e.kind==='shop'){
     const shop=shops.get(e.id);
     const r=add(e,e.kind,trades[e.type]||capWord(e.type),e.name||e.id,e.at,e.type);
@@ -3156,7 +3815,7 @@ function initAtlas(){
  const mapView=caption=>`<div class="atlasMap"><canvas aria-label="Town map"></canvas><span class="mapCaption">${text(caption)}</span></div>`;
  function overview(){
   const near=nearby(here(),YOU.id);
-  const cards=items(['person','home','shop','thing','place','event'],k=>
+  const cards=items(['person','animal','home','shop','thing','place','event'],k=>
    `<button class="category" data-kind="${k}"><b>${groups[k].length.toLocaleString('en-GB')}</b>${kinds[k]}</button>`);
   const nearLinks=(title,accept)=>section(title,items(near.filter(({r})=>accept(r)).slice(0,5),
    ({r,d})=>entry(link(r.id,r.kind==='shop'?r.name+' · '+r.sub:r.name),Math.round(d)+' m')));
@@ -3171,6 +3830,10 @@ function initAtlas(){
   const {id,kind,e,name,sub,at}=r;
   let info;
   if(kind==='person')info=person(e);
+  else if(kind==='animal')info=columns(section('In the street',
+   row('Hunger',pct(e.hunger/100))+row('Last choice',text(e.action||'Resting'))+
+   (e.reason?row('Reason',text(e.reason)):'')),
+   section('Recognises',items(e.familiar,id=>row('Familiar',link(id)))||'No familiar faces yet'));
   else if(kind==='thing')info=thing(e);
   else if(kind==='dish'){
    const sellers=groups.shop.filter(s=>s.menu?.includes(id.slice(5)));
@@ -3520,7 +4183,7 @@ const HT_={t:null};let last=0,acc=0,nf=0,hudT=0,hintT=0;
 const introCam=t=>{const a=t*.02;cam.position.set(-6.5+3*Math.sin(a),8.2+.8*Math.sin(a*1.7),-47+4*Math.sin(a*.7));cam.up.set(0,1,0);cam.lookAt(1.5,15.6,0)};
 function tick(dt){if(JP.st=='fall')dt*=JP.t<.5?.62:.80;capProp();if((tick.sv=(tick.sv||0)+dt)>15){tick.sv=0;saveWorld()}simT+=dt;U.uT.value=simT%3600;const ins=started&&!ME.swim&&(inMosque(ME.x,ME.z,ME.y)||inRoom(ME.x,ME.z,ME.y));indF+=((ins?1:0)-indF)*Math.min(1,dt*2.2);{const r=ins?1/60:S.speed;if(r>.06&&S.rate<=.06&&AC)hush();S.rate=r}S.min+=S.rate*dt;if(S.min>=1440){S.min-=1440;S.doy=S.doy%365+1;lastMin=-1}
  if(started&&ME.car){stepCars(dt,ME);drive(dt)}else if(started&&ME.bike&&!ME.dead){rideStep(dt);riverStep(dt)}else if(started){if(ME.dead);else if(JP.st)stepJump(dt);else{walk(dt);jumpPay();if(JP.fov){JP.fov*=1-Math.min(1,dt*4);if(JP.fov<.1)JP.fov=0;setFov()}const u=finMat.uniforms;u.uTun.value*=1-Math.min(1,dt*4);u.uRush.value*=1-Math.min(1,dt*6)}if(JP.st!='under')riverStep(dt);const b=ME.air||ME.swim?0:Math.abs(Math.sin(ME.bob))*.035*Math.min(1,Math.hypot(ME.vx,ME.vz)/2);cam.position.set(ME.x,ME.y+(JP.eye??ME.eye)+(JP.st?0:b),ME.z);cam.quaternion.setFromEuler(new THREE.Euler(ME.pitch,ME.yaw-PI,JP.st?JP.roll:0,'YXZ'))}else introCam(simT);
- sky(dt,simT);stepPeople(dt,simT,started?ME:{x:0,y:0,z:0},{night:nightF,rain:U.uRain.value});if(!ME.car)stepCars(dt,ME);if(started){calls(dt);ears()}if(capT>0&&(capT-=dt)<=0)$('cap').textContent='';flyBirds(simT,nightF>.4||U.uRain.value>.3);
+ sky(dt,simT);stepPeople(dt,simT,started?ME:{x:0,y:0,z:0},{night:nightF,rain:U.uRain.value});if(!ME.car)stepCars(dt,ME);if(started){street.advance(dt,simT);calls(dt);ears()}if(capT>0&&(capT-=dt)<=0)$('cap').textContent='';flyBirds(simT,nightF>.4||U.uRain.value>.3);
  for(const s of splashes){if(s.t==0){W.uSpl.value.unshift(W.uSpl.value.pop());sprayM.material.uniforms.uS.value=s.v=W.uSpl.value[0];sprayM.visible=true;if(s.k==1&&ME.swim!=1)sndSplash(.5/(1+Math.hypot(s.x-ME.x,s.z-ME.z)*.03))}s.t+=dt;s.v.set(s.x,s.z,s.t,s.k)}splashes=splashes.filter(s=>s.t<9);
  // the nearest few lanterns are real lights; the rest just glow
  if((tick.n=(tick.n||0)+1)%6==1){const o=cam.position,f=new V3(0,0,-1).applyQuaternion(cam.quaternion).multiplyScalar(5).add(o);LAMPS.forEach(l=>l.d=l.distanceToSquared(f));const N=LAMPS.slice().sort((a,b)=>a.d-b.d);const on=sst(.3,.6,U.uNight.value);lampL.forEach((l,i)=>{const q=N[i];if(i>=Q.lamps||!q){l.intensity=0;return}l.position.copy(q);const e=Math.sqrt(N[Q.lamps]?.d||900);l.intensity=6.5*on*sst(e,e*.7,Math.sqrt(q.d))});FG.uL.value.forEach((v,i)=>N[i]?v.copy(N[i]):0)}
@@ -3541,12 +4204,12 @@ async function boot(saved){
  try{const dir=coarse?'lo':'hi';makeNoise();makeSurf('copper',256);let dn=0;await BAR(.04,'Cutting the stone…');await Promise.all([loadBodies('ppl/',coarse).then(t=>peopleT=t),...SCAN.concat('linen').map(n=>scanSurf(n,dir).then(()=>BAR(.04+.36*++dn/13,'Cutting the stone…')))]);if(!TEX.linen)TEX.linen=TEX.copper;TEX.cloth=TEX.linen
   makeMats();await BAR(.42,'Raising the bridge…');landmarks();await BAR(.52,'Building the bazaar…');placeHouses();buildTerrain();await BAR(.66,'Setting out the copper…');streetLife();breadStands();buildCars();plant();await BAR(.76,'Planting the figs…');beyond();B.flush();people();linkWorld();prepareCounters();airLife();buildWater();makeMap();await BAR(.88,'Waiting for the light…');
   if(saved&&saved.S){Object.assign(S,saved.S);Object.assign(ME,saved.P);if(saved.q)Q=QUAL[qName=saved.q]}  else S.min=prayers(S.doy).find(e=>e.k=='bajram').pr-13;
-  sizeAll();ui();sky(0,0,true);tick(.016);
+  street=streetLifeSim();sizeAll();ui();sky(0,0,true);tick(.016);
   await BAR(.94,'Opening the shutters…');draw({y:0});draw({y:0});$('intro').classList.remove('dark');document.querySelector('#bar').remove();$('go').disabled=false;$('go').textContent='Walk in';
   $('go').onclick=()=>{started=true;document.body.classList.remove('pre');$('intro').style.opacity=0;setTimeout(()=>$('intro').remove(),600);audio();if(!saved?.P){goTo('West gate');setTimeout(()=>{const b=prayers(S.doy).find(e=>e.k=='bajram');if(b)cap(`${bajramOf(S.doy)} morning. The namaz begins at ${fmt(b.pr)}. Follow the tekbiri over the bridge.`,12);setTimeout(()=>cap(`You rent a room at ${HOMEA.a.label}, the blue dot on the map. Tap the clock to see your life here.`,10),14000)},1600)}};
   if(saved?.P&&saved.on)$('go').onclick();
   window.claude?.hot?.snapshot?.(()=>({S:{...S},P:{x:ME.x,y:ME.y,z:ME.z,yaw:ME.yaw,pitch:ME.pitch},q:qName,on:started}));
-  window.__m={pursuit,WORLD,YOU,BYID,ent,JP,climbOut,leap,press,stepBack,where,talk,closest,thingAhead,buyThing,saveWorld,lookAt,joy,sendTo,ST,SV,CARS,prayers,jumpTo,enterCar,leaveCar,MQ,mqW,LAW,RIDE,getOn,getOff,acts,doActN,knock,options,speakTo,askWork,handOver,takeThing,stolen,sleep,landlady,full,lifeNote,peopleNote,get ROOM(){return ROOM},HOMEA,inRoom,inp,own,mineNow,officers,pursue,passTime,ADDR,PL,SHOPS,planFor,placeAll,townClock,setOut,PRAYS,indoor:()=>indF,riverStep,drive,VOX,ME,walkT:walk,jump,people:stepPeople,near:nearStreet,S,P:ME,W,U,FG,cam,scene,renderer,tick,draw,loop,sky,compMat,finMat,fogMat,FILM,NPC,HOUSES,gH,GO,goTo,setQ,pace,PACE,get px(){return[VW,VH,dyn,load,qName]},start(){started=true;$('intro')?.remove();document.body.classList.remove('pre')},DIV,THREE,B,floorAt,LAMPS,sizeAll,get fr(){return fr},get tri(){return renderer.info.render}};
+  window.__m={street,pursuit,WORLD,YOU,BYID,ent,JP,climbOut,leap,press,stepBack,where,talk,closest,thingAhead,buyThing,saveWorld,lookAt,joy,sendTo,ST,SV,CARS,prayers,jumpTo,enterCar,leaveCar,MQ,mqW,LAW,RIDE,getOn,getOff,acts,doActN,knock,options,speakTo,askWork,handOver,takeThing,stolen,sleep,landlady,full,lifeNote,peopleNote,get ROOM(){return ROOM},HOMEA,inRoom,inp,own,mineNow,officers,pursue,passTime,ADDR,PL,SHOPS,planFor,placeAll,townClock,setOut,PRAYS,indoor:()=>indF,riverStep,drive,VOX,ME,walkT:walk,jump,people:stepPeople,near:nearStreet,S,P:ME,W,U,FG,cam,scene,renderer,tick,draw,loop,sky,compMat,finMat,fogMat,FILM,NPC,HOUSES,gH,GO,goTo,setQ,pace,PACE,get px(){return[VW,VH,dyn,load,qName]},start(){started=true;$('intro')?.remove();document.body.classList.remove('pre')},DIV,THREE,B,floorAt,LAMPS,sizeAll,get fr(){return fr},get tri(){return renderer.info.render}};
   last=performance.now();if(!window.__hold)requestAnimationFrame(loop)}
  catch(e){console.error(e);$('go').textContent='This browser could not start the 3D view';const p=document.createElement('p');p.textContent=String(e.message||e).slice(0,160);$('intro').appendChild(p)}}
 document.body.classList.add('pre');

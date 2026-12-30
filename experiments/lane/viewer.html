@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bridge lane · Mostar | experiment 01</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f1e7;color:#153d37;font:16px/1.48 system-ui,sans-serif}
+main{max-width:1150px;margin:auto;padding:24px 26px 70px}header,.bar,nav,.time,.stat{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{border-bottom:1px solid #a8ab99;padding-bottom:14px;justify-content:space-between}
+.tag,header{font:bold 12px/1.4 ui-monospace,monospace;text-transform:uppercase;letter-spacing:1.5px}
+.red{color:#a03c20}h1,h2,h3{font:normal 34px/1.1 Georgia,serif;letter-spacing:-.02em}
+h1{font-size:clamp(35px,5vw,59px);margin:20px 0 7px}h2{margin:30px 0 8px}p{margin:0 0 14px;max-width:81ch}
+button,select{background:#fffaf0;color:inherit;border:1px solid #bdbbaa;border-radius:5px;font:inherit;font-size:14px;padding:9px 11px;cursor:pointer}
+button:hover,button:focus-visible{background:#ffd5a9;color:#16332d}button:disabled{opacity:.4}nav{padding:12px 0 14px}
+#mode{margin-left:auto}.card{border:1px solid #b6baab;border-radius:9px;overflow:hidden;background:#fffcf3}
+.grid{display:grid;grid-template-columns:1.75fr 1fr}
+.map{background:#e2e8da;background-image:radial-gradient(#acbca9 0.6px,transparent .7px);background-size:14px 14px;display:grid;align-items:center}
+svg{width:100%;display:block}svg text{font:600 15px system-ui;fill:#254b41;text-anchor:middle;paint-order:stroke;stroke:#e2e8da;stroke-width:4}
+svg .point{font:600 13px system-ui;stroke:none;fill:white}.edge{stroke:#a5b3a5;stroke-width:3;stroke-linecap:round}
+aside{padding:22px;background:#113e38;color:#fff8ec;min-width:0}
+aside h3{margin:10px 0 4px;font-size:30px}aside p{font-size:15px}aside .tag{color:#efb575}
+.stat{justify-content:space-between;font-size:13px}
+meter{width:100%;height:14px;display:block;margin:6px 0 16px}
+meter::-webkit-meter-bar{background:#47706b;border:0}meter::-webkit-meter-optimum-value{background:#ffb477}
+.time{justify-content:space-between;font-weight:600;font-size:14px}#tick{accent-color:#b94c28;width:100%;margin:16px 0 10px;cursor:pointer}
+#play{background:#164e45;color:white;min-width:68px}.body{padding:15px 20px}
+small,.muted{color:#50665f;font-size:14px}aside small{color:#d1e3db}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:14px;white-space:nowrap}
+th,td{text-align:right;padding:10px 14px;border-bottom:1px solid #dddcca}th:first-child,td:first-child{text-align:left}thead{background:#e6e5d4}
+tr.key{background:#cee4da}summary{cursor:pointer;padding:12px 0;font-weight:600}
+.note{margin-top:18px;border-left:3px solid #ae4626;padding-left:15px}
+@media(max-width:720px){main{padding:14px 12px 48px}.grid{grid-template-columns:1fr}#mode{margin-left:0}nav{gap:6px}aside{padding:15px}
+nav button,select{font-size:13px;padding:8px}header{font-size:10px}svg text{font-size:17px}.body{padding:12px}.time{gap:6px}}
+</style></head>
+<body><main>
+<header><span>Mostar &nbsp; / &nbsp; Bridge lane</span><span class="red">Experiment 01 &nbsp; · &nbsp; 14 days</span></header>
+<h1>The cat who kept coming back</h1>
+<p>On day two, Cat 5 crossed between the café and bakery 14 times in a row. Both places had people who had shared with it. Watch each choice, then switch policies to see how the same starting population fared.</p>
+<nav><select id="agent" aria-label="Follow an agent"></select><button id="story">Cat 5’s loop</button><button id="first">Next gift</button>
+<select id="mode" aria-label="Policy"><option value="G">Recognise individuals</option><option value="anonymous">Ignore identities</option><option value="feedback">Learn from misses</option></select></nav>
+<div class="card">
+<div class="grid">
+<div class="map"><svg id="map" role="img" aria-label="District graph with population per site and selected path" viewBox="0 0 720 450"></svg></div>
+<aside aria-live="polite"><div id="clock" class="tag"></div><h3 id="subject"></h3>
+<p id="act"></p><div class="stat"><span>Hunger after own turn</span><strong id="need"></strong></div><meter id="gauge" min="0" max="100"></meter>
+<p id="why"></p><p id="exchange"></p><small id="scores"></small></aside>
+</div>
+<div class="body">
+<div class="time"><div class="bar"><button id="play">Play</button><button id="prev" aria-label="Previous tick">←</button><button id="next" aria-label="Next tick">→</button></div><span id="position"></span><span class="tag">Seed 01 · 46 agents</span></div>
+<input type="range" min="0" max="671" value="65" id="tick" aria-label="Time">
+<small>Circles count occupants at the end of the tick. The orange line shows the selected move. Dashes mark restricted paths. The map is schematic. Each tick covers 20 minutes and clocks skip the night.</small>
+</div></div>
+<h2>What changed across 100 seeds?</h2>
+<p>Recognition raised average hunger in all 100 comparisons with the same agents ignoring identities. Giving agents an incentive to linger made it worse. Reducing expectations after a fruitless visit removed nearly all of that penalty.</p>
+<div class="card scroll"><table><thead><tr><th>Decision rule</th><th>Hunger ↓</th><th>Reversals</th><th>Gifts</th><th>Repeat share</th></tr></thead><tbody id="summary"></tbody></table></div>
+<p class="note">Recognition with feedback and ignoring identities were effectively tied on hunger. The difference averaged −0.04 points, with an approximate paired 95% interval of −0.19 to +0.11. Repeat gifts were 0.72 percentage points more common with feedback.</p>
+<small>Means over 100 matched runs per rule. Hunger runs from 0 to 100, higher is worse. A reversal immediately retraces an edge. A repeat gift involves the same giver and recipient as an earlier gift. Staying and learning from misses were follow-up tests.</small>
+<h2>Avoidance came at a cost</h2>
+<p>Switching on the cats’ risk signal for four days cut the share of pigeon observations at sites with cats. Pigeon hunger averaged 2.88 points higher across the two weeks. No cats were added or removed.</p>
+<div class="card scroll"><table><thead><tr><th>Signal</th><th>Days 1–5</th><th>Days 6–9</th><th>Days 10–14</th></tr></thead><tbody>
+<tr><td>Always off</td><td>52.18%</td><td>62.26%</td><td>63.28%</td></tr><tr class="key"><td>On for days 6–9</td><td>52.18%</td><td>20.26%</td><td>61.88%</td></tr></tbody></table></div>
+<h2>Reading the experiment</h2>
+<p>There were 1,600 trials across 16 conditions. The replay contains three recorded runs for seed 1. The story was selected after inspecting the trace. Switching policies loads an independent history from the start of day one.</p>
+<p>The engine scores moves, purchases, use, taking and transfers. Scenario data sets access, needs, material effects, danger signals and generosity. The model assumes finite daily deliveries, fixed shifts, simple memory and coarse perception. These are simulated outcomes. Historical prices, real animal behaviour and human motives have not been validated.</p>
+<details><summary>How to read a decision</summary><p>Actors choose in shuffled order. The panel reports the selected actor’s state just after its own turn. Another agent may then act before the map updates. Scores include tie-breaking noise. A familiar cue is the highest-valued individual at that destination when the decision was made. It does not prove that the agent would have chosen differently without that individual.</p></details>
+</main>
+<script>
+const {actors,results,traces,sites,edges,items}=/*DATA*/;
+const $=id=>document.getElementById(id);
+const coord=i=>[sites[i][1]*6.55+32,sites[i][2]*4.32+27];
+const name=i=>sites[i][0];
+const line=(a,b,style)=>{const [x,y]=coord(a),[u,v]=coord(b);return `<line x1="${x}" y1="${y}" x2="${u}" y2="${v}" ${style}/>`};
+$('agent').innerHTML=actors.map((n,i)=>`<option value="${i}">${n}</option>`).join('');
+$('agent').value=20;
+let timer=null;
+function stop(){clearInterval(timer);timer=null;$('play').textContent='Play'}
+const say={move:'Move',stay:'Stay',use:'Use',give:'Give',acquire:'Acquire',take:'Take',collect:'Collect'};
+function show(){
+ const mode=$('mode').value, id=+$('agent').value,t=+$('tick').value;
+ const frame=traces[mode][t],[a,b,v,reason,lead,other,k,q,need,score,alt,runner,relief]=frame[id];
+ const time=new Date((300+20*(t%48))*60000).toISOString().slice(11,16);
+ $('clock').textContent='Day '+(1+Math.floor(t/48))+' · '+time;
+ $('subject').textContent=actors[id];
+ $('position').textContent='Day '+(1+Math.floor(t/48))+' of 14  ·  '+time;
+ $('prev').disabled=t===0;$('next').disabled=t===671;
+ $('act').textContent=v==='move'?name(a)+' → '+name(b):say[v]+(k===null?'':' '+items[k])+(v==='give'?' to '+actors[other]:'')+' · '+name(b);
+ $('need').textContent=need+' / 100';$('gauge').value=need;
+ const tags={explore:'Exploration scored highest.',visible:'A useful resource was visible nearby.',memory:'The destination had a remembered opportunity.',duty:'Travel toward the assigned shift.',familiar:'The strongest familiar cue at the destination was '+actors[lead]+'.'};
+ $('why').textContent=tags[reason]||(relief?'This action relieved '+relief+' points of hunger'+(v==='give'?' for the recipient.':'.'):v==='acquire'?'Obtained '+q+' units.':'');
+ $('exchange').textContent=frame.map((e,i)=>e[2]==='give'&&e[5]===id?actors[i]+' gave '+items[e[6]]+' at '+name(e[0])+'.':'').filter(Boolean).join(' ');
+ $('scores').textContent='Winning score '+score+(alt?' · Next option '+say[alt].toLowerCase()+' ('+runner+')':'');
+ const count=sites.map(()=>0);for(const e of frame)count[e[1]]++;
+ $('map').innerHTML=edges.map(([u,v,r])=>line(u,v,'class="edge" '+(r?'stroke-dasharray="5 6"':''))).join('')+
+  line(a,b,'stroke="#c54e22" stroke-width="6"')+sites.map((s,i)=>{
+   const [x,y]=coord(i),r=12+Math.min(10,Math.sqrt(count[i])*2);
+   return `<g transform="translate(${x} ${y})">${i===b?`<circle r="${r+6}" stroke="#bd4a25" fill="none" stroke-width="2"/>`:''}
+   <circle r="${r}" fill="${i===b?'#b43c1e':count[i]?'#195e52':'#74897c'}"/><text class="point" y="4">${count[i]}</text>
+   <text y="${r+22}">${s[0]}</text></g>`;
+  }).join('');
+ $('summary').innerHTML=[['anonymous','Ignore identities'],['G','Recognise individuals'],['stay','Value staying nearby'],['feedback','Learn from misses']].map(([key,title])=>{
+  const r=results[key];return `<tr class="${mode===key?'key':''}"><td>${title}</td><td>${r[0].toFixed(2)}</td><td>${Math.round(r[1]).toLocaleString('en')}</td><td>${r[2].toFixed(2)}</td><td>${r[3].toFixed(2)}%</td></tr>`
+ }).join('');
+ if(t===671)stop();
+}
+function go(t){$('tick').value=t;show()}
+for(const id of ['tick','mode','agent'])$(id).oninput=()=>{stop();show()};
+$('story').onclick=()=>{stop();$('mode').value='G';$('agent').value=20;go(65)};
+$('next').onclick=()=>{stop();go(+$('tick').value+1)};
+$('prev').onclick=()=>{stop();go(+$('tick').value-1)};
+$('first').onclick=()=>{stop();const frames=traces[$('mode').value],id=+$('agent').value;
+ for(let i=1;i<=672;i++){const t=(+$('tick').value+i)%672;if(frames[t].some((e,j)=>e[2]==='give'&&(j===id||e[5]===id)))return go(t)}
+ $('exchange').textContent='No gifts involving this agent in this run.'};
+$('play').onclick=()=>{if(timer)return stop();if(+$('tick').value===671)go(0);$('play').textContent='Pause';timer=setInterval(()=>go(+$('tick').value+1),650)};
+show();
+</script></body></html>

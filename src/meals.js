@@ -10,8 +10,9 @@ const dishes={
 function mealRules(w){
  function order(player,stall,key,pack){
   const d=dishes[key],vendor=w.get(stall.owner);
-  if(!d||!stall.menu.includes(key)||!vendor||vendor===player||(!pack&&player.sv.food>=1)||
+  if(!d||stall.available?.(key)===false||!stall.menu.includes(key)||!vendor||vendor===player||(!pack&&player.sv.food>=1)||
      (pack&&(d.cup||player.sv.pack))||!w.pay(player,vendor,d.price))return false;
+  stall.release?.(key);
   if(pack)player.sv.pack=key;
   else player.sv.food=Math.min(1,player.sv.food+d.food);
   w.act(pack?'packed':'ate',{who:player.id,to:vendor.id,place:stall.shop,at:player.at.slice(),
@@ -158,6 +159,7 @@ function orderAt(c){
   const row=document.createElement('div');
   row.innerHTML=`<b lang="bs">${d.bs}</b><strong>${d.price} din</strong><small>${d.en} · +${Math.round(d.food*100)}%</small>`;
   $('foodChoices').append(row);
+  if(c.available?.(key)===false){row.append('Sold out');continue}
   const buy=pack=>{
    where();
    if(foodDistance(c)>4.5||!meals.order(YOU,c,key,pack))return;
