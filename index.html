@@ -14,6 +14,7 @@ canvas{display:block}button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0}
 :focus-visible{outline:3px solid #ffd9a0;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#wearBox{margin:2px 0 14px}#wearBox summary{cursor:pointer;padding:6px 0}#atlas .found{margin:0;padding:10px 0;border-bottom:1px solid #ddcfb4;line-height:1.45}
 </style></head><body>
 <style>
 #view{position:fixed;inset:0;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -656,7 +657,7 @@ const LORE={
  mah:['Brankovcu','Luci','Cernici','Donjoj Mahali','Mazoljicama','Carini','Podhumu','Zaliku'],mahE:['Brankovac','Luka','Cernica','Donja Mahala','Mazoljice','Carina','Podhum','Zalik'],
  from:[['Nevesinja','Nevesinje'],['Stoca','Stolac'],['Konjica','Konjic'],['Jablanice','Jablanica'],['Čapljine','Čapljina'],['Blagaja','Blagaj'],['Lištice','Lištica'],['Počitelja','Počitelj']],
  // key, title, male, female, English, monthly pay in dinars (placeholder)
- job:{kaf:['café keeper','Držim ovu kafanu. Kafa je svježa.','Držim ovu kafanu. Kafa je svježa.','I run the café. The coffee’s fresh.',4300],trafik:['kiosk keeper','Držim trafiku. Novine, cigare, žvake.','Držim trafiku. Novine, cigare, žvake.','I keep the kiosk. Papers, cigarettes, chewing gum.',3600],taksi:['taxi driver','Taksiram. Gdje ćemo?','Taksiram. Gdje ćemo?','I drive a taxi. Where to?',4500],voza:['bread van driver','Razvozim hljeb od četiri ujutro.','Razvozim hljeb od četiri ujutro.','I’ve been delivering bread since four this morning.',3900],soko:['aircraft worker','Radim u Sokolu, na avionima.','Radim u Sokolu, u montaži.','I work at Soko, on the aircraft.',5200],duhan:['tobacco worker','Radim u Fabrici duhana.','Radim u Fabrici duhana, na pakovanju.','I work at the tobacco factory.',3900],salaj:['mill hand','Radim u „Đuri Salaju“, kod razboja.','Tkam u „Đuri Salaju“, tri smjene.','I work the looms at the cotton mill, three shifts.',3700],voz:['railwayman','Na željeznici sam, pruga Sarajevo–Ploče.','Prodajem karte na stanici.','I’m on the railway, the Sarajevo to Ploče line.',4300],ucit:['teacher','Učitelj sam, četvrti razred.','Učiteljica sam, četvrti razred.','I teach the fourth grade.',4600],stud:['student','Studiram ovdje, univerzitet je tek otvoren.','Studiram ovdje, univerzitet je tek otvoren.','I’m a student. The university has only just opened.',900],gast:['guest worker','Radim u Stuttgartu. Kući sam do ponedjeljka.','Radim u Münchenu. Kući sam do ponedjeljka.','I work in Germany. I’m home until Monday.',14000],penz:['pensioner','U penziji sam. Sad radim samo na sebi.','U penziji sam, ali unuci ne daju mira.','I’m retired. The grandchildren disagree.',2600],kuca:['at home','Kod kuće sam.','Kod kuće sam, a to je dva posla.','I keep house, which is two jobs.',600],kaz:['coppersmith','Kazandžija sam, treće koljeno.','Kazandžija sam, treće koljeno.','I’m a coppersmith, third generation.',4100],trg:['shopkeeper','Držim dućan u čaršiji.','Držim dućan u čaršiji.','I keep a shop in the bazaar.',4400],cevap:['ćevapi cook','Roštilj je moj zanat.','Roštilj je moj zanat.','The grill is my trade.',4000],mil:['militia officer','U miliciji sam dvanaest godina.','U miliciji sam.','Twelve years in the militia.',4800],imam:['imam','Služim ovu džamiju.','','I serve this mosque.',2900],skola:['pupil','Idem u školu. Nažalost.','Idem u školu. Odlikašica sam!','I go to school, sadly.',40],skak:['diver','Skačem s mosta od četrnaeste.','Skačem s mosta od četrnaeste.','I’ve been diving off the bridge since I was fourteen.',1500],putn:['visitor','','','Just passing through, with too much luggage.',9000]},
+ job:{pek:['baker','Pekar sam. Kad ti ustaneš, ja sam već gotov.','Pekarka sam. Kad ti ustaneš, ja sam već gotova.','I’m a baker. By the time you’re up, I’m finished.',4200],kaf:['café keeper','Držim ovu kafanu. Kafa je svježa.','Držim ovu kafanu. Kafa je svježa.','I run the café. The coffee’s fresh.',4300],trafik:['kiosk keeper','Držim trafiku. Novine, cigare, žvake.','Držim trafiku. Novine, cigare, žvake.','I keep the kiosk. Papers, cigarettes, chewing gum.',3600],taksi:['taxi driver','Taksiram. Gdje ćemo?','Taksiram. Gdje ćemo?','I drive a taxi. Where to?',4500],voza:['bread van driver','Razvozim hljeb od četiri ujutro.','Razvozim hljeb od četiri ujutro.','I’ve been delivering bread since four this morning.',3900],soko:['aircraft worker','Radim u Sokolu, na avionima.','Radim u Sokolu, u montaži.','I work at Soko, on the aircraft.',5200],duhan:['tobacco worker','Radim u Fabrici duhana.','Radim u Fabrici duhana, na pakovanju.','I work at the tobacco factory.',3900],salaj:['mill hand','Radim u „Đuri Salaju“, kod razboja.','Tkam u „Đuri Salaju“, tri smjene.','I work the looms at the cotton mill, three shifts.',3700],voz:['railwayman','Na željeznici sam, pruga Sarajevo–Ploče.','Prodajem karte na stanici.','I’m on the railway, the Sarajevo to Ploče line.',4300],ucit:['teacher','Učitelj sam, četvrti razred.','Učiteljica sam, četvrti razred.','I teach the fourth grade.',4600],stud:['student','Studiram ovdje, univerzitet je tek otvoren.','Studiram ovdje, univerzitet je tek otvoren.','I’m a student. The university has only just opened.',900],gast:['guest worker','Radim u Stuttgartu. Kući sam do ponedjeljka.','Radim u Münchenu. Kući sam do ponedjeljka.','I work in Germany. I’m home until Monday.',14000],penz:['pensioner','U penziji sam. Sad radim samo na sebi.','U penziji sam, ali unuci ne daju mira.','I’m retired. The grandchildren disagree.',2600],kuca:['at home','Kod kuće sam.','Kod kuće sam, a to je dva posla.','I keep house, which is two jobs.',600],kaz:['coppersmith','Kazandžija sam, treće koljeno.','Kazandžija sam, treće koljeno.','I’m a coppersmith, third generation.',4100],trg:['shopkeeper','Držim dućan u čaršiji.','Držim dućan u čaršiji.','I keep a shop in the bazaar.',4400],cevap:['ćevapi cook','Roštilj je moj zanat.','Roštilj je moj zanat.','The grill is my trade.',4000],ink:['meter reader','Čitam brojila. Znam svaka vrata u ovom gradu.','Čitam brojila. Znam svaka vrata u ovom gradu.','I read the electricity meters. I know every door in this town.',4200],mil:['militia officer','U miliciji sam dvanaest godina.','U miliciji sam.','Twelve years in the militia.',4800],imam:['imam','Služim ovu džamiju.','','I serve this mosque.',2900],skola:['pupil','Idem u školu. Nažalost.','Idem u školu. Odlikašica sam!','I go to school, sadly.',40],skak:['diver','Skačem s mosta od četrnaeste.','Skačem s mosta od četrnaeste.','I’ve been diving off the bridge since I was fourteen.',1500],putn:['visitor','','','Just passing through, with too much luggage.',9000]},
  // what they want: kind, dinars or event, male, female, English
  want:[['save',42000,'Štedim za fiću. Još malo pa ću ga i vidjeti.','Štedim za fiću. Muž misli da je za njega.','I’m saving for a Fićo.'],['save',9000,'Hoću televizor u boji prije zime.','Hoću televizor u boji prije zime.','I want a colour television before winter.'],['save',15000,'Kćerka se udaje na proljeće. Svadba košta.','Kćerka se udaje na proljeće. Svadba košta.','My daughter marries in spring. Weddings cost money.'],['save',60000,'Sprat po sprat, zidam kuću. Već sedam godina.','Sprat po sprat, zidamo kuću. Već sedam godina.','I’m building a house, floor by floor. Seven years now.'],['see','jumped','Volio bih još jednom vidjeti pravu lastu s mosta.','Voljela bih još jednom vidjeti pravu lastu s mosta.','I’d love to see one more proper swallow dive off the bridge.'],['wait','son','Čekam sina iz Njemačke. Piše, ali ne dolazi.','Čekam sina iz Njemačke. Piše, ali ne dolazi.','I’m waiting for my son to come home from Germany. He writes, but he doesn’t come.'],['wait','sea','Šezdeset kilometara do mora, a nikako da odem.','Šezdeset kilometara do mora, a nikako da odem.','Sixty kilometres to the sea, and I never get there.']],
  wantK:[['see','jumped','Hoću vidjeti skok. Pravi!','Hoću vidjeti skok. Pravi!','I want to see a jump. A real one!'],['save',350,'Skupljam za loptu, onu kožnu.','Skupljam za rošule.','I’m saving up for a proper ball.']],
@@ -701,6 +702,383 @@ function tellMemory(w,p,m,you='you'){const e=w.event(m.e);if(!e)return null;cons
  if(e.verb=='drove_at'&&mine)return['Polako s tim autom! Ovdje se živi.','Slow down in that car! People live here.'];
  if(e.verb=='swam'&&mine)return['Mokri se ne sjeda na moju stolicu.','No sitting on my chair while you’re wet.'];
  return null}
+/* What there is, and what is thought of it. Data only: no rule in here, and no rule elsewhere may name anything in here (tests/kinds.test.mjs checks).
+   A thing is what can be done with it and what happens to it: it covers a part of the body, wears out by walking, is made of other things, cools, goes stale,
+   gets used up at so much a day, draws current. Add a line and the town starts wearing it, buying it, running out of it, mending it and minding it.
+
+   is       broader kind; properties are inherited              slot,covers  where it is worn and what it hides; layer:'under' if it only counts beneath
+   wear     {by:'km'|'days', life}; mend {by: trade or 'home', din, max}     who  who has one: {age,fem,fam,type,job,w}
+   home     what a household gets through a day: {adult} or {house}, share of homes, without: appliance that makes it unnecessary
+   made     {by: trade, of:{kind:amount}}  heat {from,tau}  keeps  minutes until it is stale    from  who sells it: an institution or a trade
+   draws    kWh a day        share  part of homes that have one                 worn,out  what people say when it is worn through or run out
+   Prices are invented unless ENTITIES.md says otherwise. */
+const KINDS={
+ thing:{},
+ /* worn */
+ garment:{is:'thing',from:'razvitak',maker:'Đuro Salaj cotton, sewn in Mostar',wear:{by:'days',life:420},mend:{by:'home',din:0,max:3},price:180,shape:'heap',size:'cloth',
+  marks:['A name tape inside, half picked out.','One button is not like the others.','Taken in at the seam, and let out again.','A burn the size of a pinhead, from a cigarette that wasn’t theirs.','The pocket has been resewn from the inside.','The label says a size nobody in this house is.']},
+ footwear:{is:'garment',slot:'feet',covers:['feet'],maker:'Borovo, Vukovar',wear:{by:'km',life:800},mend:null,shape:'pair',size:'foot',worn:['Propao mi đon. Čuvaj se kiše, kažu.','I’ve gone through the sole. Stay out of the rain, they tell me.'],
+  marks:['The left heel is worn on the outside. The right one isn’t.','The lace on the left has been broken and knotted.','A folded piece of newspaper under the insole, for the fit.','Lime dust in the welt that no brush gets out.','A name inked under the tongue: {name}.','One eyelet is missing and has been for some time.','Newer laces than shoes.','A size too big. They were on offer.','Handed down from {elder}. The initials inside are not theirs.']},
+ leathered:{is:'footwear',mend:{by:'leather',din:90,max:4}},
+ patike:{is:'footwear',bs:'Platnene patike',en:'canvas plimsolls',wear:{by:'km',life:450},price:120,who:[{age:[0,14],w:7}]},
+ startas:{is:'footwear',bs:'Startas',en:'Startas canvas shoes',wear:{by:'km',life:620},price:190,since:1976.3,who:[{age:[14,27],w:6}]},
+ borosana:{is:'footwear',bs:'Borosana',en:'Borosana work shoes',wear:{by:'km',life:1100},price:260,since:1969,who:[{fem:1,age:[18,99],job:['salaj','duhan','ucit','trg','kaf','pek'],w:9}]},
+ cipele:{is:'leathered',bs:'Kožne cipele',en:'leather lace-ups',wear:{by:'km',life:850},price:420,who:[{age:[14,27],fem:0,w:4},{age:[27,99],w:8}]},
+ radne:{is:'leathered',bs:'Radne cipele',en:'work boots',maker:'issued at the plant',wear:{by:'km',life:1300},price:380,who:[{job:['soko','voz','ink'],age:[18,99],w:14}]},
+ sluzbene:{is:'leathered',bs:'Službene cipele',en:'uniform shoes',maker:'issued by the militia',wear:{by:'km',life:1000},price:400,who:[{job:['mil'],w:999}]},
+ salonke:{is:'leathered',bs:'Salonke',en:'court shoes',maker:'bought on a day trip to Trieste',wear:{by:'km',life:520},price:480,who:[{type:['lady'],w:8}]},
+ opanci:{is:'leathered',bs:'Opanci',en:'leather opanci',maker:'made by hand in the bazaar',wear:{by:'km',life:700},price:180,who:[{type:['shawl'],w:40},{type:['elder'],w:1.5}]},
+ sandale:{is:'leathered',bs:'Sandale',en:'leather sandals',wear:{by:'km',life:600},price:220,who:[{age:[0,99],w:2},{fem:1,age:[14,60],w:3}]},
+ carape:{is:'garment',slot:'socks',layer:'under',covers:['feet'],bs:'Čarape',en:'socks',maker:'knitted at home, or Ključ, Sarajevo',wear:{by:'km',life:300},mend:{by:'home',din:0,max:4},price:25,who:[{w:1}],marks:['Darned at the heel in a wool that nearly matches.','One is longer than the other now.']},
+ gace:{is:'garment',slot:'under',layer:'under',covers:['hips'],bs:'Gaće',en:'underwear',wear:{by:'days',life:260},mend:{by:'home',din:0,max:1},price:40,who:[{w:1}],marks:['Boiled every Monday since they were bought.']},
+ pantalone:{is:'garment',slot:'legs',covers:['legs','hips'],bs:'Pantalone',en:'trousers',price:320,who:[{fem:0,age:[14,99],w:6},{fem:1,age:[14,40],w:1.5}],marks:['A bicycle clip has left its line on the right ankle.','The knees are thinner than the rest.','The turn-ups hold a little sawdust.']},
+ farmerke:{is:'garment',slot:'legs',covers:['legs','hips'],bs:'Farmerke',en:'jeans from Trieste',maker:'Ponte Rosso market, Trieste',wear:{by:'days',life:700},price:450,who:[{age:[14,30],w:5}],marks:['Worn in the bath once, to make them fit.','The label is on the outside, where people can see it.']},
+ kratke:{is:'garment',slot:'legs',covers:['legs','hips'],bs:'Kratke pantalone',en:'short trousers',price:90,who:[{fem:0,age:[0,14],w:8}],marks:['Grass on the seat that has survived every wash.']},
+ suknja:{is:'garment',slot:'legs',covers:['legs','hips'],bs:'Suknja',en:'a skirt',price:240,who:[{fem:1,age:[0,99],w:6}],marks:['The hem was let down this spring. You can see where it was.']},
+ dimije:{is:'garment',slot:'legs',covers:['legs','hips'],bs:'Dimije',en:'dimije',maker:'sewn at home, nine metres of it',wear:{by:'days',life:900},price:260,who:[{fem:1,fam:['a'],age:[56,99],w:12}],marks:['The cloth was bought for curtains.']},
+ kosulja:{is:'garment',slot:'torso',covers:['torso'],bs:'Košulja',en:'a shirt',price:170,who:[{fem:0,age:[14,99],w:6}],marks:['The collar has been turned.','A pen has leaked in the pocket, once.']},
+ majica:{is:'garment',slot:'torso',covers:['torso'],bs:'Majica',en:'a cotton top',price:80,who:[{age:[0,30],w:5}],marks:['Velež won the day this was last clean.']},
+ bluza:{is:'garment',slot:'torso',covers:['torso'],bs:'Bluza',en:'a blouse',price:190,who:[{fem:1,age:[14,99],w:7}],marks:['The top button is sewn on with black thread.']},
+ uniforma:{is:'garment',slot:'torso',covers:['torso'],bs:'Bluza milicije',en:'a uniform tunic',maker:'issued by the militia',price:500,who:[{job:['mil'],w:999}],marks:['The number has been polished more than the buttons.']},
+ beretka:{is:'garment',slot:'head',covers:['head'],bs:'Francuska kapa',en:'a beret',wear:{by:'days',life:2600},price:70,who:[{fem:0,age:[50,99],w:5}],marks:['It has taken the shape of one head and would fit no other.']},
+ samija:{is:'garment',slot:'head',covers:['head'],bs:'Šamija',en:'a headscarf',wear:{by:'days',life:900},price:60,who:[{fem:1,age:[50,99],w:8}],marks:['One corner is softer than the rest, from being chewed by somebody’s grandchild.']},
+ ahmedija:{is:'garment',slot:'head',covers:['head'],bs:'Ahmedija',en:'a fez with a white band',wear:{by:'days',life:3000},price:200,who:[{job:['imam'],w:999}],marks:['The band is rewound every Thursday night.']},
+ kaput:{is:'garment',slot:'over',covers:['torso','hips','legs'],bs:'Kaput',en:'a coat',wear:{by:'days',life:2200},price:900,who:[{w:1}],marks:['There is a tram ticket in the lining.']},
+ cebe:{is:'garment',slot:'over',covers:['torso','hips','legs'],bs:'Ćebe',en:'a grey blanket',maker:'property of the station',price:150,who:[]},
+ /* used up */
+ provision:{is:'thing',unit:'g',from:'razvitak',lend:1},
+ kafa_sirova:{is:'provision',bs:'Sirova kafa',en:'green coffee',price:.10,pack:10000,keepsake:'sack'},
+ kafa:{is:'provision',bs:'Kafa',en:'coffee',price:.14,pack:250,made:{by:'cafe',of:{kafa_sirova:1.19}},home:{adult:6.3},out:['Ostali smo bez kafe. Bez kafe se ne može ni misliti.','We’re out of coffee. You can’t even think without coffee.']},
+ secer:{is:'provision',bs:'Šećer',en:'sugar',price:.014,pack:1000,home:{adult:60},out:['Nemamo ni kocke šećera u kući.','There isn’t a lump of sugar in the house.']},
+ brasno:{is:'provision',bs:'Brašno',en:'flour',price:.007,pack:5000,bulk:50000,from:'zito',home:{adult:110},out:['Nestalo nam brašna.','We’re out of flour.']},
+ ulje:{is:'provision',bs:'Ulje',en:'cooking oil',unit:'ml',price:.022,pack:1000,home:{adult:28}},
+ so:{is:'provision',bs:'So',en:'salt',price:.004,pack:1000,home:{adult:9}},
+ sir:{is:'provision',bs:'Sir',en:'cheese',price:.05,pack:500,bulk:10000,from:'hepok',home:{adult:18}},
+ orasi:{is:'provision',bs:'Orasi',en:'walnuts',price:.11,pack:2000,from:'privreda'},
+ meso:{is:'provision',bs:'Mljeveno meso',en:'minced beef',price:.075,pack:5000,from:'hepok',keeps:2880,lend:0},
+ luk:{is:'provision',bs:'Luk',en:'onions',price:.008,pack:5000,from:'privreda'},
+ smokve:{is:'provision',bs:'Smokve',en:'figs',price:.02,pack:4000,from:'privreda',keeps:2880,lend:0},
+ cumur:{is:'provision',bs:'Ćumur',en:'charcoal',price:.006,pack:20000,from:'privreda',lend:0},
+ drva:{is:'provision',bs:'Drva',en:'firewood',unit:'kg',price:1.1,pack:200,from:'privreda',lend:0,home:{house:4.5,without:'sporet'},out:['Drva su nam pri kraju, a zima tek dolazi.','We’re nearly through the firewood, and winter’s still to come.']},
+ sapun:{is:'provision',bs:'Sapun',en:'soap',unit:'pieces',price:9,pack:2,home:{adult:.03},lend:0},
+ cigarete:{is:'provision',bs:'Cigarete',en:'cigarettes',unit:'pieces',price:.45,pack:20,from:'duhan',lend:0,home:{house:17,share:.55},out:['Je l’ imaš cigaru? Nestalo mi.','Have you got a cigarette? I’m out.']},
+ somun:{is:'provision',bs:'Somun',en:'flatbread',unit:'pieces',price:5,pack:1,from:'pekara',keeps:1200,lend:0,heat:{from:96,tau:26},made:{by:'pekara',of:{brasno:85,so:1.5}},home:{adult:.8},out:['Nije bilo hljeba kad smo došli.','There was no bread left when we got there.']},
+ sirnica:{is:'provision',bs:'Sirnica',en:'cheese pie',unit:'pieces',price:15,keeps:900,lend:0,heat:{from:92,tau:40},made:{by:'pekara',of:{brasno:90,sir:60,ulje:10}}},
+ baklava:{is:'provision',bs:'Baklava',en:'walnut pastry',unit:'pieces',price:10,keeps:7200,lend:0,made:{by:'cafe',of:{brasno:28,secer:36,orasi:17,ulje:9}}},
+ /* draws current */
+ appliance:{is:'thing',supply:'struja'},
+ frizider:{is:'appliance',en:'fridge',share:.64,draws:1.05},tv:{is:'appliance',en:'television',share:.66,draws:.42},sporet:{is:'appliance',en:'electric cooker',share:.60,draws:1.0,each:.42},
+ bojler:{is:'appliance',en:'water heater',share:.42,draws:1.15,each:.55,blame:['To je onaj bojler.','It’s that water heater.']},masina:{is:'appliance',en:'washing machine',share:.44,kids:.12,draws:.30},
+ usisivac:{is:'appliance',en:'vacuum cleaner',share:.35,draws:.05},pegla:{is:'appliance',en:'iron',share:.93,draws:.10},radio:{is:'appliance',en:'radio',share:.92,draws:.06},grijalica:{is:'appliance',en:'electric heater',share:.36,draws:0,cold:7},
+ /* found about the place: who made it, and what is on the side nobody looks at. # is a number, {y} a year */
+ fildzan:{is:'thing',maker:['Porcelain, Jugokeramika, Zaprešić','Porcelain, Titov Veles'],marks:['A thumbprint in the glaze under the foot, from whoever dipped it.','A hair crack that has been there since the kiln.','The seconds mark, half rubbed off.']},
+ copperware:{is:'thing',craft:'copper',marks:['The tinning inside was done in one go and shows where he turned it.','Two hammer strokes closer together than the rest. Somebody spoke to him.','A tiny punch mark by the handle: his, not his father’s.']},
+ dzezva:{is:'copperware'},ibrik:{is:'copperware'},tepsija:{is:'copperware'},
+ bicikl:{is:'thing',vehicle:1,maker:['Rog, Ljubljana','Partizan, Subotica'],marks:['Frame number # under the crank, under the dirt.','A coin wedged beneath the saddle clip to stop it squeaking.','The back tyre is newer than the front. It always is.']},
+ auto:{is:'thing',vehicle:1,maker:['Zastava, Kragujevac'],marks:['Under the driver’s seat: a comb, a hotel pencil, forty-one dinars nobody knows about.','The spare has never been out of the boot.','Someone has written a mileage on the door post and the word “ulje”.']},
+ cilim:{is:'thing',maker:['By hand, Stolac','By hand, Sarajevo','By hand, Gacko'],marks:['On the back you can see where she ran out of one red and started another.','One row goes the wrong way. It was left in on purpose, or that is what is said.']},
+ sto:{is:'thing',maker:['A joiner’s shop across the river'],marks:['Underneath in pencil: “kafana, 6 kom.”','A folded beer mat under one foot.','A ring from every glass since {y}.']},
+ klupa:{is:'thing',maker:['The town workshop'],marks:['The boards were painted on the side you can see.','Two sets of initials, one crossed out.']},
+ lampa:{is:'thing',maker:['Cast in Ilijaš'],marks:['The hatch at the bottom is held by a screw that doesn’t belong to it.','A swallow’s nest was scraped off the bracket in the spring.']},
+ anything:{is:'thing',maker:['Here in the bazaar','In a factory nobody here has seen'],marks:['The side against the wall is a different colour.','A price in pencil, older than the money.']}};
+// the order people dress in. A slot already covered (a dress over the legs) is skipped; p is the chance of bothering
+const SLOTS=[['under',1],['socks',.8],['legs',1],['torso',1],['feet',1],['head',.6]];
+/* what is put in front of you: price, how filling, and what it uses up */
+const dishes={
+ somun:{bs:'Somun',en:'Flatbread',price:5,food:.22,uses:{somun:1}},
+ sirnica:{bs:'Sirnica',en:'Cheese pie',price:15,food:.44,uses:{sirnica:1}},
+ voce:{bs:'Smokve',en:'Figs in a paper cone',price:8,food:.22,uses:{smokve:220}},
+ kafa:{bs:'Kafa',en:'Bosnian coffee',price:6,food:.12,cup:true,lingers:1,uses:{kafa:7,secer:8}},
+ baklava:{bs:'Baklava',en:'Walnut pastry',price:10,food:.20,uses:{baklava:1}},
+ cevap:{bs:'Ćevapi u somunu',en:'Grilled beef in flatbread with onion',price:28,food:.60,uses:{meso:130,somun:1,luk:30,cumur:60}}};
+/* trades: what a kind of shop offers, how many it expects to sell (a seat turns over so many times), what it can do, and its hours if they are its own */
+const TRADES={
+ cafe:{en:'Café',serves:{kafa:{seat:11},baklava:{seat:1.2}},haunt:1,draws:7.5},
+ pekara:{en:'Bakery',serves:{somun:{day:90},sirnica:{day:70}},draws:3.5,hours:[150,690],before:'aksam',every:40,job:'pek'},
+ fruit:{en:'Fruit stall',serves:{voce:{day:30}},draws:1.6},
+ grill:{en:'Grill',serves:{cevap:{day:60}},draws:.3},
+ leather:{en:'Leather goods',draws:.8},copper:{en:'Coppersmith',draws:.8},post:{en:'Postcards',draws:.8},rug:{en:'Rug shop',draws:.8}};
+const HOUSES_OF={struja:'Elektro-Hercegovina',razvitak:'Razvitak, department store and wholesaler',privreda:'Employers and shops across town',zito:'Žitopromet, flour',hepok:'HEPOK, meat and dairy',duhan:'Tobacco factory'};
+/* supplies that come down a wire or a pipe and are read off a meter */
+const SUPPLIES={struja:{bs:'Struja',en:'electricity',unit:'kWh',price:.92}}; // the 1978 household average in neighbouring Croatia
+/* ── Customs. What is right where, how much it matters, and in what way ──
+   at      kinds of place it holds in; not: places it doesn't       wearing/bare/under   a worn kind, a part left bare, a part with only underthings over it
+   doing   something being done        when  a condition of the day        over   smaller matters this one swallows
+   g       how grave. The rest say what sort of thing it is, and who will feel it how is left to each person:
+   sacred  offends the devout     decency  offends the proper     exposed  makes the kind sorry for you     forgive  a stranger may not have known     funny  makes some laugh
+   shield  children are taken out of sight of it        law  the militia's business, with its fine */
+const CUSTOMS={
+ naked:{at:['street','bridge','porch','mosque','shore'],bare:'hips',over:['undressed','shirtless','barefoot','socks','mosqueskin'],g:1,sacred:.5,decency:1,exposed:1,funny:.85,shield:1,law:300,
+  en:'walking about with nothing on',told:['bez igdje ičega na sebi','without a stitch on'],
+  say:{anger:[['Sram te bilo! Ovdje žive ljudi!','Shame on you! People live here!'],['Obuci se! Djeca gledaju!','Put something on! There are children!']],horror:[['Kuku meni! Bože sačuvaj!','Oh Lord! God preserve us!'],['Ne gledaj, ne gledaj tamo!','Don’t look, don’t look over there!']],
+   pity:[['Šta ti je, dušo? Ko ti je ovo uradio?','What’s happened to you, love? Who did this to you?'],['Dođi ovamo. Ogrni se, pobogu.','Come here. Wrap yourself up, for God’s sake.']],mirth:[['Ljudi, neko je izgubio opkladu!','Everybody, someone’s lost a bet!'],['Je li to nova moda iz Trsta?','Is that the new fashion from Trieste?']]},
+  later:{anger:['S tobom nemam o čemu pričati. Vidio je to cijeli komšiluk.','I’ve nothing to say to you. The whole neighbourhood saw it.'],horror:['Bože, to si ti. Ne mogu te ni pogledati.','God, it’s you. I can’t even look at you.'],pity:['Jesi li bolje? Mislim na tebe od onog dana.','Are you better? I’ve been thinking of you since that day.'],mirth:['O, danas u robi! Ne prepoznah te.','Oh, dressed today! I didn’t recognise you.']}},
+ undressed:{at:['street','bridge','porch','mosque'],under:'hips',over:['shirtless','barefoot','socks','mosqueskin'],g:.62,sacred:.4,decency:.9,exposed:.7,funny:1,
+  en:'going out in underwear',told:['u samim gaćama','in nothing but underwear'],
+  say:{anger:[['Gaće se nose ispod nečega!','Those go underneath something!']],horror:[['Bože, u gaćama nasred ulice.','God, in underwear in the middle of the street.']],pity:[['Jesu li te pokrali? Čekaj, imam nešto da obučeš.','Were you robbed? Wait, I’ve something you can put on.']],mirth:[['Plaža ti je na onu stranu!','The beach is that way!']]},
+  later:{anger:['Vidim, danas nosiš i pantalone. Bilo je vrijeme.','I see you’re wearing trousers today. About time.'],horror:['Radije ne bih o onome.','I’d rather not talk about that.'],pity:['Jesu li ti našli stvari?','Did they find your things?'],mirth:['Kako je bilo na plaži?','How was the beach?']}},
+ shod:{at:['mosque'],wearing:'footwear',g:.74,sacred:1,decency:.25,forgive:1.05,funny:.10,sorry:'imam',
+  en:'walking on the mosque carpet in shoes',told:['u cipelama po džamijskom ćilimu','over the mosque carpet in shoes'],
+  say:{anger:[['Cipele! Na ćilimu! Izlazi!','Shoes! On the carpet! Out!'],['Ljudi ovdje spuštaju čelo na pod!','People put their foreheads to this floor!']],horror:[['Estagfirullah. Gdje se ovdje klanja…','Astaghfirullah. Where people pray…']],pity:[['Cipele, molim te. Ostavljaju se kraj vrata.','Shoes, please. We leave them by the door.'],['Ne mari, nije se znalo. Izuj se pa slobodno uđi.','You didn’t know. Take them off and you’re welcome.']],mirth:[['U cipelama u džamiju. Majka te nije učila.','Into a mosque with shoes on. Your mother never taught you.']]},
+  later:{anger:['Onaj ćilim pamti, a pamtim i ja.','That carpet remembers, and so do I.'],horror:['Na tom mjestu se klanja. Ne mogu to zaboraviti.','People pray on that spot. I can’t forget it.'],pity:['Znaš sad za cipele. Dođi opet.','You know about the shoes now. Come again.'],mirth:['Pazi da se izuješ i pred krevet.','Mind you take them off for bed, too.']}},
+ mosqueskin:{at:['mosque'],bare:'torso',g:.55,sacred:.9,decency:.5,forgive:.6,funny:.2,sorry:'imam',en:'standing in the mosque half dressed',told:['bez košulje u džamiji','in the mosque with no shirt on'],
+  say:{anger:[['Ovo nije plaža.','This is not a beach.']],pity:[['Obuci košulju, pa uđi.','Put a shirt on, then come in.']]}},
+ ridden:{at:['mosque'],doing:'riding',g:.95,sacred:1,decency:.6,funny:.5,sorry:'imam',en:'riding into the mosque',told:['na točkovima u džamiju','into the mosque on wheels'],say:{anger:[['Jesi li pri sebi?!','Are you out of your mind?!']]}},
+ ran:{at:['mosque'],doing:'running',g:.34,sacred:.8,decency:.4,forgive:.5,funny:.3,en:'running in the mosque',told:['trčeći po džamiji','running about the mosque'],say:{anger:[['Polako! Ovo je džamija.','Slowly! This is a mosque.']],pity:[['Polako, ne bježi ti niko.','Slowly. Nobody’s chasing you.']]}},
+ fastbreaker:{at:['street','bridge'],doing:'eating',when:'fasting',g:.30,sacred:1,forgive:.8,funny:.1,en:'eating in the street in the fast',told:['s hranom u ruci usred posta','eating in the street in the middle of the fast'],
+  say:{anger:[['Barem se skloni. Ljudi poste.','At least step out of sight. People are fasting.']],pity:[['Neka, neka. Prijatno ti bilo.','It’s all right. Enjoy it.']]}},
+ shirtless:{at:['street'],bare:'torso',g:.20,decency:.7,sacred:.2,funny:.5,exposed:.2,en:'going shirtless in the bazaar',told:['bez košulje kroz čaršiju','through the bazaar with no shirt'],say:{anger:[['Košulju! Ovo je čaršija.','A shirt! This is the bazaar.']],mirth:[['Vruće, a?','Hot, is it?']]}},
+ socks:{at:['street','bridge'],under:'feet',g:.18,funny:1,exposed:.5,decency:.1,en:'going about in socks',told:['u čarapama po kaldrmi','in socks on the cobbles'],say:{mirth:[['Ode neko u tuđim cipelama!','Somebody’s walked off in your shoes!']],pity:[['Pokvasićeš noge.','You’ll get your feet wet.']]}},
+ barefoot:{at:['street','bridge'],bare:'feet',g:.20,exposed:1.1,funny:.3,decency:.2,en:'going barefoot',told:['bez cipela po kaldrmi','barefoot on the cobbles'],say:{pity:[['Bez cipela po kamenu? Prehladićeš se.','No shoes, on this stone? You’ll catch a chill.']],mirth:[['Bez cipela, kao u ratu.','No shoes, like in the war.']]}}};
+// what is said when a custom has no words of its own
+const FEELINGS={anger:[['Šta to radiš?','What do you think you’re doing?']],horror:[['Bože sačuvaj.','God preserve us.']],pity:[['Je li ti dobro?','Are you all right?']],mirth:[['Vidi ti njega!','Would you look at that!']]};
+/* The material side of life. Pure rules, like world.js: no drawing, no clock of its own, and nothing in here knows what any particular thing is.
+   What exists is in vocabulary.js. This file knows only what properties mean: worn, mended, made of, used up, cooling, read off a meter.
+
+   1. Nothing is made up until someone looks. A description is worked out from the entity's id and from what is already true of it
+      (age, trade, household, neighbours), so it is the same every time and cannot contradict the rest. Looking stores nothing.
+   2. Only change is stored, in e.sv: distance walked, what is left of what, meter readings, who came in and when. */
+// what an average household used in a year: Mostar in 1966 and 1967, Bosnia in 1970, then drawn on to 1978
+const YEARKWH=y=>y<1960?480:y<1966?600+(y-1960)*42:y<1970?855+(y-1966)*81:1180+(y-1970)*95;
+/* What a kind of thing is, with everything it gets from the broader kinds above it */
+function makeKinds(V){const memo={};const get=k=>memo[k]||(memo[k]=V[k]?{...(V[k].is?get(V[k].is):{}),...V[k],k}:null);const up=k=>{const L=[];while(k){L.push(k);k=V[k]?.is}return L};
+ return{get,up,is:(k,a)=>up(k).includes(a),all:(f=()=>1)=>Object.keys(V).map(get).filter(f)}}
+const kinds=makeKinds(KINDS);
+// how hot something is after so many minutes, in a room at 20
+const heatAt=(K,min)=>K.heat?20+(K.heat.from-20)*Math.exp(-Math.max(0,min)/K.heat.tau):20;
+const heatWord=t=>t>62?'hot':t>38?'warm':'cold';
+
+function makeLedger(w){
+ const L={},memo=new Map(),D=1440;
+ const once=(k,f)=>{if(!memo.has(k))memo.set(k,f());return memo.get(k)};
+ const day=()=>Math.floor(w.now/D),sv=e=>e.sv||(e.sv={}),pick=(r,a)=>a[r()*a.length|0],R2=x=>Math.round(x*100)/100;
+ const body=id=>w.get(id)||w.add({kind:'body',id,name:HOUSES_OF[id]||id,purse:5e6,purse0:5e6});
+ for(const id in HOUSES_OF)body(id);
+ const pay=(a,b,din)=>din>0&&w.pay(a,b,din);
+ const full=p=>p.name+(p.sur?' '+p.sur:'');
+ const homes=()=>once('homes',()=>w.all('home'));
+ const people=hid=>once('hh/'+hid,()=>w.all('person').filter(p=>p.hid===hid));
+ const shops=()=>once('shops',()=>w.all('shop'));
+ const trade=e=>TRADES[e.type]||{};
+ const shopOf=t=>once('trade/'+t,()=>shops().find(s=>s.type===t)||null);
+ // whoever in the house has the money: a child's things come out of a parent's purse
+ const richest=(hid,din)=>people(hid).filter(q=>q.age>=18&&q.purse>=din).sort((a,b)=>b.purse-a.purse)[0]||null;
+ const payer=(p,din)=>(p.age>=18||p.age===undefined)&&p.purse>=din?p:p.hid?richest(p.hid,din):null;
+ const book=(e,bs,en,din)=>{if(!e)return;const s=sv(e);(s.book||(s.book=[])).unshift([Math.floor(w.now),bs,en,din]);if(s.book.length>10)s.book.length=10;w.dirty=1};
+ // where a kind comes from: a trade in town has an owner to pay and a counter that can be empty; anything else is an institution
+ const source=K=>{const c=TRADES[K.from]&&shopOf(K.from);return c?{shop:c,who:w.get(c.owner)}:{who:body(TRADES[K.from]?'privreda':K.from||'privreda')}};
+
+ /* ── What people have on ── */
+ const fits=(p,q)=>(!q.age||(p.age??35)>=q.age[0]&&(p.age??35)<=q.age[1])&&(q.fem===undefined||!!q.fem===!!p.fem)&&(!q.fam||q.fam.includes(p.fam))&&(!q.type||q.type.includes(p.type))&&(!q.job||q.job.includes(p.job));
+ const WORN=kinds.all(K=>K.slot&&K.who);
+ const base=p=>once('worn/'+p.id,()=>{
+  const r=w.rng('worn/'+p.id),out=[],hid=new Set(),a=p.age??35;
+  for(const[slot,chance]of SLOTS){const bother=r()<chance,q0=r(),q1=r(),q2=r(),q3=r();
+   const C=WORN.filter(K=>K.slot===slot).map(K=>[K,Math.max(0,...K.who.filter(q=>fits(p,q)).map(q=>q.w))]).filter(c=>c[1]>0);let W=C.reduce((s,c)=>s+c[1],0)*q0,K=null;for(const c of C)if((W-=c[1])<=0){K=c[0];break}K=p.wears?kinds.get(p.wears.find(k=>kinds.get(k).slot===slot)):K;
+   if(!K||!bother&&!p.wears||K.layer!=='under'&&K.covers.every(c=>hid.has(c)))continue;if(K.layer!=='under')K.covers.forEach(c=>hid.add(c));
+   // how much it has been through, and so how old it is and how often it has been put right
+   const life=K.wear.life,pace=K.wear.by==='km'?(a<14?4.2:a>61?2.1:3.4):.5,m=K.mend?.max||0;let total=q1*life*(m?1+Math.min(m,3)*.55:.96);if(a<14)total=Math.min(total,pace*330);
+   const n=Math.min(m,Math.floor(total/life)),size=K.size==='foot'?(a<14?Math.round(27+(a-7)*1.35):p.fem?36+(q2*4|0):41+(q2*5|0)):null;
+   const elder=(p.kin||[]).map(i=>w.get(i)).find(q=>q&&!!q.fem===!!p.fem&&q.age>a&&a<17),M=(K.marks||[]).filter(s=>elder||!s.includes('{elder}'));
+   out.push({slot,k:K.k,n,used:total-n*life,size,year:Math.max(K.since||0,1978+(246-total/pace)/365),side:M[q3*M.length|0]?.replace('{name}',full(p)).replace('{elder}',elder?.name)||''})}
+  return out});
+ L.worn=p=>base(p).map(b=>{const s=p.sv?.w?.[b.slot]||{},K=kinds.get(b.k),n=s.n??b.n;
+  const used=(s.at===undefined?b.used:0)+(K.wear.by==='km'?(p.sv?.km||0)-(s.km||0):Math.max(0,day()-(s.at??246))*.5);
+  return{...b,K,n,used,wear:used/K.wear.life,got:s.bought??null,side:s.bought!=null?'New enough that it still smells of the shop.':b.side,away:s.back>=day()?s.back:null}});
+ L.item=(p,slot)=>L.worn(p).find(i=>i.slot===slot)||null;
+ L.walk=(p,km)=>{const s=sv(p);s.km=Math.round(((s.km||0)+km)*1000)/1000;w.dirty=1};
+ // worn through: put right by whoever can, or replaced. No money, and it goes on being worn
+ L.renew=(p,i,must)=>{
+  if(i.wear<1&&!must||i.away)return null;const K=i.K,M=K.mend,st=sv(p),set=o=>{(st.w||(st.w={}))[i.slot]={km:st.km||0,at:day(),...o};w.dirty=1};
+  if(M&&i.n<M.max){const c=M.by==='home'?null:shopOf(M.by),o=c&&w.get(c.owner);
+   if(M.by==='home'){if(p.hid&&(p.id!=='you'||must)){set({n:i.n+1,...(i.got!=null?{bought:i.got}:{})});return'mended'}}
+   else if(o&&o!==p){const q=p.id==='you'?(p.purse>=M.din?p:null):payer(p,M.din+40);if(!q||!pay(q,o,M.din))return null;
+    set({n:i.n+1,back:day()+2,...(i.got!=null?{bought:i.got}:{})});const l=sv(c).bench||(sv(c).bench=[]);l.unshift({p:p.id,k:K.k,till:day()+2});if(l.length>14)l.length=14;
+    book(w.get(p.hid),'Popravka, '+p.name,'Mending '+K.en+' for '+p.name,M.din);return'mended'}}
+  if(p.id==='you')return null;const src=source(K),q=payer(p,K.price+60);if(!q||q===src.who||!pay(q,src.who,K.price))return null;
+  set({n:0,bought:day()});book(w.get(p.hid),K.bs+', '+p.name,p.name+': '+K.en,K.price);return'bought'};
+ L.bench=c=>(c.sv?.bench||[]).filter(b=>b.till>=day());
+
+ /* ── What comes down a wire and is read off a meter ── */
+ const S0=Object.keys(SUPPLIES)[0]; // one so far; every figure below is kept per supply
+ const met=(e,s)=>{const v=sv(e);return(v.met||(v.met={}))[s]||(v.met[s]={})},got=(e,s)=>e.sv?.met?.[s]||{};
+ L.power=(e,s=S0)=>once('pow/'+s+e.id,()=>{
+  const r=w.rng('pow/'+e.id),shop=e.kind==='shop',F=shop?[]:people(e.id),n=F.length||1,kids=F.some(p=>p.age<18),rich=F.some(p=>p.job==='gast')?.25:0;
+  const has=shop?[]:kinds.all(K=>K.supply===s&&K.share).filter(K=>r()<K.share+rich+(kids?K.kids||0:0));
+  const wired=shop?1954+(r()*14|0):1949+Math.floor(r()*r()*20),rooms=shop?1:2+(r()*3|0),lamp=shop?.25:.10*rooms;
+  const base=shop?trade(e).draws||.8:has.reduce((q,K)=>q+K.draws+n*(K.each??.012),0);
+  const k=shop?base/5:(base+.5)/4.6;let read=0;for(let y=wired;y<1978;y++)read+=YEARKWH(y)*k;
+  return{has:has.map(K=>K.k),wired,rooms,base,lamp,cold:has.reduce((q,K)=>q+(K.cold||0),0),no:String(100000+(r()*899999|0)),read0:Math.round(read+YEARKWH(1978)*.67*k)}});
+ L.dayUse=(e,doy,s=S0)=>{const P=L.power(e,s),c=Math.cos((doy-15)/365*2*Math.PI); // 1 in January, -1 in July
+  return got(e,s).cut?0:P.base+P.lamp*(2.6+1.9*c)+P.cold*Math.max(0,c-.35)};
+ L.meter=(e,s=S0)=>L.power(e,s).read0+(got(e,s).q||0);
+ L.lastRead=(e,s=S0)=>got(e,s).last||once('last/'+s+e.id,()=>{const k=e.readAgo??Math.floor(w.rng('read/'+e.id)()*28)+1;return{day:246-k,read:L.power(e,s).read0-k*L.dayUse(e,230,s)}});
+ L.due=(e,s=S0)=>Math.round((L.meter(e,s)-L.lastRead(e,s).read)*SUPPLIES[s].price);
+ const holder=(e,din)=>e.kind==='shop'?(w.get(e.owner)?.purse>=din?w.get(e.owner):null):richest(e.id,din);
+ const settle=(e,s,q,din)=>{if(!q||!pay(q,body(s),din))return false;const v=met(e,s);v.owed=v.slip=v.cut=0;book(e,SUPPLIES[s].bs,'The '+SUPPLIES[s].en+' bill',din);return true};
+ // the reader writes down the number. If somebody with money is in, they pay on the step; if not, a slip goes under the door
+ L.read=(e,inside,s=S0)=>{const v=met(e,s),use=L.meter(e,s)-L.lastRead(e,s).read,bill=Math.max(5,Math.round(use*SUPPLIES[s].price));
+  Object.assign(v,{last:{day:day(),read:L.meter(e,s)},bill,used:Math.round(use),owed:(v.owed||0)+bill});w.dirty=1;
+  const paid=!!(inside&&settle(e,s,holder(e,v.owed),v.owed));if(!paid&&!v.slip)v.slip=day();return{used:v.used,bill,paid,owed:v.owed||0}};
+ L.bill=(e,s=S0)=>got(e,s);
+
+ /* ── What gets used up ── */
+ const dist=(a,b)=>Math.hypot(a.at[0]-b.at[0],a.at[2]-b.at[2]);
+ const next=e=>once('next/'+e.id,()=>homes().filter(h=>h!==e&&people(h.id).length).sort((a,b)=>dist(a,e)-dist(b,e)).slice(0,6));
+ // what this household gets through in a day, kind by kind
+ L.uses=e=>once('uses/'+e.id,()=>{const n=people(e.id).filter(p=>p.age>=16).length,o={};if(!n)return o;for(const K of kinds.all(K=>K.home)){const r=w.rng('uses/'+K.k+e.id),q=r(),v=r();if(q>(K.home.share??1)||K.home.without&&L.power(e).has.includes(K.home.without))continue;o[K.k]=((K.home.adult||0)*n+(K.home.house||0))*(.6+.8*v)}return o});
+ const goesOff=K=>K.keeps&&K.keeps<=D;
+ L.left=(e,k)=>e.sv?.st?.[k]??once('st/'+e.id+k,()=>{const K=kinds.get(k),r=w.rng('st/'+e.id+k)();if(e.kind==='shop'){const q=perDay(e,k);return Math.round(goesOff(K)||K.made&&trade(e)===TRADES[K.made.by]?q*(.7+.5*r):K.keeps?q*(.9+.7*r):Math.max(K.bulk||K.pack,q*8)*(.3+.6*r))}return goesOff(K)?0:Math.round(K.pack*(.08+.9*r))});
+ const put=(e,k,v)=>{const s=sv(e);(s.st||(s.st={}))[k]=R2(v);w.dirty=1};
+ const useUp=(e,shut)=>{const U=L.uses(e);
+  for(const k in U){const K=kinds.get(k),have=L.left(e,k)*(goesOff(K)?0:1)-U[k]*(.7+.6*w.rng(e.id+k+day())());if(have>0){put(e,k,have);continue}
+   const n=Math.max(1,Math.ceil(-have/K.pack)),din=Math.max(1,Math.round(K.price*K.pack*n)),src=source(K);
+   const open=src.shop?!src.shop.sv?.shutToday:!shut,q=open&&(!src.shop||L.left(src.shop,k)>=n*K.pack)&&people(e.id).filter(p=>p.age>=16&&p.purse>=din&&p!==src.who).sort((a,b)=>b.purse-a.purse)[0];
+   if(q&&pay(q,src.who,din)){if(src.shop){put(src.shop,k,L.left(src.shop,k)-n*K.pack);const z=sv(src.shop).door||(src.shop.sv.door={});z[k]=(z[k]||0)+n}
+    put(e,k,goesOff(K)?0:have+n*K.pack);if(!goesOff(K))book(e,K.bs,K.en[0].toUpperCase()+K.en.slice(1),din);if(e.sv.without)delete e.sv.without[k];
+    const o=e.sv.owes?.[k];if(o){const h=w.get(o.to);if(h)put(h,k,L.left(h,k)+o.g);put(e,k,Math.max(0,L.left(e,k)-o.g));delete e.sv.owes[k]}continue}
+   put(e,k,0);if(src.shop)(sv(src.shop).turned||(src.shop.sv.turned={}))[k]=(src.shop.sv.turned[k]||0)+n;
+   // the shops are shut or there is none: next door, if it is the sort of thing one asks for
+   if(K.lend&&!e.sv.owes?.[k]){const g=Math.round(U[k]*2);let ok=0;for(const h of next(e)){if(L.left(h,k)<g*2)continue;const a=people(e.id).find(p=>p.age>=16),b=people(h.id).find(p=>p.age>=16);if(!a||!b||w.bond(a,b)<-.1)continue;
+     put(h,k,L.left(h,k)-g);put(e,k,g);(e.sv.owes||(e.sv.owes={}))[k]={to:h.id,by:b.id,g,day:day()};w.bond(a,b,.05);w.bond(b,a,.03);a.touched=b.touched=1;book(e,K.bs+', u komšiluku','Borrowed '+K.en+' from '+full(b),0);ok=1;break}if(ok)continue}
+   if(K.out)(e.sv.without||(e.sv.without={}))[k]=day()}};
+
+ /* ── Shops: what they offer, what that takes, making it, and sending for more ── */
+ const demand=(c,d)=>{const q=trade(c).serves[d];return c.sv?.need?.[d]??Math.round((q.day||0)+(q.seat||0)*(c.seats||6))};
+ // how much of a kind this shop goes through in a day, directly, over the doorstep to households, or inside something it makes
+ const perDay=(c,k)=>{const T=trade(c);let q=0;for(const d in T.serves||{})q+=(dishes[d].uses[k]||0)*demand(c,d);const K=kinds.get(k);if(TRADES[K.from]===T)q+=c.sv?.door0?.[k]??townUse(k);for(const M of makes(c))if(M.made.of[k])q+=perDay(c,M.k)*M.made.of[k];return q};
+ const makes=c=>once('makes/'+c.type,()=>kinds.all(K=>K.made&&TRADES[K.made.by]===trade(c)));
+ const townUse=k=>once('town/'+k,()=>homes().reduce((s,h)=>s+(L.uses(h)[k]||0),0));
+ L.stocks=c=>once('stocks/'+c.type,()=>{const o=new Set();const add=k=>{o.add(k);const K=kinds.get(k);if(K.made&&TRADES[K.made.by]===trade(c))Object.keys(K.made.of).forEach(add)};for(const d in trade(c).serves||{})Object.keys(dishes[d].uses).forEach(add);return[...o]});
+ const buysIn=c=>L.stocks(c).filter(k=>!(kinds.get(k).made&&TRADES[kinds.get(k).made.by]===trade(c)));
+ L.canServe=(c,d)=>!!trade(c).serves?.[d]&&Object.entries(dishes[d].uses).every(([k,n])=>L.left(c,k)>=n);
+ // one portion over the counter: money one way, what it is made of the other
+ L.serve=(c,p,d,price)=>{const s=sv(c),k=w.get(c.owner);if(!L.canServe(c,d)){(s.turned||(s.turned={}))[d]=(s.turned[d]||0)+1;return false}if(p&&p!==k&&price&&!pay(p,k,price))return false;
+  for(const[i,n]of Object.entries(dishes[d].uses))put(c,i,L.left(c,i)-n);(s.sold||(s.sold={}))[d]=(s.sold[d]||0)+1;w.dirty=1;if(p&&dishes[d].lingers)L.visit(c,p);return true};
+ L.sold=(c,d)=>c.sv?.sold?.[d]||0;
+ L.morning=(c,shut)=>{const T=trade(c),s=sv(c),o=w.get(c.owner);if(!T.serves||!o)return;const smooth=(a,b,min)=>Math.round(a*.6+Math.max(min,b)*.4);
+  const need={};for(const d in T.serves){const first=s.sold===undefined;need[d]=first?demand(c,d):smooth(demand(c,d),(s.sold[d]||0)+(s.turned?.[d]||0),demand(c,d)*.5)}
+  const D0={};for(const k of L.stocks(c))if(TRADES[kinds.get(k).from]===T)D0[k]=s.door===undefined?townUse(k):smooth(s.door0?.[k]??townUse(k),(s.door[k]||0)+(s.turned?.[k]||0),4);
+  Object.assign(s,{need,door0:D0,yest:s.sold||{},sold:{},door:{},turned:{},in:s.in||{},old:{}});
+  // yesterday's bread is yesterday's
+  for(const k of L.stocks(c)){const K=kinds.get(k);if(goesOff(K)&&L.left(c,k)>0){s.old[k]=Math.round(L.left(c,k));put(c,k,0)}}
+  for(const k in s.order||{}){const q=s.order[k];if(q.day>day()||shut&&!shopOf(kinds.get(k).from))continue;const K=kinds.get(k),din=Math.round(K.price*q.g),src=source(K);
+   if(o!==src.who&&(!src.shop||L.left(src.shop,k)>=q.g)&&pay(o,src.who,din)){if(src.shop)put(src.shop,k,L.left(src.shop,k)-q.g);put(c,k,L.left(c,k)+q.g);s.in[k]=day();delete s.order[k];book(c,K.bs,K.en[0].toUpperCase()+K.en.slice(1)+', delivered',din)}}
+  // make what it takes for a day like the last few, as far as the stores go
+  for(const K of makes(c)){const want=Math.round(perDay(c,K.k)*(goesOff(K)?1.12:1.5))-L.left(c,K.k);if(want<=0)continue;let g=want;for(const i in K.made.of)g=Math.min(g,L.left(c,i)/K.made.of[i]);g=K.unit==='pieces'?Math.floor(g):g;if(g<=0)continue;for(const i in K.made.of)put(c,i,L.left(c,i)-g*K.made.of[i]);put(c,K.k,L.left(c,K.k)+g);(s.made||(s.made={}))[K.k]=day()}
+  for(const k of buysIn(c)){const K=kinds.get(k),q=perDay(c,k),soon=TRADES[K.from]&&goesOff(K);if(s.order?.[k])continue;if(soon||L.left(c,k)<q*(K.keeps?1.1:3.5)){const P=K.bulk||K.pack;(s.order||(s.order={}))[k]={day:day()+1,g:soon?Math.ceil(q):Math.ceil(Math.max(q*(K.keeps?1.6:6),1)/P)*P}}}
+  w.dirty=1};
+ // a cook who needs bread this morning fetches it this morning
+ L.fetch=(c)=>{const s=sv(c),o=w.get(c.owner);for(const k of buysIn(c)){const K=kinds.get(k),src=source(K);if(!src.shop||!goesOff(K))continue;const q=Math.ceil(perDay(c,k)-L.left(c,k));if(q<=0)continue;const g=Math.min(q,L.left(src.shop,k)),din=Math.round(g*K.price);if(g>0&&pay(o,src.who,din)){put(src.shop,k,L.left(src.shop,k)-g);put(c,k,L.left(c,k)+g);const z=src.shop.sv.door||(src.shop.sv.door={});z[k]=(z[k]||0)+g;book(c,K.bs,K.en[0].toUpperCase()+K.en.slice(1)+', this morning’s',din)}if(s.order)delete s.order[k]}};
+
+ /* ── Regulars. Some people have a café and an hour. Coming in day after day is what makes a friend of the keeper; nobody has to be watching ── */
+ L.haunt=p=>once('haunt/'+p.id,()=>{
+  if(p.id==='you'||p.job==='putn'||p.age<20||shops().some(s=>s.owner===p.id)||!p.hid)return null;const C=shops().filter(c=>trade(c).haunt&&c.seats!==0);if(!C.length)return null;
+  const r=w.rng('haunt/'+p.id),q=r(),old=p.age>61,works=['soko','duhan','salaj','voz','ink'].includes(p.job);
+  if(q>(p.fem?.05:old?.34:.13))return null;const h=w.get(p.hid),c=C.slice().sort((a,b)=>dist(a,h)*(.5+w.rng(p.id+a.id)())-dist(b,h)*(.5+w.rng(p.id+b.id)()))[0];
+  const m=old?(r()<.6?525+r()*120:985+r()*75):works?1000+r()*110:(r()<.5?1010+r()*120:560+r()*90);return{shop:c.id,min:Math.round(m/5)*5}});
+ L.regulars=c=>(c.sv?.reg)||once('reg/'+c.id,()=>{const o={};for(const p of w.all('person')){const h=L.haunt(p);if(!h||h.shop!==c.id)continue;const r=w.rng('reg/'+p.id);
+   o[p.id]={n:3+(r()*60|0),avg:h.min+8,last:0,warm:Math.round((.05+.52*r()*(.6+.4*(p.chatty??.5)))*100)/100}}return o});
+ const fresh=(c,id)=>{const s=sv(c);if(!s.reg)s.reg=structuredClone(L.regulars(c));return s.reg[id]||(s.reg[id]={n:0,avg:w.now%D,last:0,warm:0})};
+ L.visit=(c,p)=>{const k=w.get(c.owner),d=day(),m=w.now%D;if(!k||k===p)return;
+  const known=L.regulars(c)[p.id];if(!known&&p.id!=='you'&&!(w.bond(k,p)>.2)){return}
+  const g=fresh(c,p.id);if(g.last===d)return;g.missed=0;g.n++;g.last=d;g.avg=Math.round(g.n<3?m:g.avg+(m-g.avg)*.18);
+  // not everybody clicks: each pair has a warmth it will settle at, and most settle short of friendship
+  const top=p.id==='you'?1:.12+.72*Math.pow(w.rng('click/'+k.id+p.id)(),1.3);
+  g.warm=Math.round(Math.max(g.warm,Math.min(top,g.warm+(p.id==='you'?.13:.008+.018*(k.kind_??.5)*(.5+(p.chatty??.5)))))*1000)/1000;w.dirty=1;
+  if(g.warm>=.5&&!g.friend){g.friend=d;w.bond(k,p,Math.max(0,.3-w.bond(k,p)));w.bond(p,k,Math.max(0,.3-w.bond(p,k)));k.touched=p.touched=1}};
+ /* The extra cup. A keeper sets one out for a friend a little before their hour. Nothing says it will be drunk. */
+ L.cup=c=>{const d=day(),m=w.now%D,R=L.regulars(c);let b=null;
+  for(const id in R){const g=R[id];if(g.warm<.5||g.n<5||g.last===d)continue;const t=m-(g.avg-14);if(t<0||t>170)continue;if(!b||g.warm>b.g.warm)b={who:id,g,since:g.avg-14,late:m-g.avg-12,cold:t>48}}return b};
+ L.waited=c=>{const d=day(),R=c.sv?.reg;if(!R)return null;for(const id in R)if(R[id].missed===d-1||R[id].missed===d&&R[id].last!==d)return id;return null};
+ L.evening=c=>{const d=day();for(const id in L.regulars(c)){const g=L.regulars(c)[id];if(g.warm>=.5&&g.n>=5&&g.last!==d)fresh(c,id).missed=d}w.dirty=1};
+
+
+ /* ── A day goes by. km(p) is how far their own plan took them ── */
+ L.dayEnds=o=>{const doy=o.doy??day();
+  for(const p of w.all('person')){if(p.id==='you'||p.job==='putn')continue;L.walk(p,o.km(p));for(const i of L.worn(p))if(i.wear>=1)L.renew(p,i)}
+  for(const e of homes())if(people(e.id).length)useUp(e,o.shut);
+  for(const e of[...homes().filter(h=>people(h.id).length),...shops()])for(const s in SUPPLIES){const v=met(e,s);v.q=Math.round(((v.q||0)+L.dayUse(e,doy,s))*10)/10;
+   if(v.slip&&day()-v.slip>=4&&!o.shut)settle(e,s,holder(e,v.owed+40),v.owed);if(v.slip&&day()-v.slip>62)v.cut=day()}
+  for(const c of shops())if(trade(c).haunt)L.evening(c);
+  if(o.dom===10)L.payday();w.dirty=1};
+ // wages in, and most of them out again on rent and everything else nothing here follows
+ L.payday=()=>{const J=body('privreda');for(const p of w.all('person')){const j=LORE.job[p.job];if(p.id==='you'||p.job==='putn'||!j||p.age<18)continue;const wage=j[4];w.pay(J,p,wage);const out=Math.round(wage*(.52+.14*w.rng('sp/'+p.id)()));pay(p,J,Math.min(out,p.purse));p.touched=1}w.dirty=1};
+
+ /* ── What nobody has looked at ── */
+ const starter=e=>once('kvas/'+e.id,()=>{const H=homes().filter(h=>people(h.id).length),i=H.indexOf(e),r=w.rng('kvas/'+e.id);if(i<0||i&&r()>.42)return null;
+   if(!i)return{hands:0,from:null,year:1911};let j=-1;for(let k=0;k<40&&j<0;k++){const q=r()*i|0;if(q===0||starter(H[q]))j=q}const from=H[Math.max(0,j)],up=starter(from);return{from:from.id,hands:up.hands+1,year:Math.min(1977,up.year+1+(r()*14|0))}});
+ L.starter=starter;
+ // the back of the cupboard at an address
+ L.behind=e=>once('back/'+e.id,()=>{
+  const r=w.rng('back/'+e.id),F=people(e.id),out=[],kids=F.filter(p=>p.age<20),M=F.find(p=>!p.fem&&p.age>27),W_=F.find(p=>p.fem&&p.age>23),yr=1958+(r()*18|0);
+  out.push(['Behind the cupboard','The boards are lined with '+pick(r,['Oslobođenje','Sloboda','Sport'])+' from '+pick(r,['March','June','October','January'])+' '+yr+'. Someone has done half the crossword.']);
+  if(kids.length&&r()<.75){const k=kids[0],a=Math.max(3,k.age-1-(r()*4|0));out.push(['Pencil marks on the door frame',k.name+' at '+a+', '+(88+(a-3)*6.4|0)+' cm'+(kids[1]?'. '+kids[1].name+' is on the other side, because they argued':'')+'.'])}
+  if(M&&W_&&r()<.6){const y=1978-Math.min(M.age,W_.age)+20+(r()*5|0);if(y<1978)out.push(['Slid down behind the drawer','A photograph, '+M.name+' and '+W_.name+', '+y+'. Nobody has missed it.'])}
+  out.push(['At the back of a drawer',pick(r,['A key that opens nothing in this house.','Eleven buttons, no two alike, and a tooth.','A tram ticket from Sarajevo with a phone number on it.','The guarantee for a radio that was thrown out in 1969.','Two candles and a dead battery, for power cuts.','A wrapped sugar cube from the Hotel Neretva.','A ration book, kept in case.','String. All the pieces too short to be of use.'])]);
+  out.push(['Under the table',pick(r,['The joiner wrote “3 od 7” in pencil. The other six are somewhere.','A matchbox folded small, under the short leg.','A dried drip of the varnish, which never got sanded.','A child has written their own name, and then a rude word.','Chewing gum, two colours, two generations.'])]);
+  const s=starter(e);if(s)out.push(['A jar at the back, under a cloth',s.from?'Bread starter.':'Bread starter. As far as anyone can say, this street’s began here, in '+s.year+'.',s.from,s.hands]);return out});
+ // and the underside of a thing
+ L.under=e=>once('under/'+e.id,()=>{
+  const r=w.rng('under/'+e.id),o=w.get(e.owner0||e.owner),y=1978-(1+r()*r()*24|0),out=[],shop=e.shop&&w.get(e.shop),K=kinds.get(e.type)||kinds.get('anything'),smith=K.craft&&shop?.type===K.craft&&w.get(shop.owner);
+  if(K.craft)out.push(['Made',smith?'By '+full(smith)+', here, '+pick(r,['this spring','in the winter, when it is quiet','last month']):'In the bazaar, '+y,smith?.id]);else out.push(['Made',[].concat(K.maker||'')[r()*[].concat(K.maker||'').length|0]+(shop?'':', '+y)]);
+  if(K.marks)out.push([K.vehicle?'If you got down and looked':'Underneath',pick(r,K.marks).replace('#',120000+(r()*700000|0)).replace('{y}',y)]);
+  if(!shop&&o&&o.kind==='person'&&K.vehicle&&y<1977){const h=homes()[r()*homes().length|0],was=people(h.id).find(p=>p.age>30);if(was&&was!==o)out.push(['Before '+o.name,'It was '+full(was)+'’s until '+Math.min(1977,y+3+(r()*5|0))+'. They have never mentioned it to each other since.',was.id])}
+  return out});
+
+ /* ── What is on their mind, if any of this is. Always true, or not said ── */
+ L.grumble=p=>{
+  const h=w.get(p.hid),d=day(),shop=shops().find(q=>q.owner===p.id),kg=(g,K)=>K.unit==='g'?[(g/1000).toFixed(1).replace('.',',')+' kg',(g/1000).toFixed(1)+' kg']:[String(Math.round(g)),String(Math.round(g))];
+  if(shop){const T=trade(shop);
+   if(T.haunt){const c=L.cup(shop),m=L.waited(shop),q=m&&w.get(m);if(c&&c.who!=='you')return L.askCup(shop);if(q&&m!=='you')return[`${q.name} jučer nije ${q.fem?'svratila':'svratio'}. Nadam se da je sve u redu.`,`${q.name} didn’t come by yesterday. I hope everything’s all right.`]}
+   for(const k in shop.sv?.order||{}){const K=kinds.get(k),q=shop.sv.order[k];if(K.from in TRADES)continue;const g=kg(L.left(shop,k),K);return[`${K.bs}: ostalo ${g[0]}. ${q.day>d?'Sutra stiže još.':'Kasne s robom.'}`,`I’m down to ${g[1]} of ${K.en}. ${q.day>d?'More comes tomorrow.':'The delivery’s late.'}`]}
+   const b=L.bench(shop);if(b.length)return[`Na popravci mi je ${b.length} ${b.length===1?'komad':b.length<5?'komada':'komada'}. Cijeli grad hoda na mojim rukama.`,`I’ve ${b.length} thing${b.length===1?'':'s'} here to mend. The whole town walks on my work.`]}
+  for(const s in SUPPLIES){const v=h&&got(h,s);if(v?.slip&&p.age>17)return[`Ostavili su nam papirić, ${SUPPLIES[s].bs.toLowerCase()}. ${v.owed} dinara.`,`They left us a slip for the ${SUPPLIES[s].en}. ${v.owed} dinars.`]}
+  for(const i of L.worn(p)){if(i.away)return['Dobre su mi kod majstora. Ove me žuljaju.',`My good ${i.K.en} are being mended. These ones pinch.`];if(i.wear>=1&&i.K.worn)return i.K.worn}
+  if(p.age>15&&h?.sv){for(const k in h.sv.owes||{}){const q=w.get(h.sv.owes[k].by),K=kinds.get(k);return[`Ostali smo bez toga usred nedjelje, ${K.bs.toLowerCase()}. Hvala Bogu za komšiluk.`,`We ran out of ${K.en} with the shops shut. ${q?full(q)+' lent us some. ':''}Thank God for neighbours.`]}
+   for(const k in h.sv.without||{})if(d-h.sv.without[k]<3)return kinds.get(k).out}
+  for(const s in SUPPLIES){const v=h&&got(h,s);if(v?.last&&v.bill&&d-v.last.day<8&&p.age>24){const b=L.power(h,s).has.map(kinds.get).find(K=>K.blame)?.blame||['A ugasim svako svjetlo.','And I turn off every light.'];return[`${SUPPLIES[s].bs} ${v.bill} dinara! ${b[0]}`,`${v.bill} dinars for ${SUPPLIES[s].en}! ${b[1]}`]}}
+  return null};
+ const oclock=m=>{m=Math.round(m/15)*15;return String(m/60|0)+':'+String(m%60).padStart(2,'0')};
+ L.askCup=c=>{const q=L.cup(c);if(!q)return null;if(q.who==='you')return q.cold?['Tvoja je. Ohladila se.','It’s yours. It’s gone cold.']:['Tvoja je. Sjedi.','It’s yours. Sit down.'];
+  const p=w.get(q.who),n=full(p);return q.late>0?[`${p.name}? Obično je dosad tu.`,`${n}? … Usually here by now.`]:[`To čeka na nekog. ${p.name} dođe oko ${oclock(q.g.avg)}.`,`That’s for ${n}. Comes in around ${oclock(q.g.avg)}.`]};
+ Object.assign(L,{homes,people,shops,trade,shopOf,body,day,full,perDay,demand,makes,townUse,trades:TRADES});return L}
+/* What is done and what isn't. The customs themselves are in vocabulary.js; this file only knows how they work, on anyone:
+   whether a person as they stand, in the place they stand in, is breaking one, and what each witness makes of it.
+   Nobody has an assigned reaction. The same sight goes through a person's own temperament, faith, age, history with you, and the weather. */
+function makeCustoms(w,ledger){
+ const C={};
+ /* A body as others see it: from what is worn, which parts are bare and which have only underthings over them */
+ C.look=(items,doing=[])=>{const outer=new Set(),under=new Set(),wearing=new Set();for(const k of items){const K=kinds.get(k);for(const a of kinds.up(k))wearing.add(a);for(const part of K.covers||[])(K.layer==='under'?under:outer).add(part)}
+  return{doing:new Set(doing),wearing,state:part=>outer.has(part)?'covered':under.has(part)?'under':'bare'}};
+ const broken=(N,look,at,when)=>N.at.some(a=>at.includes(a))&&!(N.not||[]).some(a=>at.includes(a))&&(!N.when||when.includes(N.when))&&(!N.wearing||look.wearing.has(N.wearing))&&(!N.bare||look.state(N.bare)==='bare')&&(!N.under||look.state(N.under)==='under')&&(!N.doing||look.doing.has(N.doing));
+ // the customs being broken; a grave one swallows the small ones that go with it
+ C.breaches=(look,at,when=[])=>{const B=Object.keys(CUSTOMS).filter(id=>broken(CUSTOMS[id],look,at,when)),gone=new Set(B.flatMap(id=>CUSTOMS[id].over||[]));return B.filter(id=>!gone.has(id))};
+ // what would be wrong one step further in, and which worn kind would have to come off
+ C.before=(look,at,when=[])=>C.breaches(look,at,when).map(id=>CUSTOMS[id]).find(N=>N.wearing)?.wearing||null;
+ /* What one witness makes of it. o: cold 0..1, times: how often they have seen this from this person */
+ C.feel=(p,actor,id,o={})=>{const N=CUSTOMS[id],age=p.age??35,f=x=>x??.5,bold=f(p.bold),kind=f(p.kind_),chat=f(p.chatty),dev=f(p.devout),b=w.bond(p,actor),times=o.times||0;
+  if(age<14)return{feel:N.shield?'shielded':'stares',s:N.g*.4};
+  const r=w.rng(p.id+'|'+id),jig=()=>.82+.36*r(),young=1-Math.min(1,Math.max(0,age-16)/50);
+  const care=(N.sacred||0)*dev*(p.fam==='a'||p.job==='imam'?1:.5)+(N.decency||0)*(.22+.42*(1-young)+.34*dev);
+  const S={anger:N.g*care*(.40+.85*bold)*(1+.35*times)*(1-.4*Math.max(0,b)),horror:N.g*care*(1.18-.80*bold)*(1-.3*Math.max(0,b)),
+   pity:N.g*((N.exposed||0)*(1+.5*(o.cold||0))+(N.forgive||0)*(times?.25:1))*kind*(1.05+.6*Math.max(0,b))*Math.pow(.6,times),mirth:N.g*(N.funny||0)*(.38+.95*chat)*(.52+.66*young)*(1-.6*dev)};
+  let feel='shrugs',s=.10;for(const k in S){S[k]*=jig();if(S[k]>s){s=S[k];feel=k}}return{feel,s:Math.min(1,s),S}};
+ const mark={anger:-.42,horror:-.36,mirth:-.03,pity:.04,shielded:0,stares:0,shrugs:0};
+ // it is remembered by the person, as what they felt; the act itself goes into memory and gossip like any other
+ C.witness=(p,actor,id,e,o={})=>{const h=((p.sv||(p.sv={})).felt||(p.sv.felt={}))[actor.id]||(p.sv.felt[actor.id]={}),was=h[id],R=C.feel(p,actor,id,{...o,times:was?was.n:0});
+  if(e)w.remember(p,e,o.how||'saw',CUSTOMS[id].g*(o.how&&o.how!=='saw'?.5:1));h[id]={f:R.feel,s:Math.round(R.s*100)/100,n:(was?was.n:0)+1,t:w.now,...(was?.sorry?{sorry:was.sorry}:{})};
+  w.bond(p,actor,mark[R.feel]*R.s*(o.how&&o.how!=='saw'?.4:1));p.touched=1;w.dirty=1;return R};
+ // someone who was not there hears of it and makes up their own mind, more mildly
+ C.hears=(p,actor,id,e)=>{if(p.sv?.felt?.[actor.id]?.[id])return null;return C.witness(p,actor,id,null,{how:'told'})};
+ /* What stands between two people because of it: the strongest thing not yet mended */
+ C.grudge=(p,actor)=>{const h=p.sv?.felt?.[actor.id];let b=null;for(const id in h||{})if(CUSTOMS[id]&&(h[id].f==='anger'||h[id].f==='horror')&&!(h[id].sorry>=h[id].t)&&(!b||h[id].s>b.s))b={id,...h[id]};return b};
+ C.recalls=(p,actor)=>{const h=p.sv?.felt?.[actor.id];let b=null;for(const id in h||{})if(CUSTOMS[id]&&mark[h[id].f]!==0&&!h[id].said&&w.now-h[id].t>60&&(!b||h[id].s>b.s))b={id,...h[id]};return b};
+ // being sorry works once, better on the kind, worse for a habit
+ C.apologise=(p,actor)=>{const g=C.grudge(p,actor);if(!g)return null;const h=p.sv.felt[actor.id][g.id],ok=(p.kind_??.5)*1.1+.45-.28*(h.n-1)-CUSTOMS[g.id].g*.35>.32;h.sorry=w.now;w.bond(p,actor,ok?.30*g.s+.05:.02);if(ok)h.f='pity';p.touched=1;w.dirty=1;return{ok,id:g.id}};
+ // what a whole town calls you after enough of it
+ C.fame=actor=>{const n={};for(const p of w.all('person')){const h=p.sv?.felt?.[actor.id];for(const id in h||{})if(CUSTOMS[id]&&w.now-h[id].t<1440*60)n[id]=(n[id]||0)+h[id].s}let b=null;for(const id in n)if(n[id]*CUSTOMS[id].g>(b?b.v:2.2))b={id,v:n[id]*CUSTOMS[id].g};return b?{id:b.id,en:CUSTOMS[b.id].en}:null};
+ return C}
 // The batch runner and the street both advance this engine one decision at a time.
 // Scenario profiles describe capabilities. Labels never enter a bid.
 const Neighbourhood=(()=>{
@@ -1489,6 +1867,7 @@ const solidBox=(x,z,yaw,hx,hz,y0=-9,y1=99)=>{const o={x,z,c:Math.cos(yaw),s:Math
 const solidPost=(x,z,r,y0=-9,y1=99)=>colAdd({x,z,r,y0,y1},x,z,r+.5);
 const HOUSES=[];const LAMPS=[];
 /* ───────── 4. Landmarks ───────── */
+const MQSHOES=[]; // [where, yaw, colour] by the mosque door
 const deckY=x=>19.95-2.65*Math.pow(Math.min(1,Math.abs(x)/18.5),1.4);       // crown of the Stari Most deck
 const deckK=z=>16.2-1.4*Math.pow(Math.min(1,Math.abs(z-50)/8),1.4);          // Kriva Ćuprija
 const tint=(r,a=.12,base=1)=>{const k=base*(1-a+2*a*r()),w=(r()-.5)*.05;return[k*(1+w),k,k*(1-w)]};
@@ -1606,12 +1985,12 @@ function mosque(){const r=rng(1618),H=8.8,S=6.2,D=.95,I=S-D,wc=[1.05,1.03,.98],p
    B.at(-I+.08,2.15,1.2,PI/2,()=>{B.box('wood',0,0,.06,.42,.95,.18,[.55,.35,.22]);B.tilt(0,.18,.16,PI/2,0,0,()=>B.cyl('plaster',0,0,0,.15,.15,.012,18,[1.1,1.08,1]))})}
   // brass chandelier on a long chain
   B.rod('iron',[0,14.9,0],[0,4.4,0],.012,[.7,.6,.4],4);for(const[R2,y,n]of[[1.55,3.55,16],[.95,3.95,10]]){let p=null;for(let i=0;i<=24;i++){const a=i/24*2*PI,q=[Math.sin(a)*R2,y,Math.cos(a)*R2];if(p)B.rod('copper',p,q,.018,[.95,.72,.3],5);p=q}for(let i=0;i<n;i++){const a=i/n*2*PI;B.lathe('lamp',Math.sin(a)*R2,y+.04,Math.cos(a)*R2,[[.02,0],[.045,.05],[.04,.10],[.0,.13]],7,[.8,.8,0]);if(i%2==0)B.rod('iron',[Math.sin(a)*R2,y,Math.cos(a)*R2],[0,4.6,0],.006,[.9,.7,.35],3)}}
-  // portico of three bays, matting, and the shoes left at the door
+  // portico of three bays, matting, and the places where shoes are left; manners.js puts as many there as there are people inside
   const C=[-5.7,-1.95,1.95,5.7],zf=S+4;for(const x of C)B.lathe('plaster',x,0,zf,[[.36,0],[.36,.16],[.24,.24],[.215,3.1],[.30,3.2],[.38,3.5],[.40,3.6]],16,[.98,.95,.89]);
   for(let i=0;i<3;i++){B.archFace('ashlar',C[i]+.2,C[i+1]-.2,3.6,1.75,6,zf+.22,[1.08,1.05,1],0,14,.44);B.archFace('ashlar',C[i]+.2,C[i+1]-.2,3.6,1.75,6,zf-.22,[1.08,1.05,1],1,14);const cx=(C[i]+C[i+1])/2;B.lathe('lead',cx,6.25,S+2,[[1.95,0],...domeP(1.8,.8,8).map(p=>[p[0],p[1]+.3])],20,LEAD);B.at(cx,7.9,S+2,0,()=>alem(0,.5))}
   for(const x of C)B.box('ashlar',x,4.8,zf,.42,2.4,.44,[1.08,1.05,1]);for(const s of[1,-1])B.at(s*5.7,0,S+2,s*PI/2,()=>{B.archFace('ashlar',-1.95,1.8,3.6,1.7,6,.2,[1.08,1.05,1],0,12,.4);B.archFace('ashlar',-1.95,1.8,3.6,1.7,6,-.2,[1.08,1.05,1],1,12)});
   B.box('ashlar',0,6.12,S+2.05,12.3,.28,4.7,[1.1,1.07,1.02]);B.box('pave',0,-.03,S+2.2,12.4,.36,4.8);for(const s of[-1,1])B.box('cloth',s*3.9,.16,S+2,3.8,.02,3.4,[.30,.10,.08]);
-  for(let i=0;i<46;i++){const s=i%2?1:-1,x=s*(1.35+r()*1.1),z=S+.25+r()*.75,a=(r()-.5)*.9,c=[[.05,.035,.03],[.13,.07,.04],[.03,.03,.035]][r()*3|0];for(const q of[-1,1])B.at(x+q*.055,.155,z,a,()=>loft('paint',[[-.12,.035,.05],[-.05,.045,.07],[.05,.05,.045],[.13,.03,.025]].map(([z,w,h])=>[[-w,0,z],[w,0,z],[w*.8,h,z],[-w*.8,h,z]].reverse()),c))}
+  for(let i=0;i<46;i++){const s=i%2?1:-1,x=s*(1.35+r()*1.1),z=S+.25+r()*.75,a=(r()-.5)*.9,c=[[.05,.035,.03],[.13,.07,.04],[.03,.03,.035]][r()*3|0];MQSHOES.push([wp(x,.155,z),a+MQ.yaw,c])}
   for(const s of[-1,1])lantern(s*1.7,3.0,S+.02,0);
   B.at(7.6,0,4.2,0,()=>{minaret(H+.4,1.06);const y=H+.4+16+1.2+1.3;for(let i=0;i<4;i++)hornSp(0,y,0,i*PI/2+.4,1.75)})
  });
@@ -1700,7 +2079,7 @@ function kiosk(x,z,yaw){const y=gH(x,z);solidBox(x,z,yaw,1.35,1.1);B.at(x,y,z,ya
  loft('paint',[rr(.12,.96),rr(.2,1),rr(.95,1)].map(a=>a.slice().reverse()),c);loft('paint',[rr(2.15,1),rr(2.45,1.03),rr(2.6,.95)].map(a=>a.slice().reverse()),c);B.box('glass',0,1.55,0,2.35,1.2,1.85,[.3,.8,.5]);for(const a of[-1,1])for(const b of[-1,1])B.box('paint',a*1.17,1.55,b*.92,.12,1.25,.12,c);B.box('paint',0,.98,1.15,2.1,.05,.5,[1.1,1.08,1]);
  B.at(0,2.17,1.09,0,()=>B.pic(aSign(20),1.5,.30));for(let i=0;i<4;i++){const u=AT(1280,1536,256,256);B.tilt(-.75+i*.5,1.02,1.18,-1.2,0,0,()=>B.pic(u,.36,.42))}for(let i=0;i<2;i++)B.at(-1.34+i*2.68,1.0,0,i?PI/2:-PI/2,()=>B.pic(aPost(i),.8,.8));spot(0,0,2.0,PI,{pose:1,kiosk:1})});KIOSKS.push({x,z,yaw})}
 function antenna(x,y,z,r){B.at(x,y,z,r()*6,()=>{B.rod('iron',[0,-.6,0],[0,2.1,0],.02,[.8,.8,.8],4);B.rod('iron',[0,1.95,-.75],[0,1.95,.75],.012,[1,1,1],4);for(let i=0;i<7;i++){const L=.62-.05*i;B.rod('iron',[-L,1.95,-.7+i*.22],[L,1.95,-.7+i*.22],.007,[1,1,1],3)}if(r()<.5){B.rod('iron',[-.5,1.5,0],[.5,1.5,0],.007,[1,1,1],3);B.rod('iron',[-.4,1.3,0],[.4,1.3,0],.007,[1,1,1],3)}})}
-let shopN=0;
+let shopN=0;const LOAVES={};
 function shopFront(w,h,r,kind){const D0=B.fine,at0=wp(0,0,.6),SH=WORLD.add({kind:'shop',id:'shop/'+WORLD.all('shop').length,type:kind,at:[at0.x,at0.y,at0.z],owner:null});SH.n={}; // open wooden front with its counter let down and goods set out
  const W=w-1.1,x0=-w/2+.35;const fr=[.8,.66,.5];
  B.box('wood',0,h-.12,.05,w-.3,.22,.22,fr);for(const x of[x0,x0+W*.68,w/2-.35])B.box('wood',x,h/2,.02,.15,h,.18,fr);
@@ -1712,6 +2091,11 @@ function shopFront(w,h,r,kind){const D0=B.fine,at0=wp(0,0,.6),SH=WORLD.add({kind
  B.fine=2;SHOPNOW=SH;const g=(f)=>{for(let x=cx-cw/2+.18;x<cx+cw/2-.1;x+=.27)for(let q=0;q<3;q++)f(x+(r()-.5)*.06,.65,.12+q*.29)};
  if(kind=='copper'){g((x,y,z)=>{const c=COP[r()*4|0],k=r();k<.35?P.dzezva(x,y,z,1.2+r()*1.1,c):k<.65?P.ibrik(x,y,z,.7+r()*.5,c):P.tray(x,y,z,.11,c)});for(let i=0;i<6;i++)P.tray(-w/2+.75+i*(w-1.5)/5,h-.62-(i%2)*.30,.14,.2+r()*.14,COP[r()*4|0],1);for(let i=0;i<7;i++)P.tray(-w/2+.6+i*(w-1.2)/6,1.3+r()*.7,-2.3,.24+r()*.14,COP[r()*4|0],1);spot(x0+W*.35,.40,-.9,0,{pose:3,smith:1});P.stool(x0+W*.35,0,-.9);B.cyl('wood',x0+W*.35,0,-.42,.2,.2,.42,10);P.tray(x0+W*.35,.43,-.42,.17,COP[0])}
  else if(kind=='rug'){for(let i=0;i<3;i++)P.rug(-w/2+.8+i*(w-1.6)/2,.75,.17+.02*i,.85,1.6,(shopN*3+i)%8);for(let i=0;i<4;i++)B.box('cloth',cx-cw/2+.35+i*.42,.75,.4,.38,.2+.05*(i%2),.7,[[.5,.1,.08],[.12,.2,.35],[.6,.45,.2],[.2,.3,.2]][i]);for(let i=0;i<3;i++)P.rug(-w/2+1+i*1.1,.6,-2.36,.95,1.9,(shopN+i*2+1)%8)}
+ else if(kind=='pekara'){const L=LOAVES[SH.id]=[];for(let k=0;k<3;k++)for(let x=cx-cw/2+.2;x<cx+cw/2-.12;x+=.27)for(let q=0;q<3;q++)L.push(wp(x+(r()-.5)*.03,.655+k*.042,.13+q*.27));
+  // the oven takes up the back wall: brick, an iron door, and what's behind it
+  const ox=-w/2+1.35;B.box('rubble',ox,.95,-1.98,1.9,1.9,.8,[1.02,.82,.70]);B.box('ashlar',ox,1.98,-1.98,2.0,.12,.9,[.9,.85,.8]);B.box('iron',ox,1.02,-1.57,.74,.46,.04,[.12,.12,.12]);{const a=wp(ox-.30,.86,-1.54),b=wp(ox+.30,.86,-1.54);L.fire=[a,b]}B.box('iron',ox,.78,-1.5,.9,.03,.18,[.2,.2,.2]);
+  B.rod('wood',[ox+1.25,.05,-1.9],[ox+1.38,2.25,-2.25],.018,[1.2,1,.75]);B.box('wood',ox+1.39,2.15,-2.22,.30,.42,.02,[1.2,1,.75]);
+  for(let i=0;i<3;i++)B.lathe('cloth',w/2-.62-(i%2)*.42,0,-1.75+(i>>1)*.5,[[0,0],[.20,.02],[.24,.16],[.24,.46],[.17,.60],[.07,.64],[0,.63]],12,[.92,.89,.82]);B.box('wood',w/2-1.6,1.45,-2.25,1.1,.04,.3);for(let i=0;i<4;i++)P.bottle(w/2-2.05+i*.2,1.47,-2.25,.9,i)}
  else if(kind=='fruit'){for(let i=0;i<Math.floor(cw/.62);i++)for(let q=0;q<2;q++)P.crate(cx-cw/2+.36+i*.62,.65+q*.13,.62-q*.42,(i+q*2)%5,r);P.crate(w/2-.8,0,.45,2,r)}
  else if(kind=='cafe'){for(let i=0;i<7;i++)P.bottle(cx-cw/2+.16+i*.085+r()*.02,.65,.14+(i%2)*.07,.92+r()*.25,r()*5|0);for(let i=0;i<9;i++)P.cup(cx-cw/2+.86+(i%3)*.082,.65,.16+(i/3|0)*.085,1,i%4?[.95,.93,.86]:[.30,.45,.62]);P.dzezva(cx+cw/2-.22,.65,.22,1.5,COP[1]);P.dzezva(cx+cw/2-.40,.65,.18,1.15,COP[0]);P.coffee(cx,.65,.45);P.coffee(cx+.5,.65,.35);B.box('wood',0,1.35,-2.2,w-1,.04,.3);B.box('wood',0,1.75,-2.2,w-1,.04,.24);for(let i=0;i<20;i++)i%5==4?P.dzezva(-w/2+.7+i*(w-1.4)/19,1.37,-2.2,1.3,COP[i%4]):P.bottle(-w/2+.7+i*(w-1.4)/19,1.37,-2.2+(i%2)*.06,.95+r()*.3,r()*5|0);for(let i=0;i<16;i++)P.cup(-w/2+.75+i*(w-1.5)/15,1.77,-2.2,1.15,i%5?[.95,.93,.86]:[.62,.20,.14])}
  else if(kind=='post'){for(let i=0;i<3;i++)B.at(cx-cw/2+.4+i*.7,.68,.35,0,()=>B.tilt(0,0,0,-.35,0,0,()=>B.pic(AT(1536,1536,256,256),.6,.75)));g((x,y,z)=>r()<.4?P.dzezva(x,y,z-.05,.9,COP[r()*4|0]):r()<.5?B.box('wood',x,y+.05,z,.12,.09,.08,[1.3,.9,.6]):0);P.rug(w/2-.75,.8,.2,.6,1.3,shopN%8)}
@@ -1793,11 +2177,11 @@ function freeLot(X,Z,yaw,w,d,own){const cx=X-Math.sin(yaw)*d/2,cz=Z-Math.cos(yaw
  for(const k of KEEP){const dx=k[0]-cx,dz=k[1]-cz,l=b.c*dx-b.s*dz,m=b.s*dx+b.c*dz;if(Math.hypot(Math.max(0,Math.abs(l)-b.hx),Math.max(0,Math.abs(m)-b.hz))<k[2]-1)return 0}
  for(let i=-1;i<=1;i+=.5)for(let j=-1;j<=1;j+=.5){const x=cx+b.c*i*b.hx+b.s*j*b.hz,z=cz-b.s*i*b.hx+b.c*j*b.hz;if(Math.abs(x-rc(z))-hw(z)<2.2)return 0;if(nearStreet(x,z).d<.35)return 0;for(let k=0;k<STREAM.length-1;k++)if(segD(x,z,STREAM[k],STREAM[k+1])[0]<3.4)return 0}
  for(const h of HOUSES)if(sat(h,b,.12))return 0;return 1}
-function placeHouses(){const r=rng(1978);let seed=100;const kinds=['copper','copper','post','rug','copper','fruit','leather','copper','cafe','post'];const signs={copper:[0,16,0,16,13],post:[6,8,9],rug:[7,23],fruit:[17],leather:[10,18,14],cafe:[1,3,2,15]};let kn=0;
+function placeHouses(){const r=rng(1978);let seed=100;const kinds=['copper','copper','post','rug','copper','fruit','leather','copper','cafe','post'];const signs={copper:[0,16,0,16,13],post:[6,8,9],rug:[7,23],fruit:[17],leather:[10,18,14],cafe:[1,3,2,15],pekara:[11]};let kn=0;
  for(const s of ST){if(s[1]=='p')continue;const p=s[3],big=s[1]=='a',baz=s[0]=='Kujundžiluk'||s[0]=='Bridge lane';
   for(const side of[1,-1])for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]),tx=(b[0]-a[0])/L,tz=(b[1]-a[1])/L,nx=tz*side,nz=-tx*side,yaw=Math.atan2(-nx,-nz);let t=.3;
    while(t<L-3){const shopZone=baz&&(s[0]=='Kujundžiluk'?(a[1]>-112):(a[0]>-86));let w=big?9.5+r()*4:shopZone?5.2+r()*2.2:6.6+r()*3.2,d=big?9+r()*3:shopZone?6.5+r()*2:7+r()*2.5,ok=0;
-    for(let k=0;k<3&&!ok;k++){const off=s[2]/2+(big?2.4:.62)+(shopZone?0:r()*.5)+(baz?.25:0),m=t+w/2,X=a[0]+tx*m+nx*off,Z=a[1]+tz*m+nz*off;if(t+w<L+1.5&&freeLot(X,Z,yaw,w,d)){const kind=shopZone?kinds[kn++%10]:0;const g=gH(X-nx*.4,Z-nz*.4);house(X,Z,yaw,w,d,{seed:seed++,y:g-.02,big,mine:!kind&&Math.hypot(X-nx*-1*0-Math.sin(yaw)*d/2-31,Z-Math.cos(yaw)*d/2-25)<2.5,fl:big?2:shopZone?1:undefined,tile:big?r()<.8:undefined,shop:kind,sign:kind?signs[kind][shopN++%signs[kind].length]:0,lamp:r()<.42});ok=1;t+=w+(r()<.75?.13:1.2+r()*2)}else{w*=.82;d*=.85}}
+    for(let k=0;k<3&&!ok;k++){const off=s[2]/2+(big?2.4:.62)+(shopZone?0:r()*.5)+(baz?.25:0),m=t+w/2,X=a[0]+tx*m+nx*off,Z=a[1]+tz*m+nz*off;if(t+w<L+1.5&&freeLot(X,Z,yaw,w,d)){const kind=shopZone?(kn==8?'pekara':kinds[kn%10]):0;if(shopZone)kn++;const g=gH(X-nx*.4,Z-nz*.4);house(X,Z,yaw,w,d,{seed:seed++,y:g-.02,big,mine:!kind&&Math.hypot(X-nx*-1*0-Math.sin(yaw)*d/2-31,Z-Math.cos(yaw)*d/2-25)<2.5,fl:big?2:shopZone?1:undefined,tile:big?r()<.8:undefined,shop:kind,sign:kind?signs[kind][shopN++%signs[kind].length]:0,lamp:r()<.42});ok=1;t+=w+(r()<.75?.13:1.2+r()*2)}else{w*=.82;d*=.85}}
     if(!ok)t+=1.6}}}
  // back gardens and hillside filled in behind the street fronts
  for(let k=0;k<900&&HOUSES.length<190;k++){const x=-190+r()*340,z=-180+r()*340,q=nearStreet(x,z);if(q.d<8||q.d>44)continue;const dx=q.b[0]-q.a[0],dz=q.b[1]-q.a[1];let yaw=Math.atan2(-dx,dz)+PI/2*(r()<.5?1:-1)*1+(r()-.5)*.3+(r()<.3?PI/2:0);const w=6.5+r()*3,d=6.5+r()*3;if(freeLot(x,z,yaw,w,d)&&r()<.8){const y=gH(x,z);house(x,z,yaw,w,d,{seed:seed++,y,nj:r()<.5})}}
@@ -1824,7 +2208,7 @@ function streetLife(){const r=rng(62);
  for(const[x,z,k]of[[88.2,-2,0],[88.2,1.5,1],[88.2,5,0],[-31,-3.6,0]])G(x,z,0,()=>{B.rod('iron',[0,0,0],[0,6.8,0],.045,[1.2,1.2,1.2],6);B.at(0,6.7,0,.6,()=>cloth(AT(k*512,1536,512,256),2.3,1.15,10,3,r(),1,1))});
  // posters on walls near the bridge, ćevapi grill with its smoke
  for(const[x,z,y,k]of[[-24.4+.35,-2.3,0,0]])0;
- G(-39.6,12.4,2.6,()=>{B.box('rubble',0,.42,0,1.3,.85,.7);B.box('iron',0,.88,0,1.2,.05,.6,[.2,.2,.2]);for(let i=0;i<18;i++)B.rod('paint',[-.5+(i%9)*.12,.93,-.18+Math.floor(i/9)*.22],[-.5+(i%9)*.12,.93,-.05+Math.floor(i/9)*.22],.018,[.26,.12,.07],6);B.quad('lamp',[-.5,.60,.36],[.5,.60,.36],[.5,.75,.36],[-.5,.75,.36],[.45,0,0]);SMOKE.push(wp(0,1.1,0));SMOKE.big=SMOKE.length-1;spot(0,0,-.75,0,{pose:6,cook:1})});
+ G(-39.6,12.4,2.6,()=>{B.box('rubble',0,.42,0,1.3,.85,.7);B.box('iron',0,.88,0,1.2,.05,.6,[.2,.2,.2]);B.quad('lamp',[-.5,.60,.36],[.5,.60,.36],[.5,.75,.36],[-.5,.75,.36],[.45,0,0]);SMOKE.push(wp(0,1.1,0));SMOKE.big=SMOKE.length-1;spot(0,0,-.75,0,{pose:6,cook:1})});
  B.fine=3;
  for(const[x,z,y,k]of[[-20.6,14.4,.3,2],[-22.4,16.6,.1,5],[-19.6,20.6,-.2,6],[21.8,35,.1,3]])B.at(x,gH(x,z)+.04,z,y,()=>{const u=aWash(k);B.quad('sign',[-.45,.0,.9],[.45,0,.9],[.45,0,-.9],[-.45,0,-.9],W1,[u[0],u[3],u[2],u[3],u[2],u[1],u[0],u[1]]);if(k!=5)spot(0,.05,-.25,0,{pose:7,swim:1})});
  B.fine=0;G(-24.6,24,.7,()=>{const R=[];for(let i=0;i<=8;i++){const t=i/8*2-1,w=.62*Math.sqrt(1-t*t*.94),h=.45+.25*t*t;R.push([[-w,h,t*1.9],[-w*.7,.1,t*1.8],[0,0,t*1.75],[w*.7,.1,t*1.8],[w,h,t*1.9],[w*.9,h-.03,t*1.85],[w*.6,.14,t*1.75],[0,.06,t*1.7],[-w*.6,.14,t*1.75],[-w*.9,h-.03,t*1.85]].reverse())}loft('wood',R,[.75,.85,.7]);B.box('wood',0,.32,.4,1.1,.04,.25);B.box('wood',0,.32,-.6,1.05,.04,.25);B.rod('wood',[.3,.45,-1.5],[.55,.42,1.5],.022,[1.3,1.2,1])});
@@ -2049,7 +2433,7 @@ const warmF=()=>sst(125,165,S.doy)*(1-sst(262,285,S.doy)); // is anyone swimming
 function stepPeople(dt,t,P,env){ // env: {night, rain}
  for(const k in CROWD)CROWD[k].n=[0,0];let un=0,full=0;const rm=Q.msaa?(Q.npc>120?16:10):5,cap=Q.msaa?(Q.npc>120?16:8):4;cam.getWorldDirection(FWD);
  const limit=Math.min(BMAX-2,Q.npc*(1-.15*load)),D=stepPeople.D;D.length=0;let drawn=0;
- townClock(dt);backgroundContacts();stepService(dt,t);stepChats(dt,t,P);stepShops(dt);tableCompany();stepDoors(dt);stepLaw(dt,t,P);
+ townClock(dt);backgroundContacts();stepService(dt,t);stepChats(dt,t,P);stepShops(dt);tableCompany();stepSupplies(dt,t);stepManners(dt,t);stepDoors(dt);stepLaw(dt,t,P);
  for(const n of NPC){
   if(n.joy&&(n.joy.s-=dt)<=0){n.joy=null;n.smile=n.jaw=n.brow=0}
   if(n.outing)checkOuting(n);
@@ -2100,7 +2484,7 @@ const WORLD=makeWorld(1978),YOU=WORLD.add({kind:'person',id:'you',name:'you',at:
 const ent=n=>WORLD.get(n.id);
 const townSaveKey='mostar78';
 let resetting=false;
-function linkWorld(){for(const t of WORLD.all('thing')){const s=t.shop&&WORLD.get(t.shop);if(s)t.owner=s.owner;if(t.owner0===undefined)t.owner0=t.owner}
+function linkWorld(){{const n=NPC.find(n=>ent(n).job=='cevap');if(n)WORLD.add({kind:'shop',id:'counter/grill',type:'grill',at:[PL.cook.x,gH(PL.cook.x,PL.cook.z),PL.cook.z],owner:n.id,name:'Bridge lane grill'})}YOU.wears=['gace','carape','pantalone','kosulja','cipele'];for(const t of WORLD.all('thing')){const s=t.shop&&WORLD.get(t.shop);if(s)t.owner=s.owner;if(t.owner0===undefined)t.owner0=t.owner}
  try{const snapshot=JSON.parse(localStorage.getItem(townSaveKey)||'null');if(WORLD.load(snapshot))savedStreet=snapshot.street}catch(e){}for(const t of WORLD.all('thing'))if(t.held)hideThing(t);restoreThings()}
 function saveWorld(){if(resetting||!WORLD.dirty)return;try{localStorage.setItem(townSaveKey,JSON.stringify({...WORLD.save(),street:street?.save()}))}catch(e){}}
 const where=()=>{WORLD.now=S.doy*1440+S.min;for(const n of NPC){const p=ent(n);if(p){p.at[0]=n.x;p.at[1]=n.y;p.at[2]=n.z}}YOU.at=[ME.x,ME.y,ME.z]};
@@ -2247,8 +2631,10 @@ function planFor(n,doy){const p=ent(n),r=WORLD.rng(p.id+'@'+doy),A=n.home,J=p.jo
  if(J=='putn'){let c=560+r()*120;c=fun(c,1080+r()*120);home(c)}
  else if(n.job){const Sh=n.job.k=='shop',off=feast&&p.devout>.06?(r()<.45?660+r()*60:0):0,shut=feast&&p.devout>.06&&!off;let a=(sun||bj?555:440)+r()*35;if(off)a=off;
   if(J=='mil'){const s=p.shift|0,b=[400,870,1290][s];if(s==2){L[0]={t:-1,k:'patrol',pl:n.job.pl};last=n.job.pl;let c=0;while(c<400){const w=PL.way[r()*6|0];c=go(c,'patrol',wayPlace(w,r),6+r()*14)}home(c)}else{let c=b;const e=b+475;while(c<e){const w=r()<.45?null:PL.way[r()*PL.way.length|0];c=go(c,'patrol',w?wayPlace(w,r):n.job.pl,8+r()*22)}c=home(c)+40;if(s==0)fun(1040,1240+r()*60)}}
+  else if(J=='ink'){if(sun||sat||bj){fun(620,1180);home(1190)}else{let c=465+r()*20;for(const q of readingRound(doy)){c=go(c,'meter',q.step,2.5+r()*2);L[L.length-1].hid=q.hid}home(Math.max(c,700));fun(990,1230);home(1240)}}
   else if(J=='imam'){fun(600,680)<720&&home(700);fun(1000,1060);home(1070)}
   else if(J=='skak'){if(warm){let c=630+r()*50;const e=1090+r()*50;while(c<e){c=go(c,n.job.dive?'dive':'swim',n.job.dive?n.job.pl:{spec:'swim',q:r(),x:-20,z:17},n.job.dive?400:70+r()*90);if(c<e&&r()<.4)c=go(c,'walk',wayPlace(PL.way[0],r),6)}home(c);fun(1180,1310+r()*60);home(1360)}else{fun(620,1130);home(1140)}}
+  else if(TRADES[n.job.pl?.shop?.e.type]?.hours){const T=TRADES[n.job.pl.shop.e.type],[h0,h1]=T.hours;go(h0+r()*8,'work',n.job.pl,0);home(h1+r()*12);if(ramazan(doy)&&T.before){const e=prayers(doy).find(e=>e.k==T.before).pr;go(e-170,'work',n.job.pl,0);home(e+3)}else fun(990,1120);home(1150)}
   else if(shut){fun(690+r()*90,1180);home(1190)}
   else{go(a,'work',n.job.pl,0);const cl=(sun?960:J=='kaf'||J=='cevap'?1330:1150)+r()*25;if(!sun&&J!='kaf'&&J!='cevap'&&r()<.6){home(765+r()*20);go(845+r()*25,'work',n.job.pl,0)}let c=home(cl);if(J!='kaf'&&J!='cevap')fun(Math.max(c+45,1150),1290);home(1300)}}
  else{const works={soko:1,duhan:1,salaj:1,voz:1}[J]&&!sun&&!sat&&!feast,school=(J=='skola'||J=='ucit')&&!sun&&!sat&&!feast&&(doy<167||doy>=244),uni=J=='stud'&&!sun&&!sat&&doy>272&&r()<.7;const late=works&&WORLD.rng(p.id+'w'+(doy/7|0))()<.24;let free=(old?430:kid?540:sun||sat||bj?530:510)+r()*70,bed=kid?1165:old?1200:1275+r()*70;
@@ -2256,11 +2642,12 @@ function planFor(n,doy){const p=ent(n),r=WORLD.rng(p.id+'@'+doy),A=n.home,J=p.jo
   else if(works){free=520+r()*60;const c=fun(free,720);home(Math.max(c,730));go(795+r()*15,'away',n.exit,0);home(1335+r()*15);free=1440}
   else if(school||uni){go(432+r()*14,'away',n.exit,0);home(775+r()*35);free=885+r()*60}
   if(free<1440){let c=free;if(free<700){c=fun(c,(p.fem?690:735)+r()*30);c=home(c);c=Math.max(c+70,930+r()*70)}fun(c,bed);home(Math.min(bed+10,1400))}}
+ haveCoffee(n,p,doy,L,r); // the café they always go to, at the hour they always go
  // prayers cut into the day for those who go; afterwards they pick up where they were
  for(const e of prayers(doy)){if(p.job!='imam'&&(!PRAYS(p,e.k)||e.n<40&&WORLD.rng(p.id+e.k+doy)()<.25))continue;const te=e.pr+e.seq.dur/60+1,arr=p.job=='imam'?20:e.k=='bajram'||e.k=='dzuma'?1.5+r()*r()*13:1.5+r()*9;let i=0;while(i<L.length-1&&L[i+1].t<=e.pr-arr)i++;if(L[i].k=='away'||L[i].k=='mosque'||L[i].k=='patrol'&&e.k!='dzuma')continue;const from=L[i],tl=Math.max(from.t+.3,e.pr-arr-far(P0(from.pl),{x:20,z:-122}));let j=i+1,res=from;while(j<L.length&&L[j].t<te)res=L[j++];if(L[j]&&L[j].t<tl)continue;L.splice(i+1,j-i-1,{t:tl,k:'mosque',pl:{spec:'mosque',x:20,z:-122},e},{t:te+.2,k:res.k,pl:res.pl})}
  for(let i=1;i<L.length;i++)if(L[i].t<=L[i-1].t)L[i].t=L[i-1].t+.3;return L}
 /* Turning "a seat in a café" into this chair, for this person, while they want it */
-function claim(n,a){const q=a.pl;if(!q.spec)return q;const F=L=>{const f=L.filter(p=>!p.by||p.by==n.id);return f};
+function claim(n,a){const q=a.pl;if(!q.spec)return q;const F=L=>{const f=L.filter(p=>!p.by||p.by==n.id),g=q.haunt&&f.filter(p=>p.shopId==q.haunt);return g&&g.length?g:f};
  if(q.spec=='cafe'||q.spec=='bench'||q.spec=='swim'){const L=F(PL[q.spec]);if(!L.length)return null;let c=L[Math.min(L.length-1,q.q*L.length|0)];if(q.spec=='cafe'&&q.q<.6){const m=PL.cafe.find(p=>p.by&&p.by!=n.id&&(ent(n).bonds[p.by]||0)>.2);const s=m&&L.find(p=>p.tb==m.tb);if(s)c=s}c.by=n.id;return c}
  if(q.spec=='market'){const O=SHOPS.filter(s=>s.open&&(s.cust|0)<2);const s=O[q.q*O.length|0];if(!s)return null;const side=(s.cust|0)?.55:-.45,h=s.h;s.cust=(s.cust|0)+1;const p=place('market',...h.at(-h.w*.12+side,1.55),{yaw:h.yaw+PI+side*.5,pose:1,shop:s});p.free=()=>{s.cust--};return p}
  if(q.spec=='play'){const u=new Set(NPC.filter(m=>m!=n&&(m.goal||m.here)?.k=='play').map(m=>(m.goal||m.here).i));let i=0;while(u.has(i))i++;if(i>7)return null;const p=place('play',-86+Math.cos(i)*3,74+Math.sin(i)*3);p.i=i;return p}
@@ -2316,12 +2703,12 @@ function people(){const r=rng(230);streetsReady();openGround();addresses();place
  const near=(x,z,k=0)=>ADDR.filter(a=>!a.h.shop&&!a.head&&!a.you).sort((a,b)=>Math.hypot(a.pl.x-x,a.pl.z-z)-Math.hypot(b.pl.x-x,b.pl.z-z))[k];
  // your own door first: a room to let near the old bridge
  const mine=ADDR.find(a=>a.h.mine)||near(26,16);mine.you=1;HOMEA.a=mine;if(ROOM){const R=ROOM,y=R.y+.035;mine.door.mine=1;mine.pl=place('home',...R.at(R.sx,R.z1-.7),{y,in:1,door:mine.door,yaw:mine.h.yaw,via:[[...R.at(R.sx,R.z1+.7),y],[...R.at(R.bx,-1.4),y],[...R.at(R.bx,.8)]]})}
- set(near(30,-140),{type:'imam',job:'imam',fam:'a'});set(near(-39,12),{type:'smith',job:'cevap',at:'cook',fam:'a'});KIOSKS.forEach((k,i)=>set(near(k.x,k.z),{type:i?'lady':'worker',job:'trafik',at:i}));for(let i=0;i<3;i++)set(near([60,-50,40][i],[-40,-30,60][i]),{type:'officer',job:'mil',at:i});for(let i=0;i<5;i++)set(near(-36,-10+i*3),{type:i%2?'lad2':'lad',job:'skak',age:17+i*2,at:i});
- for(const A of ADDR){if(A.h.shop){const k=A.h.shop.type;A.head=k=='copper'?{type:'smith',job:'kaz'}:{type:['worker','elder','mum','coat'][r()*4|0],job:k=='cafe'?'kaf':'trg'};if(A.head.type=='elder')A.head.age=62+r()*8|0}
+ set(near(30,-140),{type:'imam',job:'imam',fam:'a'});set(near(-70,-20),{type:'worker',job:'ink'});set(near(-39,12),{type:'smith',job:'cevap',at:'cook',fam:'a'});KIOSKS.forEach((k,i)=>set(near(k.x,k.z),{type:i?'lady':'worker',job:'trafik',at:i}));for(let i=0;i<3;i++)set(near([60,-50,40][i],[-40,-30,60][i]),{type:'officer',job:'mil',at:i});for(let i=0;i<5;i++)set(near(-36,-10+i*3),{type:i%2?'lad2':'lad',job:'skak',age:17+i*2,at:i});
+ for(const A of ADDR){if(A.h.shop){const k=A.h.shop.type;A.head=k=='copper'?{type:'smith',job:'kaz'}:{type:['worker','elder','mum','coat'][r()*4|0],job:TRADES[k]?.job||(k=='cafe'?'kaf':'trg')};if(A.head.type=='elder')A.head.age=62+r()*8|0}
   const F=makeHousehold(WORLD,A.hid,A.label,{head:A.head,fam:A.head&&A.head.fam});A.fam=F.map(p=>p.id);const B_=F.map(p=>body(p,A)),n=B_[0],H=A.head;if(!H)continue;const h=A.h;
   if(h.shop){const c=h.shop.type=='copper',x0=-h.w/2+.35,W=h.w-1.1,lx=c?x0+W*.35:x0+.1+W*.31,s=SHOPS.find(q=>q.h==h);s.who=n;h.shop.owner=n.id;h.shop.name=A.label;job(n,'shop',place('work',...h.at(lx,c?-.9:-.62),{y:h.fy+(c?.40:.02),yaw:h.yaw,pose:c?3:H.type=='elder'?0:1,sit:c,via:[[...h.at(h.dx,-.95),h.fy+.03],[...h.at(h.dx,1.25)]],shop:s}));}
   else if(H.job=='cevap')job(n,'cook',PL.cook);else if(H.job=='trafik'){const k=KIOSKS[H.at];job(n,'kiosk',place('work',k.x-Math.sin(k.yaw)*1.0,k.z-Math.cos(k.yaw)*1.0,{in:1,via:[[k.x-Math.sin(k.yaw)*1.9,k.z-Math.cos(k.yaw)*1.9]]}));k.who=n.id}
-  else if(H.job=='mil'){ent(n).shift=H.at;job(n,'mil',place('patrol',88.6,-36.5,{yaw:1.2}))}else if(H.job=='imam')job(n,'imam',null);else if(H.job=='skak'){job(n,'skak',place('dive',0,1.2,{}),{dive:H.at==0});if(H.at==0){DIV=n;n.t=0;n.st='stand'}}}
+  else if(H.job=='mil'){ent(n).shift=H.at;job(n,'mil',place('patrol',88.6,-36.5,{yaw:1.2}))}else if(H.job=='imam')job(n,'imam',null);else if(H.job=='ink')job(n,'ink',null);else if(H.job=='skak'){job(n,'skak',place('dive',0,1.2,{}),{dive:H.at==0});if(H.at==0){DIV=n;n.t=0;n.st='stand'}}}
  // visitors sleep at the hotel across town and come in by the high street
  const hotel={st:'Hotel Neretva',label:'Hotel Neretva',hid:'hotel',fam:[],pl:PL.exits[2]};for(let i=0;i<9;i++){const p=WORLD.add(makePerson(WORLD,'hotel/'+(i+1),i%3==2?'girl':'tourist','tourist',{job:'putn',home:'Hotel Neretva, room '+(11+i)}));p.type=i%3==2?'girl':'tourist';const A={...hotel,pl:place('home',i%2?96:-199,i%2?-189:38,{in:1,ed:1})};A.step=A.pl;const n=body(p,A)}
  ownThings();crowdMaterial()}
@@ -2505,7 +2892,7 @@ function stepChase(n,dt,t){const T=n.task;T.t+=dt;const dx=ME.x-n.x,dz=ME.z-n.z,
  if((T.re-=dt)<0&&!(T.path.length&&T.path[0][2]!==undefined)){T.re=.6;const L=clearRun(n.x,n.z,ME.x,ME.z);if(L)T.path=[[ME.x,ME.z]];else{T.path=walkWay(herePlace(n),place('to',ME.x,ME.z),0).slice(1);T.re=2.2}}
  const q=T.path[0];if(q){const gx=q[0]-n.x,gz=q[1]-n.z,g=Math.hypot(gx,gz);if(g<.5){T.path.shift();return}const sp=T.sp*(d<2.4?.6:1);n.yaw+=angD(n.yaw,Math.atan2(gx,gz))*Math.min(1,dt*9);n.x+=gx/g*sp*dt;n.z+=gz/g*sp*dt;if(q[2]===undefined){const h=blocked(n.x,n.z,n.y,.25);if(h){n.x+=h[0];n.z+=h[1]}}const f=q[2]??floorAt(n.x,n.z,n.y+1);n.y+=(f-n.y)*Math.min(1,dt*10);n.am+=(1-n.am)*Math.min(1,dt*8);n.ph+=dt*sp*3.9/n.sc;n.pose=0;n.run=1}}
 const clearRun=(x,z,X,Z)=>{const L=Math.hypot(X-x,Z-z);if(L>26)return false;let y=floorAt(x,z,ME.y+3);for(let t=.6;t<L;t+=.6){const a=mix(x,X,t/L),b=mix(z,Z,t/L),f=floorAt(a,b,y+1);if(Math.abs(f-y)>.8||blocked(a,b,f,.22))return false;y=f}return true};
-function caught(n,T){n.am=0;n.task={path:[],yaw:Math.atan2(ME.x-n.x,ME.z-n.z),until:12,pose:23,k:'face',set:0};n.run=0;const p=ent(n);if(T.law){LAW.face={n,law:1};const W=LAW.wanted;const L=stolen();W.fine=Math.round((100+L.reduce((a,t)=>a+Math.min(t.price,900)*.35,0))/10)*10;say(full(p)+', militia','Dokumente. I sve što nije tvoje.',`Papers. And everything that isn’t yours. The fine is ${W.fine} dinars.`)}
+function caught(n,T){n.am=0;n.task={path:[],yaw:Math.atan2(ME.x-n.x,ME.z-n.z),until:12,pose:23,k:'face',set:0};n.run=0;const p=ent(n);if(T.law){LAW.face={n,law:1};const W=LAW.wanted;const L=stolen();W.fine=Math.round((100+L.reduce((a,t)=>a+Math.min(t.price,900)*.35,0))/10)*10;if(W.why){W.fine=CUSTOMS[W.why].law;say(full(p)+', militia','Ogrni se i pođi sa mnom.',`Cover yourself and come with me. That’s a fine of ${W.fine} dinars.`)}else say(full(p)+', militia','Dokumente. I sve što nije tvoje.',`Papers. And everything that isn’t yours. The fine is ${W.fine} dinars.`)}
  else{
   // A chase may have started with a neighbour's report. Now they see the rider.
   if(T.th.held===YOU.id)WORLD.seeTheft(p,T.th);
@@ -2514,8 +2901,8 @@ const stolen=()=>WORLD.all('thing').filter(t=>t.taken&&t.taken.by=='you'&&!mineN
 function settleUp(t,known){where();if(ME.bike&&ME.bike.t==t){getOff(1)}if(ME.car&&ME.car.t==t){ME.car.v=0;leaveCar()}t.taken&&(t.taken.known=known?1:t.taken.known);WORLD.giveBack(YOU,t,[ME.x,ME.y,ME.z]);if(t.geo)showThing(t);const r=RIDE.find(b=>b.t==t);if(r)r.back=1}
 function giveNow(){const F=LAW.face;if(!F)return;LAW.face=null;const p=ent(F.n);if(F.law){payFine();return}settleUp(F.t,1);F.n.task.until=1.2;F.n.smile=0;say(full(p),p.kind_>.5?'Dobro. Nek ti je prvi i zadnji put.':'Da te više ne vidim ovdje.',p.kind_>.5?'All right. Let it be the first and last time.':'I don’t want to see you here again.');LAW.wanted=null;saveWorld()}
 function payNow(){const F=LAW.face,t=F&&F.t;if(!t||YOU.purse<t.price)return;LAW.face=null;where();const p=own(t);WORLD.pay(YOU,p,t.price);t.owner='you';t.taken=null;t.held=t.geo||t.type=='paket'?'you':null;WORLD.bond(p,YOU,.1);F.n.task.until=1;say(full(ent(F.n)),'Tako. Sljedeći put prvo novac.','There. Money first, next time.');coin();saveWorld()}
-function payFine(){const W=LAW.wanted;if(!W)return;for(const t of stolen())settleUp(t,1);LAW.wanted=null;where();if(YOU.purse>=W.fine){YOU.purse-=W.fine;WORLD.act('fined',{who:'you',at:[ME.x,ME.y,ME.z],see:22,loud:3,big:.4,data:{din:W.fine}});coin();say('Militia officer','Slobodno. I pazi šta radiš.',`You can go. Mind what you do. You have ${YOU.purse} dinars left.`);releaseLaw()}
- else{const had=YOU.purse;YOU.purse=0;WORLD.act('fined',{who:'you',at:[ME.x,ME.y,ME.z],see:40,loud:3,big:.55,data:{station:1}});releaseLaw();dark(`Four hours on a wooden bench at the station. They kept ${had} dinars and gave the things back.`,()=>{passTime(240);ME.x=89.2;ME.z=-39;ME.y=floorAt(89.2,-39);ME.yaw=PI;ME.vx=ME.vz=0;ME.car=ME.bike=null})}saveWorld()}
+function payFine(){const W=LAW.wanted;if(!W)return;for(const t of stolen())settleUp(t,1);LAW.wanted=null;where();if(W.why)coverUp();if(YOU.purse>=W.fine){YOU.purse-=W.fine;WORLD.act('fined',{who:'you',at:[ME.x,ME.y,ME.z],see:22,loud:3,big:.4,data:{din:W.fine}});coin();say('Militia officer','Slobodno. I pazi šta radiš.',`You can go. Mind what you do. You have ${YOU.purse} dinars left.`);releaseLaw()}
+ else{const had=YOU.purse;YOU.purse=0;WORLD.act('fined',{who:'you',at:[ME.x,ME.y,ME.z],see:40,loud:3,big:.55,data:{station:1}});releaseLaw();dark(`Four hours on a wooden bench at the station. They kept ${had} dinars${W.why?' and lent you a blanket.':' and gave the things back.'}`,()=>{passTime(240);ME.x=89.2;ME.z=-39;ME.y=floorAt(89.2,-39);ME.yaw=PI;ME.vx=ME.vz=0;ME.car=ME.bike=null})}saveWorld()}
 const releaseLaw=()=>{for(const n of NPC)if(n.task&&(n.task.law||n.task.k=='face'))n.task.chase?(n.task=null,resume(n)):n.task.until=1};
 const officers=()=>NPC.filter(n=>n.role=='officer'&&n.out&&n.act&&n.act.k=='patrol');
 function want(t,now){LAW.wanted={t0:WORLD.now,seen:0,ids:[t.id]};if(now)cap('A militia officer saw that.',4)}
@@ -2529,7 +2916,7 @@ function knock(){const A=doorNear();if(!A)return;burst(420,3,.5,.07,'lowpass');b
 /* rooms, food, rent, sleep */
 YOU.sv={food:.8,rent:252,job:null,late:0};YOU.known=[];
 const FOOD=()=>YOU.sv.food;let foodT=0,CK={d:null,m:0};
-function bodyClock(){if(CK.d===null){CK={d:S.doy,m:S.min};return}let d=(S.doy-CK.d)*1440+S.min-CK.m;CK={d:S.doy,m:S.min};if(d<=0||d>1440*3){if(Math.abs(d)>1440*3){YOU.sv.rent=S.doy+5;YOU.sv.late=0;if(YOU.sv.job)YOU.sv.job.till=S.doy*1440+S.min+1440}d=0}const f=YOU.sv.food;YOU.sv.food=Math.max(0,f-Math.min(d/840,.45));if(f>.18&&YOU.sv.food<=.18&&started)cap('You’re hungry. Look for orange marks on the map. Café bread stands are open all day.',7)}
+function bodyClock(){if(CK.d===null){CK={d:S.doy,m:S.min};return}let d=(S.doy-CK.d)*1440+S.min-CK.m;CK={d:S.doy,m:S.min};if(d<=0||d>1440*3){if(Math.abs(d)>1440*3){YOU.sv.rent=S.doy+5;YOU.sv.late=0;if(YOU.sv.job)YOU.sv.job.till=S.doy*1440+S.min+1440}d=0}const f=YOU.sv.food;YOU.sv.food=Math.max(0,f-Math.min(d/840,.45));if(f>.18&&YOU.sv.food<=.18&&started)cap('You’re hungry. The bakery on Kujundžiluk is lit from half past two in the morning. Orange marks on the map are whoever is serving now.',7)}
 function passTime(m){S.min+=m;while(S.min>=1440){S.min-=1440;S.doy=S.doy%365+1}lastMin=S.min;envT=0}
 function dark(t,f){const e=$('dark');e.textContent=t;e.classList.add('on');setTimeout(()=>{f&&f();sky(0,simT,true);sync();setTimeout(()=>e.classList.remove('on'),1700)},900)}
 function sleep(){const to=S.min<300?395:1440+395;dark(YOU.sv.food<.2?'You sleep badly, on an empty stomach.':'You sleep.',()=>{const m=to-S.min;passTime(m);YOU.sv.food=Math.max(.12,YOU.sv.food);cap(`${DAYN[weekday(S.doy)]}, ${dateOf(S.doy)}. ${fmt(S.min)}.`,5);rentDay();saveWorld()})}
@@ -2887,14 +3274,6 @@ function capProp(){const n=JP.collector;if(!CAPM){const sv=B.d,m0=B.m.clone();B.
 function thump(v){if(!AC)return;const n=AC.currentTime;for(const[d,g]of[[0,1],[.17,.6]]){const o=AC.createOscillator(),q=AC.createGain();o.frequency.setValueAtTime(78,n+d);o.frequency.exponentialRampToValueAtTime(38,n+d+.12);q.gain.setValueAtTime(0,n+d);q.gain.linearRampToValueAtTime(.75*v*g,n+d+.012);q.gain.exponentialRampToValueAtTime(.001,n+d+.19);o.connect(q).connect(master);o.start(n+d);o.stop(n+d+.22)}}
 function coin(v=.6){if(!AC)return;const n=AC.currentTime;for(let i=0;i<3;i++)for(const f of[4100,6300]){const o=AC.createOscillator(),q=AC.createGain(),a=n+i*.055;o.frequency.value=f*(.94+Math.random()*.12);q.gain.setValueAtTime(.05*v,a);q.gain.exponentialRampToValueAtTime(.0003,a+.13);o.connect(q).connect(master);o.start(a);o.stop(a+.15)}}
 /* Meals use game minutes, dinars and the existing world event log. */
-const dishes={
- somun:{bs:'Somun',en:'Flatbread',price:5,food:.22},
- sirnica:{bs:'Sirnica',en:'Cheese pie',price:15,food:.44},
- voce:{bs:'Hljeb i smokve',en:'Bread and figs',price:12,food:.35},
- kafa:{bs:'Kafa',en:'Bosnian coffee',price:6,food:.12,cup:true},
- baklava:{bs:'Baklava',en:'Walnut pastry',price:10,food:.20},
- cevap:{bs:'Ćevapi u somunu',en:'Grilled beef in flatbread with onion',price:28,food:.60}
-};
 function mealRules(w){
  function order(player,stall,key,pack){
   const d=dishes[key],vendor=w.get(stall.owner);
@@ -2971,46 +3350,35 @@ function mealRules(w){
 
 }
 const meals=mealRules(WORLD),counters=[];
-function breadStands(){
- for(const h of HOUSES){
-  if(h.shop?.type!=='cafe')continue;
-  const [x,z]=h.at(-h.w*.27,1.32),y=gH(x,z);
-  B.at(x,y,z,h.yaw,()=>{
-   const wood=[1,.78,.5];
-   for(const s of [-1,1]){
-    B.box('wood',s*.45,.4,0,.08,.82,.44,wood);
-    B.box('wood',0,.9,s*.225,1.08,.1,.04,wood);
-   }
-   B.box('wood',0,.82,0,1.08,.08,.48,wood);
-   B.box('cloth',-.1,.865,0,.84,.015,.42,[1,.93,.78]);
-   for(let i=0;i<3;i++)for(let j=0;j<3;j++)
-    B.lathe('cloth',-.37+i*.267,.87+j*.07,0,[[0,0],[.12,.01],[.128,.04],[.10,.07],[0,.08]],12,[.78,.41,.12]);
-   B.box('paint',.41,.955,0,.18,.19,.22,[.04,.26,.21]);
-   B.box('iron',.41,1.052,0,.09,.006,.02,[.06,.06,.06]);
-  });
-  solidBox(x,z,h.yaw,.54,.24,y,y+1.05);
- }
-}
+function cafeShelves(){for(const h of HOUSES)if(h.shop?.type==='cafe')cafeShelf(h)}
+// A counter is a trade with somebody behind it. Nobody there, nothing for sale.
 function prepareCounters(){
+ const counter=(o,e)=>{
+  const T=TRADES[e.type];
+  counters.push(Object.defineProperties({...o,owner:e.owner,shop:e.id,e,type:e.type,sells:Object.keys(T.serves),day:k=>T.serves[k].day||0},{
+   open:{get:o.isOpen},menu:{get(){return this.open?this.sells:[]}}}));
+ };
  for(const s of SHOPS){
-  const bread=s.e.type==='cafe';
-  if(!bread&&s.e.type!=='fruit')continue;
-  const [x,z]=s.h.at(bread?-s.h.w*.27:0,bread?1.32:1.25);
-  counters.push({x,z,y:s.h.fy,owner:s.e.owner,shop:s.e.id,n:s.who,
-    name:s.e.name,bread,get menu(){
-     return bread?['somun','sirnica',...(this.open?['kafa','baklava']:[])]:this.open?['voce']:[];
-    },get open(){return this.n.here?.k==='work'&&this.n.here.shop===s}});
+  if(!TRADES[s.e.type]?.serves)continue;
+  const cafe=s.e.type==='cafe',[x,z]=s.h.at(cafe?-s.h.w*.27:s.e.type==='pekara'?-s.h.w*.15:0,1.3);
+  counter({x,z,y:s.h.fy,n:s.who,name:s.e.type==='pekara'?'Bakery, '+s.e.name:s.e.name,isOpen:()=>s.who?.here?.k==='work'&&s.who.here.shop===s},s.e);
  }
- const n=NPC.find(n=>ent(n).job==='cevap');
- if(n)counters.push({x:PL.cook.x,z:PL.cook.z,y:gH(PL.cook.x,PL.cook.z),owner:n.id,n,
-  name:'Bridge lane grill',shop:'counter/grill',get open(){return n.here===PL.cook},get menu(){return this.open?['cevap']:[]}});
+ const e=WORLD.get('counter/grill'),n=e&&BYID[e.owner];
+ if(n)counter({x:PL.cook.x,z:PL.cook.z,y:gH(PL.cook.x,PL.cook.z),n,name:e.name,isOpen:()=>n.here===PL.cook},e);
 }
+// how long ago the last batch came out, if this trade bakes through its shift
+function sinceBaked(c){
+ const T=TRADES[c.type];if(!T.every)return 0;
+ const start=S.min<T.hours[1]+20?T.hours[0]:(prayers(S.doy).find(e=>e.k===T.before)?.pr||0)-170;
+ return Math.max(0,S.min-start)%T.every;
+}
+const heatOf=(key,min)=>{const K=kinds.get(Object.keys(dishes[key].uses)[0]);return K?.heat?heatWord(heatAt(K,min)):''};
 const foodDistance=c=>Math.hypot(ME.x-c.x,ME.z-c.z,ME.y-c.y);
 function nearestCounter(){
  let best,dist=Infinity;
  for(const c of counters){
   const d=foodDistance(c);
-  if(d<dist&&(c.bread||c.open)){best=c;dist=d}
+  if(d<dist&&c.open){best=c;dist=d}
  }
  return best;
 }
@@ -3037,20 +3405,20 @@ function choice(label,fn,disabled=false){
 }
 function orderAt(c){
  if(!c||!c.menu.length||foodDistance(c)>4.5)return;
- const basket=c.bread&&!c.open;
- if(!basket&&(ent(c.n).bonds?.you||0)<-.35){
+ if((ent(c.n).bonds?.you||0)<-.35){
   say(full(ent(c.n)),'Tebi ne prodajem.','I don’t sell to you.');return;
  }
- menuDialog(c.name,basket?'Self-service · Leave the money in the tin.':full(ent(c.n))+' · Prijatno!');
+ menuDialog(c.name,full(ent(c.n))+' · Prijatno!');
  for(const key of c.menu){
   const d=dishes[key];
-  const row=document.createElement('div');
-  row.innerHTML=`<b lang="bs">${d.bs}</b><strong>${d.price} din</strong><small>${d.en} · +${Math.round(d.food*100)}%</small>`;
+  const row=document.createElement('div'),heat=heatOf(key,sinceBaked(c));
+  row.innerHTML=`<b lang="bs">${d.bs}</b><strong>${d.price} din</strong><small>${d.en}${heat==='hot'?', hot from the oven':heat?', '+heat:''} · +${Math.round(d.food*100)}%</small>`;
   $('foodChoices').append(row);
-  if(c.available?.(key)===false){row.append('Sold out');continue}
+  if(c.available?.(key)===false||!ledger.canServe(c.e,key)){row.append('All gone');continue}
   const buy=pack=>{
    where();
    if(foodDistance(c)>4.5||!meals.order(YOU,c,key,pack))return;
+   if(pack)YOU.sv.packAt=WORLD.now-sinceBaked(c);
    $('foodMenu').close();coin();saveWorld();
    cap(pack?d.bs+' packed. Talk to someone to share it, or use the clock to eat.':d.bs+' · '+hunger()+' · '+YOU.purse+' din',5);
   };
@@ -3061,8 +3429,9 @@ function orderAt(c){
 }
 function eatPacked(){
  where();
+ const heat=YOU.sv.pack&&heatOf(YOU.sv.pack,WORLD.now-(YOU.sv.packAt??WORLD.now-600));
  if(!meals.eatPack(YOU)){cap('Already full. Keep it for later.');return}
- saveWorld();cap('Prijatno! · '+hunger());
+ saveWorld();cap((heat==='cold'?'It’s gone cold. · ':heat?'Still '+heat+'. · ':'Prijatno! · ')+hunger());
 }
 function foodNote(){
  const c=nearestCounter();
@@ -3140,7 +3509,7 @@ function tableCompany(){
  for(const [tb,group] of seated){
   if(group.length<2)continue;
   const {x,z}=group[0];
-  const c=counters.find(c=>c.bread&&c.open&&Math.hypot(c.x-x,c.z-z)<17);
+  const c=counters.find(c=>c.open&&c.sells.includes('baklava')&&Math.hypot(c.x-x,c.z-z)<17);
   if(!c)continue;
   if(!ready){where();ready=true}
   for(const n of group){
@@ -3160,6 +3529,219 @@ function tableCompany(){
   }
  }
 }
+/* The town side of the ledger: who drank what where, who is at the door about the bill, and what is standing on the counter.
+   ledger.js holds the rules. This file tells it what the bodies in the street really did, and shows what it says. */
+const ledger=makeLedger(WORLD);
+/* 1. In the plan: the meter reader's round, and the coffee people have where they always have it */
+// every address is read once in 21 working days, street by street
+let ROUND=null;
+function readingRound(doy){ROUND??=ADDR.filter(a=>a.fam.length).sort((a,b)=>a.st<b.st?-1:a.st>b.st?1:a.no-b.no);const n=Math.ceil(ROUND.length/21),w=slotOf(doy);return ROUND.slice(w*n,w*n+n)}
+function haveCoffee(n,p,doy,L,r){
+ if(L.length<2)return;const h=ledger.haunt(p);if(!h)return;const q=r(),u=r(),v=r();if(q>.84)return; // some days they just don't come
+ if(ramazan(doy)&&p.fam=='a'&&p.devout>.25&&h.min<1150)return;
+ const t=h.min+(u-.5)*16;let i=0;while(i<L.length-1&&L[i+1].t<=t)i++;const a=L[i];if(!['home','walk','cafe','bench','market','step','visit'].includes(a.k)||a.k=='home'&&i==0&&t<500)return;
+ const end=t+24+v*26,pl={spec:'cafe',q:u,haunt:h.shop,x:-40,z:-20};let j=i+1,back=a;while(j<L.length&&L[j].t<end)back=L[j++];if(L.slice(i+1,j).some(b=>!LEIS.has(b.k)&&b.k!='home'))return;
+ L.splice(i+1,j-i-1,{t,k:'cafe',pl},{t:end,k:back.k,pl:back.pl})}
+/* 2. What really happened. While you are here it is read off the bodies; for hours slept through or skipped it is read off their plans */
+const SUP={last:null,tried:null,walk:null};
+const isShut=doy=>weekday(doy)==0||!!bajramOf(doy);
+const slotOf=doy=>(Math.floor((doy-1)/7)*5+weekday(doy)-1)%21;
+function seatShops(){const C=SHOPS.filter(s=>s.e.type=='cafe');for(const p of PL.cafe)p.shopId=C.slice().sort((a,b)=>Math.hypot(a.h.x-p.x,a.h.z-p.z)-Math.hypot(b.h.x-p.x,b.h.z-p.z))[0]?.e.id;for(const s of C)s.e.seats=PL.cafe.filter(p=>p.shopId==s.e.id).length;
+ // when the reader last came to each door, before the day the story opens
+ readingRound(246);const n=Math.ceil(ROUND.length/21);ROUND.forEach((A,i)=>{const slot=i/n|0;for(let k=1;k<45;k++){const d=246-k,wd=weekday(d);if(wd==0||wd==6||slotOf(d)!=slot)continue;for(const e of[WORLD.get(A.hid),A.h.shop&&WORLD.get(A.h.shop.id)])if(e)e.readAgo=k;break}})}
+const legs=n=>{let km=0,a=n.home;for(const b of n.plan){const p=b.pl,c={x:p.x??a.x,z:p.z??a.z};km+=Math.hypot(c.x-a.x,c.z-a.z)*1.4/1000;if(b.k=='away')km+=1.2;if(b.k=='patrol')km+=.12;a=c}return km+.5};
+const SIT=Object.keys(dishes).find(d=>dishes[d].lingers); // what one orders to sit with
+function coffeeFor(n,shopId,t){const p=ent(n),s=p.sv||(p.sv={});if(s.cup!==undefined&&t-s.cup>=0&&t-s.cup<45)return;const c=WORLD.get(shopId);if(!c||c.owner==p.id)return;const was=WORLD.now;WORLD.now=t;if(ledger.serve(c,p,SIT,dishes[SIT].price))s.cup=t;WORLD.now=was}
+function readDoor(A,t,near){const was=WORLD.now;WORLD.now=t;const inside=A.fam.some(i=>{const m=BYID[i];if(!m||ent(m).age<18)return false;if(near!==undefined)return m.here==m.home;const L=planOn(m,Math.floor(t/1440)),q=t%1440;let k=0;while(k<L.length-1&&L[k+1].t<=q)k++;return L[k].k=='home'}),e=WORLD.get(A.hid),R=ledger.read(e,inside),s=A.h.shop&&WORLD.get(A.h.shop.id);if(s)ledger.read(s,SHOPS.find(q=>q.e==A.h.shop)?.open);WORLD.now=was;
+ if(near){openDoor(A.door,inside?4:0);const k=near;say(full(ent(k)),R.paid?`Struja! ${R.bill} dinara. Hvala, prijatno.`:'Nema nikog. Ostavljam papirić.',R.paid?`Electricity! ${R.bill} dinars. Thank you, good day.`:'Nobody in. I’m leaving a slip.')}}
+// one stretch of time nobody saw, on one day
+const planOn=(n,doy)=>doy==S.doy&&n.plan||planFor(n,doy);
+function skipped(doy,from,to){if(to<=from)return;const E=[],busy={};
+ for(const n of NPC){const plan=planOn(n,doy);plan.forEach((a,i)=>{if((a.k=='cafe'||a.k=='meter')&&a.t<=to&&a.t>from)E.push([a.t+(a.k=='cafe'?6:0),n,a,plan[i+1]?.t??1440])})}
+ // in the order it happened: a full café serves nobody new
+ for(const[t,n,a,end]of E.sort((x,y)=>x[0]-y[0])){if(a.k=='meter'){const A=ADDR.find(q=>q.hid==a.hid);if(A)readDoor(A,doy*1440+a.t);continue}
+  const id=a.pl.haunt||PL.cafe[Math.min(PL.cafe.length-1,a.pl.q*PL.cafe.length|0)]?.shopId,c=WORLD.get(id);if(!c)continue;const B_=busy[id]=(busy[id]||[]).filter(e=>e>t);if(B_.length>=c.seats)continue;B_.push(end);coffeeFor(n,id,doy*1440+t)}}
+// shopkeepers can’t leave the shop: a boy goes round with a tray, mid-morning and mid-afternoon
+const TRAY=[602,872];
+function tray(doy,m,live){const c=ledger.shops().find(c=>ledger.trade(c).haunt);if(!c)return;for(const s of SHOPS){const n=s.who;if(!n||s.e.type==c.type)continue;if(live?n.here?.k!='work':!planOn(n,doy).some((a,i,L)=>a.k=='work'&&a.t<=m&&(L[i+1]?.t??1440)>m))continue;coffeeFor(n,c.id,doy*1440+m)}}
+// each trade opens at its own hour, the baker first, since others are waiting for the bread
+const opensAt=c=>(ledger.trade(c).hours?.[0]??390)-5;
+function opening(doy,m){const was=WORLD.now;WORLD.now=doy*1440+m;for(const c of ledger.shops())if(opensAt(c)==m){ledger.morning(c,isShut(doy));ledger.fetch(c)}WORLD.now=was}
+let OPENS=null;const opens=()=>OPENS||(OPENS=[...new Set(ledger.shops().map(opensAt))].sort((a,b)=>a-b));
+function stretch(d,a,b){let t=a;for(const m of opens())if(t<m&&b>=m){skipped(d,t,m);opening(d,m);t=m}skipped(d,t,b);for(const m of TRAY)if(a<m&&b>=m)tray(d,m)}
+function closing(doy){const was=WORLD.now,dom=new Date(Date.UTC(1978,0,doy)).getUTCDate(),plans=doy==S.doy;WORLD.now=doy*1440+1439;ledger.dayEnds({doy,dom,shut:isShut(doy),km:p=>{const n=BYID[p.id];return n?legs(plans?n:{home:n.home,plan:planFor(n,doy)}):0}});WORLD.now=was}
+function stepSupplies(dt,t){
+ const now=S.doy*1440+S.min,L=SUP.last;if(L===null){const v=YOU.sv.sup;SUP.last=v!==undefined&&v<=now&&now-v<1440*3?v:now;if(YOU.sv.sup===undefined)for(const m of opens())if(S.min>m)opening(S.doy,m);return}
+ supplyLook(t);
+ // your own soles
+ if(started&&!ME.car&&!ME.bike&&!ME.swim&&onFoot()){const w=SUP.walk,d=w?Math.hypot(ME.x-w[0],ME.z-w[1]):0;if(d>.5||!w){if(d>.5&&d<12)ledger.walk(YOU,d/1000);if(d>.5)SUP.m=(SUP.m||0)+d;SUP.walk=[ME.x,ME.z]}}else SUP.walk=null;
+ let gap=now-L;if(gap<-180*1440)gap+=365*1440;if(gap<0){SUP.last=YOU.sv.sup=now;return}if(gap<.5)return;
+ const d0=Math.floor(L/1440),d1=S.doy,m0=L-d0*1440;
+ if(gap>40*1440){SUP.last=YOU.sv.sup=now;return} // the calendar was set, not lived through
+ if(gap>12||d1!=d0){ // slept, waited, or midnight
+  if(d1==d0){stretch(d1,m0,S.min-1)}
+  else{const N=(d1-d0+365)%365;for(let k=0;k<=N;k++){const d=(d0-1+k)%365+1,a=k?0:m0,b=k==N?S.min-1:1440;if(gap>12)stretch(d,a,b);else for(const m of opens())if(a<m&&b>=m)opening(d,m);if(k<N)closing(d)}}
+ }else{
+  for(const m of opens())if(m0<m&&S.min>=m)opening(d1,m);for(const m of TRAY)if(m0<m&&S.min>=m)tray(d1,m,1);
+  for(const n of NPC){const h=n.here;if(!h)continue;if(h.k=='cafe'&&n._cof!==n.act&&h.shopId){n._cof=n.act;coffeeFor(n,h.shopId,now)}
+   else if(n.act&&n.act.k=='meter'&&h.k=='step'&&n._red!==n.act){n._red=n.act;const A=ADDR.find(q=>q.hid==n.act.hid);if(A)readDoor(A,now,Math.hypot(n.x-ME.x,n.z-ME.z)<14?n:null)}}}
+ SUP.last=YOU.sv.sup=now;WORLD.dirty=1}
+/* 3. What you can see of it: a shelf by each café door, the sack on a delivery morning, the tray on the grill, and the extra cup */
+const CUPSHELF=[];
+function cafeShelf(h){const lx=-h.w*.27-.86,[x,z]=h.at(lx,1.30),y=gH(x,z);B.at(x,y,z,h.yaw,()=>{B.box('wood',0,.45,0,.50,.90,.34,[.62,.45,.32]);B.box('slab',0,.925,0,.58,.05,.42,[1,.98,.94]);B.box('wood',0,.30,.175,.40,.42,.02,[.8,.6,.44])});solidBox(x,z,h.yaw,.29,.21,y,y+.95);CUPSHELF.push({h,x,y:y+.95,z,yaw:h.yaw})}
+let GRILL=null;const SACKS=kinds.all(K=>K.keepsake=='sack').map(K=>K.k);
+// ten kilos of green coffee: a sewn jute sack, full at the belly, pinched flat at the seam, with two ears
+function coffeeSack(){const G=new THREE.BoxGeometry(2,2,2,16,20,8),P=G.attributes.position,uv=G.attributes.uv;
+ for(let i=0;i<P.count;i++){let x=P.getX(i),y=P.getY(i),z=P.getZ(i);const v=(y+1)/2,fat=Math.pow(Math.max(0,1-Math.pow(Math.abs(v*1.16-.42)/.76,3.2)),.55),edge=Math.sqrt(Math.max(0,1-Math.pow(Math.abs(x),3.4)));
+  const lump=.012*Math.sin(x*5+y*4)+.009*Math.sin(y*11-x*7+z*3)+.006*Math.sin(x*17+y*13);uv.setXY(i,(x+1)/2,v);
+  P.setXYZ(i,x*(.185+.03*fat-(v>.9?0:.0))+(v>.93?Math.sign(x)*Math.pow(Math.abs(x),6)*.03:0),v*.50-(v>.9?.018*Math.cos(x*2.4):0),z*(.012+.125*fat*(.25+.75*edge))+lump*(z>0?1:-.6)*fat+.02*v)}
+ G.computeVertexNormals();
+ const c=document.createElement('canvas');c.width=256;c.height=384;const g=c.getContext('2d');g.fillStyle='#8d7146';g.fillRect(0,0,256,384);for(let y=0;y<384;y+=3)for(let x=0;x<256;x+=3){const k=((x+y)/3%2?26:-14)+(h2(x,y)-.5)*34;g.fillStyle=`rgb(${141+k},${113+k*.9},${70+k*.7})`;g.fillRect(x,y,2.4,2.4)}
+ g.fillStyle='rgba(38,30,24,.72)';g.textAlign='center';g.font='bold 40px Georgia';g.fillText('BRASIL',128,190);g.font='bold 24px Georgia';g.fillText('SIROVA KAFA',128,226);g.fillText('10 kg',128,258);g.strokeStyle='rgba(235,220,180,.8)';g.lineWidth=3;g.setLineDash([9,6]);g.beginPath();g.moveTo(4,26);g.lineTo(252,26);g.stroke();
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return{sackG:G,jute:new THREE.MeshStandardMaterial({map:t,bumpMap:t,bumpScale:1.2,roughness:.97,color:0xb9bdc6})}}
+function supplyMeshes(){seatShops();
+ const std=(c,r,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m}),china=std(0xf1ece0,.22),cop=std(0xb5673a,.34,.85),brew=std(0x1c0e07,.12),dry=std(0x3a2417,.8),meat=std(0x3d1d12,.62);
+ const lathe=(pts,m,n=20)=>new THREE.Mesh(new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(...p)),n),m);
+ const soft=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),q=g.createRadialGradient(32,32,2,32,32,31);q.addColorStop(0,'rgba(255,255,255,.55)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
+ const{sackG,jute}=coffeeSack();
+ for(const s of CUPSHELF){s.shop=SHOPS.find(q=>q.h==s.h);const g=new THREE.Group();g.position.set(s.x,s.y,s.z);g.rotation.y=s.yaw;
+  const cup=new THREE.Group();cup.add(lathe([[0,.004],[.052,.006],[.062,.014],[.058,.017],[.03,.011],[0,.011]],china),lathe([[0,.013],[.017,.014],[.020,.024],[.031,.046],[.034,.062],[.0315,.062],[.028,.046],[.016,.026],[0,.024]],china));
+  const c=new THREE.Mesh(new THREE.CircleGeometry(.0305,20),brew);c.rotation.x=-PI/2;c.position.y=.055;cup.add(c);
+  const pot=lathe([[0,.002],[.040,.004],[.043,.012],[.036,.045],[.025,.066],[.029,.078],[.026,.078],[.022,.066],[0,.06]],cop);pot.position.set(-.13,0,-.03);const arm=new THREE.Mesh(new THREE.CylinderGeometry(.004,.0055,.15,7),cop);arm.position.set(-.205,.085,-.03);arm.rotation.z=1.15;cup.add(pot,arm);cup.position.set(.05,0,.05);
+  const st=[0,1,2].map(()=>{const p=new THREE.Sprite(new THREE.SpriteMaterial({map:soft,transparent:true,depthWrite:false,opacity:0}));cup.add(p);return p});
+  const sack=new THREE.Mesh(sackG,jute);const[X,Z]=s.h.at(-s.h.w*.27-.86,1.80);sack.position.set(0,gH(X,Z)-s.y,.50);sack.rotation.set(-.10,.35,.03);
+  for(const m of[...cup.children,sack])if(m.isMesh)m.castShadow=m.receiveShadow=true;cup.visible=sack.visible=false;g.add(cup,sack);scene.add(g);Object.assign(s,{cup,brew:c,mats:[brew,dry],steam:st,sack})}
+ const g=new THREE.InstancedMesh(new THREE.CapsuleGeometry(.015,.065,3,8),meat,18),o=new THREE.Object3D();o.rotation.x=PI/2;for(let i=0;i<18;i++){const a=2.6,x=-.5+(i%9)*.12,z=-.115+Math.floor(i/9)*.22;o.position.set(-39.6+x*Math.cos(a)+z*Math.sin(a),gH(-39.6,12.4)+.93,12.4-x*Math.sin(a)+z*Math.cos(a));o.rotation.set(PI/2,0,-a,'XYZ');o.updateMatrix();g.setMatrixAt(i,o.matrix)}g.frustumCulled=false;g.castShadow=true;g.count=0;scene.add(g);GRILL=g;
+ breadMeshes(soft);SUP.cook=NPC.find(n=>ent(n).job=='cevap')}
+const atWork=s=>s.shop&&s.shop.who&&s.shop.who.here&&s.shop.who.here.k=='work';
+function supplyLook(t){if(!GRILL)return;breadLook(t);if((SUP.lk=(SUP.lk??0)-1)>0){for(const s of CUPSHELF)if(s.cup.visible)steam(s,t);return}SUP.lk=20;
+ WORLD.now=S.doy*1440+S.min;const stall=counters.find(c=>c.shop=='counter/grill');GRILL.count=SUP.cook&&SUP.cook.here==PL.cook?(stall&&(stall.available?.(stall.sells[0])===false||!ledger.canServe(stall.e,stall.sells[0]))?0:18):0;
+ for(const s of CUPSHELF){const e=s.shop?.e,q=e&&atWork(s)&&ledger.cup(e);s.q=q||null;s.cup.visible=!!q;if(q)s.brew.material=s.mats[q.cold?1:0];s.hot=q?clamp(1-(S.min-q.since)/45):0;
+  // the van leaves the sack by the door; it goes in when the keeper comes
+  s.sack.visible=!!e&&!atWork(s)&&S.min>330&&S.min<640&&SACKS.some(k=>e.sv?.order?.[k]?.day<=S.doy||e.sv?.in?.[k]==S.doy)&&!isShut(S.doy);steam(s,t)}}
+function steam(s,t){s.steam.forEach((p,i)=>{const k=(t*.22+i/3)%1;p.position.set(Math.sin(t*1.3+i*2.1+k*3)*.014*k*2,.075+k*.15,0);p.scale.set(.022+k*.05,.06+k*.10,1);p.material.color.setScalar(mix(.75,.10,nightF));p.material.opacity=s.hot*.075*Math.sin(k*PI)})}
+/* 4. What you can ask and do about it */
+const shelfHere=()=>CUPSHELF.find(s=>s.q&&Math.hypot(s.x-ME.x,s.z-ME.z)<2.1&&Math.abs(s.y-.95-ME.y)<1.6);
+function askAbout(s){const n=s.shop.who,A=(WORLD.now=S.doy*1440+S.min,ledger.askCup(s.shop.e)),q=s.q;if(!A)return;n.talk=5;if(q.late>0&&q.who!='you'){n.talk=0;lookAt(n,-26,30,-6,1.7);setTimeout(()=>{n.talk=3;say(full(ent(n)),...A)},1500)}else say(full(ent(n)),...A)}
+function drinkMine(s){WORLD.now=S.doy*1440+S.min;const e=s.shop.e,n=s.shop.who;if(!ledger.serve(e,YOU,SIT,0))return;YOU.sv.food=Math.min(1,YOU.sv.food+dishes[SIT].food);WORLD.bond(ent(n),YOU,.04);ent(n).touched=1;s.q=null;s.cup.visible=false;n.talk=4;joy(n,3);say(full(ent(n)),'Prijatno. Danas ne plaćaš.','Enjoy it. Today you don’t pay.');saveWorld()}
+// anyone who mends for a living, and whatever you have on that is their trade
+function supplyActs(){const s=shelfHere(),A=[];if(s)A.push(s.q.who=='you'?['Drink your coffee',()=>drinkMine(s)]:['Who is the coffee for?',()=>askAbout(s)]);
+ const c=SHOPS.find(q=>q.who?.here?.k=='work'&&Math.hypot(q.who.x-ME.x,q.who.z-ME.z)<3.6);if(!c)return A;
+ for(const i of ledger.worn(YOU)){const M=i.K.mend;if(!M||M.by!=c.e.type||i.wear<.6||YOU.sv.off?.[i.slot])continue;A.push([`Have your ${i.K.en} mended, ${M.din} din`,()=>{WORLD.now=S.doy*1440+S.min;const k=c.who;k.talk=5;if(YOU.purse<M.din){say(full(ent(k)),`Fali ti ${M.din-YOU.purse} dinara.`,`You’re ${M.din-YOU.purse} dinars short.`);return}if(!ledger.renew(YOU,i,true))return;delete YOU.sv.w[i.slot].back;WORLD.bond(ent(k),YOU,.04);coin();say(full(ent(k)),'Sjedi, gotovo za čas. Ovo je više rupa nego đon.','Sit down, it won’t take long. This is more hole than sole.');saveWorld()}])}return A}
+// what is on their mind, once a day each and only if it is so
+function countAsk(n,who){const p=ent(n);if(p.job=='putn'||p.age<15||indF>.5||n.mode=='cong'||p.sv?.moan===S.doy||!p.met||Math.random()>.45)return false;const L=ledger.grumble(p);if(!L)return false;(p.sv??={}).moan=S.doy;say(who,...L);return true}
+// whatever crosses a counter came out of that shop's stores, whoever ate it
+const DISHKEY=Object.fromEntries(Object.entries(dishes).map(([k,d])=>[d.bs,k]));
+for(const[verb,n]of[['ate',1],['packed',1],['treated',2],['bought a portion',1],['set a portion aside',1]])(WORLD.on[verb]??=[]).push(e=>{const c=WORLD.get(e.place),d=DISHKEY[e.data.dish]||(dishes[e.data.dish]?e.data.dish:Object.keys(dishes).find(k=>dishes[k].bs.startsWith(e.data.dish)));if(c&&d)for(let i=0;i<n;i++)ledger.serve(c,e.who=='you'?YOU:null,d,0)});
+let BACK=0;function lookBehind(){const L=ledger.behind(WORLD.get(HOMEA.a.hid)),q=L[BACK++%L.length];cap(q[0]+'. '+q[1]+(q[2]?` It came from the ${homeName(q[2])}, ${q[3]} pair${q[3]==1?'':'s'} of hands from the first.`:''),9)}
+const homeName=id=>{const h=WORLD.get(id),p=ledger.people(id)[0];return(p&&p.sur?p.sur+' household, ':'')+(h?.label||'')};
+
+/* 5. The baker's counter: as many loaves as there are, and steam while they are hot */
+const BREAD=[];
+function breadMeshes(soft){for(const id in LOAVES){const L=LOAVES[id],s=SHOPS.find(q=>q.e.id==id);if(!s)continue;
+ const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),q=g.createRadialGradient(128,128,10,128,128,126);q.addColorStop(0,'#d9a55c');q.addColorStop(.7,'#c98d45');q.addColorStop(.92,'#a9682c');q.addColorStop(1,'#8a5222');g.fillStyle=q;g.fillRect(0,0,256,256);
+ for(let i=0;i<260;i++){g.fillStyle=`rgba(${70+h2(i,1)*60},${35+h2(i,2)*30},12,${.10+h2(i,3)*.25})`;g.beginPath();g.arc(h2(i,4)*256,h2(i,5)*256,2+h2(i,6)*7,0,7);g.fill()}g.strokeStyle='rgba(120,66,24,.55)';g.lineWidth=5;for(let i=-6;i<16;i++){g.beginPath();g.moveTo(i*26,0);g.lineTo(i*26+110,256);g.stroke();g.beginPath();g.moveTo(i*26+110,0);g.lineTo(i*26,256);g.stroke()}
+ for(let i=0;i<300;i++){g.fillStyle='rgba(18,14,10,.8)';g.fillRect(h2(i,7)*256,h2(i,8)*256,3,2)}
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;const G=new THREE.LatheGeometry([[0,0],[.09,0],[.112,.010],[.116,.020],[.106,.033],[.07,.040],[0,.041]].map(p=>new THREE.Vector2(...p)),26),P=G.attributes.position,uv=G.attributes.uv;for(let i=0;i<P.count;i++){const x=P.getX(i),z=P.getZ(i);P.setY(i,P.getY(i)+.0022*Math.sin(x*140+z*60)*Math.sin(z*150));uv.setXY(i,.5+x/.236,.5+z/.236)}G.computeVertexNormals();
+ const m=new THREE.InstancedMesh(G,new THREE.MeshStandardMaterial({map:t,bumpMap:t,bumpScale:1.5,roughness:.78}),L.length),o=new THREE.Object3D();L.forEach((p,i)=>{o.position.copy(p);o.rotation.y=h2(i,9)*6;o.scale.setScalar(.95+h2(i,2)*.1);o.updateMatrix();m.setMatrixAt(i,o.matrix)});m.castShadow=m.receiveShadow=true;m.frustumCulled=false;m.count=0;scene.add(m);
+ const st=[0,1,2,3,4].map(i=>{const p=new THREE.Sprite(new THREE.SpriteMaterial({map:soft,transparent:true,depthWrite:false,opacity:0}));scene.add(p);return{p,at:L[(i*7+2)%L.length]}});// the fire: brick-red at the edges, brighter low down
+ const[A,Z]=L.fire,fc=document.createElement('canvas');fc.width=64;fc.height=32;{const g=fc.getContext('2d'),q=g.createRadialGradient(32,30,1,32,26,36);q.addColorStop(0,'#ffb347');q.addColorStop(.35,'#f0641e');q.addColorStop(.75,'#7a1c08');q.addColorStop(1,'#1a0502');g.fillStyle=q;g.fillRect(0,0,64,32)}const ft=new THREE.CanvasTexture(fc);ft.colorSpace=THREE.SRGBColorSpace;
+ const f=new THREE.Mesh(new THREE.PlaneGeometry(A.distanceTo(Z),.31),new THREE.MeshBasicMaterial({map:ft}));f.position.set((A.x+Z.x)/2,A.y+.155,(A.z+Z.z)/2);f.rotation.y=s.h.yaw;scene.add(f);BREAD.push({m,s,st,f,k:s.e,n:L.length})}}
+function breadLook(t){for(const b of BREAD){const c=b.c||(b.c=counters.find(c=>c.shop==b.k.id)),d=c&&c.sells[0];if((b.t=(b.t||0)-1)<0){b.t=25;b.m.count=c&&c.open?Math.min(b.n,Math.ceil(ledger.left(b.k,Object.keys(dishes[d].uses)[0])/5)):0;b.hot=b.m.count?clamp(1-sinceBaked(c)/26):0}
+ b.f.material.color.setScalar((c&&c.open?1:.05)*(.55+.09*Math.sin(t*9)*Math.sin(t*5.3))*mix(1.5,.75,nightF));
+ b.st.forEach((q,i)=>{const k=(t*.19+i*.23)%1;q.p.visible=b.hot>0&&b.m.count>10;q.p.position.set(q.at.x+Math.sin(t+i*2)*.03*k,q.at.y+.08+k*.38,q.at.z);q.p.scale.set(.10+k*.22,.18+k*.3,1);q.p.material.color.setScalar(mix(.8,.12,nightF));q.p.material.opacity=b.hot*.06*Math.sin(k*PI)})}}
+/* The town side of customs: what you have on, where you left the rest, who can see you, and what they do about it.
+   customs.js decides what each person feels. This file gives the feeling a body and a voice, and lets it be remembered, passed on and mended. */
+const customs=makeCustoms(WORLD,ledger),MAN={t:0,voice:0,later:[],q:[],doing:{}},EPIS={};
+/* 1. How you stand there */
+const bits=()=>YOU.sv.off||(YOU.sv.off={});
+const youWear=()=>ledger.worn(YOU).filter(i=>!YOU.sv.off?.[i.slot]).map(i=>i.k).concat(YOU.sv.cover?[YOU.sv.cover.k]:[]);
+const youLook=()=>customs.look(youWear(),Object.keys(MAN.doing).filter(k=>MAN.doing[k]>simT));
+const onFoot=()=>youLook().wearing.has('footwear');
+let sore=0,soreT=-1;const soreFeet=()=>{if(simT>soreT||simT<soreT-2){soreT=simT+.5;const f=ledger.item(YOU,'feet');sore=started&&!inMosque(ME.x,ME.z,ME.y)&&!inRoom(ME.x,ME.z,ME.y)&&(!onFoot()||f&&f.wear>=1.15)?1:0}return sore};
+// the kinds of place customs speak of
+function placeTags(x,z,y){if(inMosque(x,z,y))return['mosque'];if(inRoom(x,z,y))return['home'];{const[l,m]=mqL(x,z);if(Math.abs(l)<6.4&&m>=5.4&&m<10.8&&y>15)return['porch']}if(Math.abs(x)<19.2&&Math.abs(z)<2.3&&y>deckY(x)-.6)return['bridge'];if(y<4.5&&(PL.swim.some(p=>Math.hypot(p.x-x,p.z-z)<16)||y<2.6))return['shore'];return['street']}
+const ahead=()=>placeTags(ME.x,ME.z,ME.y)[0]=='porch'?['mosque']:null;
+const dayTags=()=>{if(!ramazan(S.doy))return[];const q=prayers(S.doy);return S.min>=q[0].ez&&S.min<q.find(e=>e.k=='aksam').ez?['fasting']:[]};
+// how someone in the street stands, by the same rules: shoes off to pray, trunks at the river
+function npcLook(n){const at=n.here&&n.here.k=='mosque'||inMosque(n.x,n.z,n.y);if(n.trunks)return customs.look(['gace']);return customs.look(ledger.worn(ent(n)).filter(i=>!(at&&i.K.slot=='feet')).map(i=>i.k))}
+/* 2. Taking off and putting on. What you take off stays where you left it */
+const over=slot=>{const K=ledger.item(YOU,slot)?.K;if(!K)return null;if(YOU.sv.cover)return'cover';return K.layer=='under'?ledger.worn(YOU).find(i=>i.slot!=slot&&i.K.layer!='under'&&!YOU.sv.off?.[i.slot]&&K.covers.every(c=>i.K.covers.includes(c)))?.slot||null:null};
+const thing=slot=>ledger.item(YOU,slot)?.K.en.replace(/^an? /,'')||'';
+function takeOff(slot){if(over(slot)&&over(slot)!='cover')return;const i=ledger.item(YOU,slot);if(!i||YOU.sv.off?.[slot])return;const n=Object.keys(bits()).length;bits()[slot]=[ME.x+Math.sin(ME.yaw)*.55+(n-1)*.16,floorAt(ME.x,ME.z,ME.y+1),ME.z+Math.cos(ME.yaw)*.55+(n%2)*.2];WORLD.dirty=1;dropLook();burst(500,.8,.05,.12,'lowpass');saveWorld()}
+const fromMe=slot=>{const p=YOU.sv.off?.[slot];return p?Math.hypot(p[0]-ME.x,p[2]-ME.z)+Math.abs(p[1]-ME.y):0};
+function putOn(slot){if(!YOU.sv.off?.[slot]||fromMe(slot)>3.2)return;delete YOU.sv.off[slot];WORLD.dirty=1;dropLook();burst(420,.8,.05,.12,'lowpass');saveWorld()}
+function coverUp(){if(customs.breaches(youLook(),['street']).length&&!YOU.sv.cover)YOU.sv.cover={k:'cebe',from:null,t:WORLD.now};WORLD.dirty=1}
+const DROP={g:null,sig:''};
+function dropLook(){const O=YOU.sv.off||{},sig=JSON.stringify(O);if(sig==DROP.sig)return;DROP.sig=sig;if(DROP.g)scene.remove(DROP.g);const G=DROP.g=new THREE.Group();const hue=[0x6d7a8c,0xb9b2a2,0x3f4650,0xcfc6b2,0x2b1a12];
+ Object.keys(O).forEach((slot,i)=>{const K=ledger.item(YOU,slot)?.K,p=O[slot];if(!K)return;const q=new THREE.Group();q.position.set(...p);q.rotation.y=i*1.3;const mat=new THREE.MeshStandardMaterial({color:hue[SLOTS.findIndex(s=>s[0]==slot)]??0x777777,roughness:.92});
+  if(K.shape=='pair'){for(const s of[-1,1]){const m=new THREE.Mesh(shoeGeo(),new THREE.MeshStandardMaterial({color:0x2a1810,roughness:.45}));m.position.set(s*.07,0,s*.02);m.rotation.y=s*.12;q.add(m)}}
+  else{const g=new THREE.IcosahedronGeometry(1,4),P=g.attributes.position;for(let k=0;k<P.count;k++){const x=P.getX(k),y=P.getY(k),z=P.getZ(k),f=1+.22*Math.sin(x*7+i)*Math.cos(z*6)+.12*Math.sin(y*13+x*9);P.setXYZ(k,x*f*.19,Math.max(0,y*f*.055+.035),z*f*.14)}g.computeVertexNormals();q.add(new THREE.Mesh(g,mat))}
+  q.traverse(m=>{if(m.isMesh)m.castShadow=m.receiveShadow=true});G.add(q)});scene.add(G)}
+let SHOEG=null;function shoeGeo(){if(SHOEG)return SHOEG;const sv=B.d,m0=B.m.clone();B.d={};B.m.identity();loft('paint',[[-.135,.036,.055],[-.10,.040,.082],[-.03,.036,.074],[.04,.044,.052],[.10,.046,.044],[.145,.026,.026]].map(([z,w,h])=>[[-w,0,z],[w,0,z],[w,h*.55,z],[w*.55,h,z],[-w*.55,h,z],[-w,h*.55,z]].reverse()),[1,1,1]);SHOEG=rawGeo(Object.values(B.d)[0]);B.d=sv;B.m.copy(m0);return SHOEG}
+// as many pairs by the mosque door as there are people inside
+let DOORSHOES=null;function mannersReady(){const g=shoeGeo(),n=150,m=new THREE.InstancedMesh(g,new THREE.MeshStandardMaterial({roughness:.5}),n*2),o=new THREE.Object3D(),c=new THREE.Color();for(let i=0;i<n;i++){const b=MQSHOES[i%MQSHOES.length],k=i/MQSHOES.length|0,yaw=b[1],dx=k*.0,out=k*.62;for(const s of[0,1]){const e=(s-.5)*.12,x=b[0].x+Math.cos(b[1])*(e+dx)+Math.sin(MQ.yaw)*out,z=b[0].z-Math.sin(b[1])*(e+dx)+Math.cos(MQ.yaw)*out;o.position.set(x,b[0].y,z);o.rotation.set(0,yaw+(s-.5)*.16,0);o.updateMatrix();m.setMatrixAt(i*2+s,o.matrix);m.setColorAt(i*2+s,c.setRGB(b[2][0]*1.3,b[2][1]*1.3,b[2][2]*1.3))}}
+ m.count=0;m.castShadow=m.receiveShadow=true;m.frustumCulled=false;scene.add(m);DOORSHOES=m;dropLook()}
+/* 3. Being seen */
+const praying=n=>n.mode=='cong'&&SV.ev&&SV.t>0&&SV.t<SV.ev.seq.dur;
+// people talk one after another, whoever is nearest first; what nobody gets to say in time stays unsaid
+const speak=(n,L,s=2.7,first=0)=>{if(L)MAN.q.push({n,L,s,first,till:simT+(first?20:13)})};
+function speakUp(){MAN.q=MAN.q.filter(q=>q.till>simT&&q.n.out);if(!MAN.q.length||simT<MAN.voice)return;const w=q=>(q.first?-50:0)+Math.hypot(q.n.x-ME.x,q.n.z-ME.z);const q=MAN.q.sort((a,b)=>w(a)-w(b))[0];if(w(q)>20)return;MAN.q=MAN.q.filter(o=>o.n!=q.n);MAN.voice=simT+q.s;q.n.talk=Math.max(q.n.talk||0,q.n.sit||q.n.task?1.5:2.2);say(full(ent(q.n)),...q.L)}
+const words=(id,f,n)=>{const L=CUSTOMS[id].say?.[f]||FEELINGS[f];return L&&L[(n.i+(MAN.n=(MAN.n||0)+1))%L.length]};
+function awayFrom(n,far){const dx=n.x-ME.x,dz=n.z-ME.z,d=Math.hypot(dx,dz)||1;lookAt(n,n.x+dx/d*6,n.y+1.1,n.z+dz/d*6,5+3*n.sd);n.smile=-.6;n.brow=.8;if(far&&n.home?.a?.step&&!n.sit&&n.job?.k!='shop')sendTo(n,n.home.a.step.x,n.home.a.step.z,{run:1,until:2.5,yaw:n.home.yaw+PI,k:'away'})}
+function take(n,id,e,ep){const p=ent(n),N=CUSTOMS[id],d=Math.hypot(n.x-ME.x,n.z-ME.z),R=customs.witness(p,YOU,id,e,{cold:ep.cold}),f=R.feel;ep.n[f]=(ep.n[f]||0)+1;
+ if(praying(n)){MAN.later.push({n,id,f});return} // nobody turns round in the middle of a prayer
+ if(N.law&&p.job=='mil'){if(!LAW.wanted){LAW.wanted={t0:WORLD.now,seen:0,ids:[],why:id};n.task=null;pursue(n,null,1)}return}
+ if(n.task||n.mode=='dive')return;const cong=n.mode=='cong';
+ if(f=='shielded'){awayFrom(n,1);const w=(p.kin||[]).map(i=>BYID[i]).find(q=>q&&q.out&&!q.task&&Math.hypot(q.x-n.x,q.z-n.z)<14&&ent(q).age>17);if(w)awayFrom(w,1);return}
+ if(f=='shrugs'||f=='stares'){lookAt(n,ME.x,ME.y+1.3,ME.z,2+2*n.sd);return}
+ if(f=='horror'){awayFrom(n,R.s>.55&&!cong);if(d<14)speak(n,words(id,f,n));return}
+ lookAt(n,ME.x,ME.y+1.5,ME.z,6);
+ if(f=='mirth'){joy(n,n.pose,4.5,{smile:1,jaw:.45,brow:.5});if(d<17)speak(n,words(id,f,n));return}
+ if(f=='anger'){mood(n,4,{p:n.sit||cong?undefined:23,jaw:.5});if(d<17)speak(n,words(id,f,n));
+  if(N.law&&!ep.told&&p.age>17&&p.job!='mil'&&!n.sit&&!cong){const o=officers()[0];if(o&&sendTo(n,o.x+1.2,o.z+.4,{run:1,until:3,pose:23,k:'report',then:()=>wantFor(id)}))ep.told=1}
+  else if(!n.sit&&!cong&&R.s>.4&&(ep.close=ep.close||0)<2&&d<16){ep.close++;const a=Math.atan2(n.x-ME.x,n.z-ME.z);sendTo(n,ME.x+Math.sin(a)*1.5,ME.z+Math.cos(a)*1.5,{until:5,pose:23,yaw:a+PI,k:'scold'})}return}
+ // sorry for you: they come over, and the kindest bring something
+ if(d<15&&!n.sit&&!cong&&!(ep.help&&BYID[ep.help].task)){const a=Math.atan2(n.x-ME.x,n.z-ME.z);if(sendTo(n,ME.x+Math.sin(a)*1.15,ME.z+Math.cos(a)*1.15,{until:9,yaw:a+PI,k:'help'})){ep.help=n.id;n.helps=id;return}}
+ if(d<9)speak(n,words(id,f,n))}
+function wantFor(id){if(LAW.wanted||!CUSTOMS[id].law)return;LAW.wanted={t0:WORLD.now,seen:0,ids:[],why:id};cap('Someone has told the militia about you.',5)}
+function lendCoat(n,id){const p=ent(n);speak(n,words(id,'pity',n),4,1);if(CUSTOMS[id].exposed>.5&&CUSTOMS[id].g>.5&&!YOU.sv.cover&&p.kind_>.45){YOU.sv.cover={k:'kaput',from:p.id,t:WORLD.now};WORLD.bond(YOU,p,.2);WORLD.dirty=1;cap(`${full(p)} has put a coat round you. It’s ${p.fem?'hers':'his'}. Bring it back.`,7);n.task.until=2.5;saveWorld()}}
+function stepManners(dt,t){
+ if((MAN.sh=(MAN.sh||0)-dt)<0){MAN.sh=1.5;if(DOORSHOES)DOORSHOES.count=2*Math.min(150,NPC.filter(n=>n.here&&n.here.k=='mosque').length)}
+ if(!started)return;speakUp();for(const id in EPIS){const h=EPIS[id].help&&BYID[EPIS[id].help];if(h?.helps&&h.task?.k=='help'&&!h.task.path.length){const q=h.helps;h.helps=null;h.task.yaw=Math.atan2(ME.x-h.x,ME.z-h.z);if(Math.hypot(h.x-ME.x,h.z-ME.z)<4)lendCoat(h,q)}}
+ if(MAN.later.length&&!(SV.ev&&SV.t>0&&SV.t<SV.ev.seq.dur)){const L=MAN.later.filter(q=>q.f!='shrugs'&&q.f!='shielded'&&Math.hypot(q.n.x-ME.x,q.n.z-ME.z)<9).sort((a,b)=>(ent(b.n).job==CUSTOMS[b.id].sorry)-(ent(a.n).job==CUSTOMS[a.id].sorry)||Math.hypot(a.n.x-ME.x,a.n.z-ME.z)-Math.hypot(b.n.x-ME.x,b.n.z-ME.z))[0];if(L&&simT>MAN.voice){lookAt(L.n,ME.x,ME.y+1.5,ME.z,5);speak(L.n,words(L.id,L.f,L.n),5,1)}if(L||!NPC.some(n=>n.mode=='cong'))MAN.later=[]}
+ if((MAN.t-=dt)>0||ME.dead||ME.car||JP.st)return;MAN.t=.45;
+ if(ME.bike)MAN.doing.riding=simT+.6;if(!ME.bike&&Math.hypot(ME.vx,ME.vz)>4.2)MAN.doing.running=simT+.6;
+ const at=placeTags(ME.x,ME.z,ME.y),when=dayTags(),B_=ME.swim?[]:customs.breaches(youLook(),at,when);
+ for(const id in EPIS)if(!B_.includes(id)&&simT-EPIS[id].t>12)delete EPIS[id];
+ for(const id of B_){const N=CUSTOMS[id],see=7+N.g*27;let ep=EPIS[id];where();
+  if(!ep){const month=Math.cos((S.doy-15)/365*2*PI),cold=clamp(.3+.5*month+(nightF>.5?.25:0)+(U.uRain.value>.15?.35:0));
+   const e=WORLD.act('broke a custom',{who:YOU.id,at:[ME.x,ME.y,ME.z],see,loud:0,big:N.g,data:{custom:id,where:at[0]=='street'?nearStreet(ME.x,ME.z).s[0]:at[0]=='bridge'?'the bridge':at[0]=='mosque'||at[0]=='porch'?'the mosque':'the river'}});ep=EPIS[id]={e,seen:new Set(),n:{},cold,t:simT};for(const w of e.wit)if((ent(BYID[w])?.mem||[]).find(m=>m.e==e.id)?.how=='saw'){ep.seen.add(w);take(BYID[w],id,e,ep)}saveWorld()}
+  ep.t=simT;const now={at:[ME.x,ME.y,ME.z]};
+  for(const n of NPC){if(!n.out||ep.seen.has(n.id))continue;const p=ent(n),d=Math.hypot(n.x-ME.x,n.z-ME.z);if(d>see||WORLD.sense(p,now,d,see,0)!='saw')continue;ep.seen.add(n.id);ep.e.wit.push(n.id);take(n,id,ep.e,ep)}}}
+WORLD.on.ate=(WORLD.on.ate||[]).concat(e=>{if(e.who==YOU.id)MAN.doing.eating=simT+8});
+/* 4. It gets about, and it comes up again */
+{const g=WORLD.gossip;WORLD.gossip=(a,b)=>{const m=g(a,b);if(m&&m.verb=='broke a custom'){const e=WORLD.event(m.e),w=e&&WORLD.get(e.who);if(w&&b.id!=w.id&&CUSTOMS[e.data.custom])customs.hears(b,w,e.data.custom,e)}return m}}
+function mannersTalk(n,who){const p=ent(n);if(praying(n)||p.age<14)return false;const r=customs.recalls(p,YOU);if(!r)return false;const h=p.sv.felt.you[r.id],N=CUSTOMS[r.id];h.said=1;WORLD.dirty=1;
+ const own=(p.mem||[]).some(m=>m.verb=='broke a custom'&&m.how=='saw'&&WORLD.event(m.e)?.data.custom==r.id);
+ if(r.f=='anger'||r.f=='horror')mood(n,3);else if(r.f=='mirth')joy(n,n.pose,3);
+ if(own&&N.later?.[r.f])say(who,...N.later[r.f]);else if(own)say(who,...(words(r.id,r.f,n)));
+ else say(who,`Kažu da su te vidjeli ${N.told[0]}. Je li istina?`,`They say you were seen ${N.told[1]}. Is it true?`);return true}
+function mannersOptions(n){const p=ent(n),A=[];if(p.age<14)return A;const g=customs.grudge(p,YOU),c=YOU.sv.cover;
+ if(c&&c.from==p.id)A.push(['Give the coat back',()=>{YOU.sv.cover=null;WORLD.bond(p,YOU,.16);p.touched=1;n.talk=5;say(full(p),'Nije trebalo žuriti. Hvala.','There was no hurry. Thank you.');saveWorld()}]);
+ if(g)A.push(['Say sorry',()=>{where();const r=customs.apologise(p,YOU);n.talk=5;if(!r)return;if(r.ok){n.smile=.3;say(full(p),p.job=='imam'?'Ko prizna, pola mu je oprošteno. Dođi opet, čista srca.':'Dobro. Neka ti je prosto.',p.job=='imam'?'Owning up is half of it. Come again, with a clean heart.':'All right. It’s forgiven.');
+   // the one whose place it is puts in a word with the others
+   if(p.job==CUSTOMS[r.id].sorry){for(const q of WORLD.all('person')){const h=q.sv?.felt?.you?.[r.id];if(h&&q!=p&&!(h.sorry>=h.t)&&(q.kind_??.5)>.3){h.sorry=WORLD.now;WORLD.bond(q,YOU,.16*h.s);q.touched=1}}cap('The imam will tell the others you came.',5)}}
+  else{mood(n,2);say(full(p),'Riječi su lake.','Words are easy.')}saveWorld()}]);return A}
+/* 5. What you can do about it yourself */
+function mannersActs(){const A=[];if(ME.bike||ME.car||ME.swim)return A;const at=placeTags(ME.x,ME.z,ME.y),L=youLook(),k=customs.before(L,at)||ahead()&&customs.before(L,['mosque']);
+ if(k){const i=ledger.worn(YOU).find(i=>kinds.is(i.k,k)&&!YOU.sv.off?.[i.slot]);if(i)A.push([`Take off your ${i.K.shape=='pair'?'shoes':thing(i.slot)}`,()=>takeOff(i.slot)])}
+ else if(!ahead()&&at[0]!='mosque'||ahead()){const near=Object.keys(YOU.sv.off||{}).filter(s=>fromMe(s)<2.2);if(near.length&&at[0]!='mosque'&&!(ahead()&&simT<(MAN.just||0)))A.push([near.length>1?'Get dressed':'Put on your '+(ledger.item(YOU,near[0])?.K.shape=='pair'?'shoes':thing(near[0])),()=>near.forEach(putOn)])}
+ if(at[0]=='home'&&!YOU.sv.cover&&customs.breaches(L,['street']).length)A.push(['Take the coat from the hook',()=>{YOU.sv.cover={k:'kaput',from:null,t:WORLD.now};WORLD.dirty=1;saveWorld()}]);return A}
+function wearNote(){const O=YOU.sv.off||{},c=YOU.sv.cover,F=customs.fame(YOU),W=ledger.worn(YOU);
+ return (F?`<p class="ln"><em>Around here you’re known for ${esc(F.en)}.</em></p>`:'')+`<details id="wearBox"${MAN.open?' open':''}><summary>What you have on</summary><p class="ln">${[...W.filter(i=>!O[i.slot]).map(i=>esc(i.K.en)+(i.wear>=1?' (worn through)':i.wear>.6&&i.K.slot=='feet'?' (wearing thin)':'')),...(c?[kinds.get(c.k).en+(c.from?', '+esc(full(WORLD.get(c.from)))+'’s':'')]:[])].join(', ')||'<em>Nothing at all.</em>'}</p><div class="chips">${c?'<button data-wear="cover">Take off the '+thingK(c.k)+'</button>':W.slice().reverse().map(i=>O[i.slot]?(fromMe(i.slot)<3.2?`<button data-wear="+${i.slot}">Put on ${esc(i.K.en)}</button>`:`<button disabled>${esc(i.K.en)}, ${Math.round(fromMe(i.slot))} m away</button>`):over(i.slot)?'':`<button data-wear="-${i.slot}">Take off ${esc(i.K.en)}</button>`).join('')}</div></details>`}
+const thingK=k=>kinds.get(k).en.replace(/^an? /,'');
+function bindWear(){const b=$('wearBox');if(!b)return;b.ontoggle=()=>{MAN.open=b.open};for(const q of b.querySelectorAll('[data-wear]'))q.onclick=()=>{const v=q.dataset.wear;if(v=='cover'){if(YOU.sv.cover.from)cap('It isn’t yours to leave about. Take it back to '+full(WORLD.get(YOU.sv.cover.from))+'.',5);else YOU.sv.cover=null;WORLD.dirty=1}else v[0]=='-'?takeOff(v.slice(1)):putOn(v.slice(1));MAN.open=true;clockUI()}}
 // Bridge between the town clock, bodies, wallets, and the decision engine.
 let street,savedStreet;
 function streetLifeSim(){
@@ -3199,13 +3781,13 @@ function streetLifeSim(){
  const stalls=new Map(),products=resources.map(g=>g.key);
  for(const c of counters){
   const owner=ids.get(c.owner);
-  if(owner==null||!c.bread&&c.shop!=='counter/grill')continue;
+  if(owner==null||!c.sells.some(k=>products.includes(k)))continue;
   const site=connect(c.x,c.z);
   stalls.set(owner,{site,c});
   for(const [resource,key] of products.entries()){
-   if(!key||!(c.bread?c.menu.includes(key):key==='cevap'))continue;
+   if(!key||!c.sells.includes(key))continue;
    const price=dishes[products[resource]].price;
-   sources.push({site,owner,resource,price,daily:resources[resource].batch*18});
+   sources.push({site,owner,resource,price,daily:resources[resource].batch*Math.max(18,c.day(key))});
   }
  }
  const tables=new Set();
@@ -3625,9 +4207,8 @@ function atlasNetwork({records,groups,home,now,w,nearby,attr,text,single}){
 function initAtlas(){
  const dialog=$('atlas'),search=$('atlasSearch'),filter=$('atlasKind'),list=$('atlasList'),
        content=$('atlasContent'),mobile=matchMedia('(max-width:820px)');
- const kinds={person:'People',animal:'Animals',home:'Homes',shop:'Shops',thing:'Things',dish:'Food',place:'Places',event:'Events',body:'Institutions'};
+ const sections={person:'People',animal:'Animals',home:'Homes',shop:'Shops',thing:'Things',dish:'Food',place:'Places',event:'Events',body:'Institutions'};
  const single={person:'Person',animal:'Animal',home:'Home',shop:'Shop',thing:'Thing',dish:'Dish',place:'Place',event:'Event',body:'Institution'};
- const trades={cafe:'Café',copper:'Coppersmith',post:'Postcards',fruit:'Fruit stall',leather:'Leather goods',rug:'Rug shop'};
  const nouns={sto:'table',klupa:'bench',lampa:'lamp',trafika:'kiosk',mačka:'cat',čamac:'boat'};
  const text=v=>esc(String(v)),attr=v=>text(v).replaceAll('"','&quot;');
  const fold=v=>v.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replaceAll('đ','d');
@@ -3643,7 +4224,7 @@ function initAtlas(){
  function indexTown(){
   now=S.doy*1440+S.min;
   records=new Map();
-  groups=Object.fromEntries(Object.keys(kinds).map(k=>[k,[]]));
+  groups=Object.fromEntries(Object.keys(sections).map(k=>[k,[]]));
   const shops=new Map(SHOPS.map(s=>[s.e.id,s]));
   const vehicles=new Map([...RIDE,...CARS].filter(v=>v.t).map(v=>[v.t.id,v]));
   function add(e,kind,name,sub,at,extra=''){
@@ -3663,7 +4244,7 @@ function initAtlas(){
    else if(e.kind==='home')add(e,e.kind,e.label,'Home',e.at);
    else if(e.kind==='shop'){
     const shop=shops.get(e.id);
-    const r=add(e,e.kind,trades[e.type]||capWord(e.type),e.name||e.id,e.at,e.type);
+    const r=add(e,e.kind,TRADES[e.type]?.en||capWord(e.type),e.name||e.id,e.at,e.type);
     r.home=shop?.h.addr?.hid;r.open=shop?.open;r.helper=shop?.helper;
    }else if(e.kind==='thing'){
     const en=PRICE[e.type]?.[2]||nouns[e.type]||e.type;
@@ -3674,7 +4255,7 @@ function initAtlas(){
   // The grill is a free-standing counter, outside the generated shop buildings.
   for(const c of counters){
    const r=records.get(c.shop)||add({id:c.shop,owner:c.owner,type:'grill'},'shop',c.name,'Bridge lane',[c.x,c.y,c.z]);
-   r.open=c.open;r.menu=c.menu;r.bread=c.bread;
+   r.open=c.open;r.menu=c.menu;
    r.extra+=' '+r.menu.map(k=>'food '+dishes[k].bs+' '+dishes[k].en).join(' ');
   }
   for(const [key,d] of Object.entries(dishes)){
@@ -3722,6 +4303,20 @@ function initAtlas(){
  const playerTrust=p=>p===YOU?'':row('Introduced',p.met?'Yes':'No')+
    row('Recognises your face',p.met||p.faces?.[YOU.id]?'Yes':'No')+
    row('Attitude',WORLD.waryOf(p,YOU)?'Wary':(p.bonds?.you||0)<-.05?'Distrustful':(p.bonds?.you||0)>.1?'Friendly':'Neutral');
+ const doyText=d=>dateOf(d>365?d-365:d<1?d+365:d);
+ const hands=q=>q[2]?(q[3]!==undefined?'Bread starter, from '+link(q[2],homeName(q[2]))+', '+q[3]+' pair'+(q[3]===1?'':'s')+' of hands from the first jar.':text(q[1])+' '+link(q[2])):text(q[1]);
+ const looked=(title,L)=>section(title,items(L,q=>`<p class="found"><small class="muted">${text(q[0])}</small><br>${hands(q)}</p>`));
+ const bookOf=e=>detailList('Money out',e.sv?.book||[],b=>entry(text(b[2])+`<small class="muted">${text(b[1])} · ${doyText(Math.floor(b[0]/1440))}</small>`,b[3]?money(b[3]):'—'));
+ const meter=e=>items(Object.entries(SUPPLIES),([id,U])=>{const P=ledger.power(e,id),l=ledger.lastRead(e,id),v=ledger.bill(e,id);return section(capWord(U.en),
+  row('Meter no. '+P.no,Math.round(ledger.meter(e,id)).toLocaleString('en-GB')+' '+U.unit)+row('Connected',P.wired)+
+  row('Last read',doyText(l.day))+(v.bill?row('Last bill',money(v.bill)+' for '+v.used+' '+U.unit):'')+row('Since then',money(ledger.due(e,id)))+
+  (v.owed?row('Unpaid slip',money(v.owed)):'')+(v.cut?row('Supply','Cut off'):'')+
+  (P.has.length?`<p class="found"><small class="muted">Plugged in</small><br>${text(capWord(P.has.map(k=>kinds.get(k).en).join(', ')))}</p>`:''))});
+ const amount=(K,g)=>K.unit==='g'?(g>=1000?(g/1000).toFixed(1)+' kg':Math.round(g)+' g'):K.unit==='ml'?(g/1000).toFixed(1)+' l':Math.round(g)+' '+K.unit;
+ const wearing=p=>section(p===YOU?'What you have on':'Wearing',items(ledger.worn(p),i=>{const off=p===YOU&&p.sv.off?.[i.slot];
+  return `<p class="found"><b>${text(capWord(i.K.en))}</b> <span class="muted">${text(i.K.bs)}${i.size?', size '+i.size:''}</span><br><small class="muted">${text(i.K.maker)} · ${i.got!=null?doyText(i.got):Math.floor(i.year)} · ${i.wear>=1?'worn through':pct(i.wear)+' worn'}${i.n?' · mended '+(i.n===1?'once':i.n===2?'twice':i.n+' times'):''}${i.away?' · being mended until '+doyText(i.away):''}${off?' · not on you':''}</small><br><small>${text(i.side)}</small></p>`}));
+ const kitchen=e=>section('In the cupboard',items(Object.keys(ledger.uses(e)),k=>{const K=kinds.get(k),o=e.sv?.owes?.[k];return K.keeps&&K.keeps<=1440?row(K.en,'fresh each day'):row(capWord(K.en),amount(K,ledger.left(e,k))+(o?' · owes some to '+text(label(o.by)):''))}));
+ const seen=p=>{const h=p.sv?.felt?.you;if(!h)return'';const F={anger:'Angry',horror:'Horrified',pity:'Felt for you',mirth:'Laughed',shielded:'Was taken indoors',stares:'Stared',shrugs:'Shrugged'};return section('What they saw you do',items(Object.keys(h).filter(id=>CUSTOMS[id]),id=>`<p class="found">${text(capWord(CUSTOMS[id].en))}${h[id].n>1?', '+h[id].n+' times':''}<br><small class="muted">${F[h[id].f]} · ${time(h[id].t)}${h[id].sorry?' · you said sorry':''}</small></p>`))};
  function person(p){
   const n=BYID[p.id],you=p===YOU,home=you?HOMEA.a?.hid:p.hid;
   const lastMeal=p.sv?.lastMeal;
@@ -3753,7 +4348,8 @@ function initAtlas(){
   const job=you&&p.sv.job;
   return columns(section('Profile',bio)+section('Meals',dining)+section('Goals',goals)+(job?section('Current job',row('From',link(job.by))+row('To',link(job.to))+row('Pay',money(job.pay))):'')+schedule,
    section('In their words',story)+section('Household',kin))+
-   columns(section('Temperament',traits)+section('Personal belongings',text((p.has||[]).join(', ')))+
+   columns(section('Temperament',traits)+section('Personal belongings',text((p.has||[]).join(', ')))+wearing(p)+seen(p)+
+    ((h=>h?section('Their café',row('Goes to',link(h.shop))+row('Usually around',fmt(h.min))):'')(ledger.haunt(p)))+
     detailList('Bonds',bonds,([id,v])=>entry(link(id),v.toFixed(2))),
     objects('Businesses',recordsOf('shop',e=>e.owner===p.id))+
     objects('Owns',recordsOf('thing',e=>e.owner===p.id))+
@@ -3772,28 +4368,35 @@ function initAtlas(){
    (borrowed?row('On loan to',link(e.lent.to))+row('Due',time(e.lent.till)):'')+
    (e.taken?row('Taken by',link(e.taken.by))+row('Taken at',time(e.taken.t))+row('Known theft',e.taken.known?'Yes':'No'):'')
   ),section('Details',row('Bosnian',text(PRICE[e.type]?.[1]||e.type))+row('Value',money(e.price))+
-   (e.why?row('Context',text(e.why)):'')+(e.home?row('Usual spot',text(nearStreet(...e.home).s[0])):'')));
+   (e.why?row('Context',text(e.why)):'')+(e.home?row('Usual spot',text(nearStreet(...e.home).s[0])):''))+looked('If you looked closer',ledger.under(e)));
  }
  function nearby(at,exclude){
   return [...records.values()].filter(r=>r.at&&r.id!==exclude&&r.kind!=='event'&&r.kind!=='body')
    .map(r=>({r,d:dist(r.at,at)})).sort((a,b)=>a.d-b.d);
  }
+ const storeRoom=e=>{const T=ledger.trade(e);if(!T.serves)return'';const v=e.sv||{};
+  return section('Store room',items(ledger.stocks(e),k=>{const K=kinds.get(k),q=v.order?.[k],own=ledger.makes(e).includes(K);return row(capWord(K.en),amount(K,ledger.left(e,k))+(own?' · made here':q?' · '+amount(K,q.g)+' ordered for '+doyText(q.day):''))}))+
+   section('Sold today',items(Object.keys(T.serves),d=>row(dishes[d].bs,(v.sold?.[d]||0)+(v.yest?.[d]!==undefined?' · '+v.yest[d]+' yesterday':''))))};
+ const regularsOf=e=>{if(!ledger.trade(e).haunt)return'';const c=ledger.cup(e),L=Object.entries(ledger.regulars(e)).filter(([,g])=>g.n>2).sort((a,b)=>b[1].warm-a[1].warm);
+  return (c?section('On the counter',`<p class="quote">One cup of coffee, ${c.cold?'cold':'poured'}. ${c.late>0?'Usually here by now: ':'Waiting for '}${link(c.who)}.</p>`):'')+
+   detailList('Regulars',L,([id,g])=>entry(link(id)+`<small class="muted">around ${fmt(g.avg)}</small>`,g.warm>=.5?'Friend':g.warm>.3?'Warming to them':'Knows the order'))};
+ const benchOf=e=>detailList('On the bench',ledger.bench(e),b=>entry(link(b.p)+`<small class="muted">${text(kinds.get(b.k).en)}</small>`,'Ready '+doyText(b.till)));
  function places(r){
   const {e,id,kind}=r;
   if(kind==='home'){
    const shops=groups.shop.filter(s=>s.home===id);
    return columns(section('Address',row('Street',link('street/'+e.street,e.street))+row('Number',e.no)+
     (id===HOMEA.a?.hid?row('Your room','Rented here'):'')+
-    items(shops,s=>row('Business',link(s.id)))),people('Residents',recordsOf('person',p=>p.hid===id||(p===YOU&&HOMEA.a?.hid===id))));
+    items(shops,s=>row('Business',link(s.id)))),people('Residents',recordsOf('person',p=>p.hid===id||(p===YOU&&HOMEA.a?.hid===id))))+(ledger.people(id).length?columns(meter(e)+kitchen(e),bookOf(e))+looked('Where nobody looks',ledger.behind(e)):'');
   }
   if(kind==='shop'){
 
-   const food=r.menu?section(r.bread&&!r.open?'Self-service bread stand':'Food now',
+   const food=r.menu?section('Food now',
     items(r.menu,key=>entry(link('dish/'+key),money(dishes[key].price)))):'';
    const stock=recordsOf('thing',t=>t.shop===id&&!t.held&&!t.taken&&t.owner===e.owner);
    return columns(section('Business',row('Proprietor',link(e.owner))+row('Address',r.home?link(r.home):link('street/'+r.sub,r.sub))+
     row('Doors',r.open?'Open':'Closed')+(r.helper?row('Helper',link(r.helper)):'')+
-    row('Goods on display',stock.length))+food,objects('Stock',stock));
+    row('Goods on display',stock.length))+food+storeRoom(e)+meter(e),regularsOf(e)+benchOf(e)+bookOf(e)+objects('Stock',stock));
   }
   if(e.line){
    const homes=recordsOf('home',h=>h.street===e.name);
@@ -3816,7 +4419,7 @@ function initAtlas(){
  function overview(){
   const near=nearby(here(),YOU.id);
   const cards=items(['person','animal','home','shop','thing','place','event'],k=>
-   `<button class="category" data-kind="${k}"><b>${groups[k].length.toLocaleString('en-GB')}</b>${kinds[k]}</button>`);
+   `<button class="category" data-kind="${k}"><b>${groups[k].length.toLocaleString('en-GB')}</b>${sections[k]}</button>`);
   const nearLinks=(title,accept)=>section(title,items(near.filter(({r})=>accept(r)).slice(0,5),
    ({r,d})=>entry(link(r.id,r.kind==='shop'?r.name+' · '+r.sub:r.name),Math.round(d)+' m')));
   return `<p class="kicker">World overview</p><h1>Mostar, 1978</h1>
@@ -3841,7 +4444,7 @@ function initAtlas(){
     section('Available now',items(sellers,s=>entry(link(s.id,s.name+' · '+s.sub),Math.round(dist(here(),s.at))+' m'))||'<p>No counter is serving this right now.</p>'));
   }
   else if(kind==='event')info=eventPage(e);
-  else if(kind==='body')info=objects('Public property',recordsOf('thing',q=>q.owner===id));
+  else if(kind==='body')info=(SUPPLIES[id]?section('Meters',row('Households connected',groups.home.filter(h=>ledger.people(h.id).length).length)+row('Unpaid slips',groups.home.filter(h=>ledger.bill(h.e,id).slip).length)+row('Tariff',SUPPLIES[id].price+' din per '+SUPPLIES[id].unit))+people('Reads the meters',recordsOf('person',p=>p.job==='ink')):'')+objects('Public property',recordsOf('thing',q=>q.owner===id));
   else info=places(r);
   const street=at?nearStreet(at[0],at[2]).s[0]:null;
   const hero=`<div class="hero"><div><p class="kicker">${single[kind]}</p><h1>${text(name)}</h1>
@@ -3934,9 +4537,10 @@ function initAtlas(){
   inp.k={};inp.x=inp.y=0;
   indexTown();current=null;history=[];
   $('atlasDate').textContent='Paused · '+time(now);
-  filter.innerHTML='<option value="">All records</option>'+items(Object.keys(kinds),k=>
-   `<option value="${k}">${kinds[k]} (${groups[k].length})</option>`);
+  filter.innerHTML='<option value="">All records</option>'+items(Object.keys(sections),k=>
+   `<option value="${k}">${sections[k]} (${groups[k].length})</option>`);
   search.value='';query();
+  net?.destroy();
   net=atlasNetwork({records,groups,home:HOMEA.a.hid,now,w:WORLD,nearby,attr,text,single});
   dialog.showModal();show(YOU.id,false,true);
  }
@@ -3961,6 +4565,7 @@ function initAtlas(){
   if(b.hasAttribute('data-more')){limit+=70;renderList()}
  });
  dialog.onclose=()=>{
+  if(dialog.open)return; // reopened before this event arrived
   content.replaceChildren();list.replaceChildren();
   net.destroy();net=records=groups=results=history=null;
   $('menuB').focus({preventScroll:true});
@@ -3975,7 +4580,7 @@ const onBridge=()=>Math.abs(ME.x)<19.2&&Math.abs(ME.z)<2.3&&ME.y>deckY(ME.x)-.6;
 function jump(){if(ME.bike){bell();return}if(ME.car||ME.dead)return;if(JP.st){press();return}if(onBridge()&&Math.abs(ME.z)>.9&&Math.abs(ME.x)<10&&!ME.air){climbOut();return}if(ME.swim){ME.vy=3.2;return}if(ME.air)return;ME.vy=5.1;ME.air=1;if(onBridge()&&Math.abs(ME.z)>.75&&Math.abs(ME.x)<13){const s=Math.sign(ME.z);ME.vy=5.7;ME.vz=s*3.0;ME.vx*=.4;ME.dive=s;$('hint').innerHTML=$('hint')._w=''}}
 function walk(dt){
  const k=inp.k,ix=clamp(inp.x+(k.KeyD||k.ArrowRight?1:0)-(k.KeyA||k.ArrowLeft?1:0),-1,1),iy=clamp(inp.y+(k.KeyW||k.ArrowUp?1:0)-(k.KeyS||k.ArrowDown?1:0),-1,1),m=Math.min(1,Math.hypot(ix,iy)),run=inp.run||k.ShiftLeft||k.ShiftRight;
- const grip=ME.trap?.22:1-.62*ME.cold,weak=YOU.sv.food<.1,sp=(ME.swim?1.9*grip:run&&!weak?5.6:weak?1.9:2.5)*m,a=Math.atan2(ix,iy),fx=Math.sin(ME.yaw-a),fz=-Math.cos(ME.yaw-a)*-1;const tx=m?Math.sin(ME.yaw-a)*sp:0,tz=m?Math.cos(ME.yaw-a)*sp:0,ac=ME.air?1.2:ME.swim?3:11;
+ const grip=ME.trap?.22:1-.62*ME.cold,weak=YOU.sv.food<.1||soreFeet()&&!ME.bike,sp=(ME.swim?1.9*grip:run&&!weak?5.6:weak?1.9:2.5)*m,a=Math.atan2(ix,iy),fx=Math.sin(ME.yaw-a),fz=-Math.cos(ME.yaw-a)*-1;const tx=m?Math.sin(ME.yaw-a)*sp:0,tz=m?Math.cos(ME.yaw-a)*sp:0,ac=ME.air?1.2:ME.swim?3:11;
  if(!ME.dive){ME.vx+=(tx-ME.vx)*Math.min(1,dt*ac);ME.vz+=(tz-ME.vz)*Math.min(1,dt*ac)}
  const br=onBridge();
  const go=(nx,nz)=>{const f=floorAt(nx,nz,ME.y),d=Math.hypot(nx-ME.x,nz-ME.z);if(!ME.air&&f-ME.y>Math.max(ME.y<2.5?.22:.10,d*(ME.y<2.5?3.5:1.5))&&!(ME.swim&&f<.6))return false;if(ME.air&&f>ME.y+.5)return false;ME.x=nx;ME.z=nz;return true};
@@ -4055,7 +4660,7 @@ const NAME={imam:'Imam',cong:'Townsperson',smith:'Coppersmith',cook:'Ćevapi coo
 function say(who,a,b){$('say').innerHTML=`<div><b>${esc(who)}</b> ${esc(a)}${b?`<i>${esc(b)}</i>`:''}</div>`;sayT=6.5}
 function closest(){let b=null,bd=3.1;const fx=Math.sin(ME.yaw),fz=Math.cos(ME.yaw);for(const n of NPC){if(!n.out)continue;const dx=n.x-ME.x,dz=n.z-ME.z,d=Math.hypot(dx,dz);if(d<bd&&Math.abs(n.y-ME.y)<2.2&&(dx*fx+dz*fz)/d>.45){bd=d;b=n}}return b}
 // what you can do with the person you are talking to
-function options(n){const p=ent(n),A=[],j=YOU.sv.job,at=n.here||{};if(j&&j.to==p.id)A.push([j.k=='carry'?'Hand over the parcel':'Pass on the message',()=>handOver(n)]);
+function options(n){const p=ent(n),A=mannersOptions(n),j=YOU.sv.job,at=n.here||{};if(j&&j.to==p.id)A.push([j.k=='carry'?'Hand over the parcel':'Pass on the message',()=>handOver(n)]);
  const stall=counters.find(c=>c.n===n&&c.open&&foodDistance(c)<=4.5);
  if(stall)A.push(['Buy food',()=>orderAt(stall)]);
  if(HOMEA.a&&p.id==landlady().id&&YOU.sv.rent-S.doy<4)A.push([`Pay the rent, ${RENT} din`,payRent]);
@@ -4074,6 +4679,7 @@ function talk(){const n=closest();if(!n||n.task&&n.task.chase)return;where();spe
    :['Opet ti? Ništa mi ne diraj.','You again? Keep your hands off my things.']));
   return;
  }
+ if(mannersTalk(n,who)||countAsk(n,who))return;
  const shared=p.sv?.shared;
  if(shared&&!shared.repaid&&!shared.thanked&&WORLD.now>shared.at+10){
   shared.thanked=true;
@@ -4102,7 +4708,8 @@ const plain=t=>(PRICE[t.type]||['','','thing'])[2];
 function lifeNote(){const y=YOU.sv,L=pocket(),st=stolen(),W=RIDE.filter(b=>b.t.owner=='you'),j=y.job,a=HOMEA.a,f=y.food,sd=WORLD.standing('you'),R=y.rent-S.doy;const by=j&&WORLD.get(j.by),to=j&&WORLD.get(j.to);
  return `<p class="ln">You rent a room at <b>${esc(a.label)}</b> from ${esc(full(landlady()))}. ${y.late?`<em>The rent is late: ${RENT} dinars.</em>`:`Rent, ${RENT} dinars, is due in ${R} day${R==1?'':'s'}.`}</p><p class="ln"><b>${YOU.purse} dinars.</b> ${f>.6?'You’ve eaten well.':f>.3?'You could eat.':f>.1?'<em>You’re hungry.</em>':'<em>You’re faint with hunger.</em>'} ${sd.word}.${YOU.feats.jumps?` Jumps: ${YOU.feats.jumps}.`:''}</p>${j?`<p class="ln">${j.k=='carry'?`Parcel for <b>${esc(full(to))}</b>, ${esc(j.label)}, from ${esc(full(by))}. ${j.pay} dinars on delivery.`:`Tell <b>${esc(full(to))}</b> the food is ready at ${esc(by.home)}.`}</p>`:''}${L.length||W.length?`<p class="ln">Yours: ${esc([...W.map(()=>'a bicycle'),...L.filter(t=>t.owner=='you').map(plain)].join(', ')||'nothing yet')}.${st.length?` <em>Not yours: ${esc(st.map(t=>`${plain(t)} (${full(own(t))})`).join(', '))}.</em>`:''}</p>`:st.length?`<p class="ln"><em>Not yours: ${esc(st.map(t=>`${plain(t)} (${full(own(t))})`).join(', '))}.</em></p>`:''}${LAW.wanted?'<p class="ln"><em>The militia are looking for you.</em></p>':''}`}
 function peopleNote(){const K=(YOU.sv.known||[]).map(i=>WORLD.get(i)).filter(Boolean).slice(0,12);if(!K.length)return'<h2>People you’ve met</h2><p class="ln">No one yet. Say good day to somebody.</p>';return'<h2>People you’ve met</h2>'+K.map(p=>{const b=WORLD.bond(p,YOU),kin=p.kin.map(i=>WORLD.get(i)).filter(Boolean),w=p.wheels&&WORLD.get(p.wheels);return`<p class="ln"><b>${esc(full(p))}</b>, ${p.age}, ${LORE.job[p.job][0]}. ${esc(p.home||'')}${kin.length?`, with ${esc(kin.map(q=>q.name).join(', '))}`:''}. Owns ${esc([...p.has,...(w&&w.owner==p.id?[w.type=='auto'?'a car':'a bicycle']:[])].join(', '))}. <i>${b<-.3?'Won’t forgive you soon.':WORLD.waryOf(p,YOU)||b<-.05?'Wary of you.':b<.15?'Knows your face.':b<.45?'Likes you.':'Your friend.'}</i></p>`}).join('')}
-function clockUI(){const el=$('cp');const q=prayers(S.doy),bj=bajramOf(S.doy);el.innerHTML=`<h2>${DAYN[weekday(S.doy)]}, ${dateOf(S.doy)} 1978</h2>${bj||ramazan(S.doy)?`<p>${bj||'Ramazan'}</p>`:''}<div class="purse">${lifeNote()}${foodNote()}</div><div class="chips" id="cp1"></div><ul>${q.map(e=>`<li class="${S.min>e.pr+15?'past':''}"><span>${e.name}</span><b>${fmt(e.ez||e.pr)}</b></li>`).join('')}</ul><div class="chips" id="cp2"></div>`;
+function clockUI(){const el=$('cp');const q=prayers(S.doy),bj=bajramOf(S.doy);el.innerHTML=`<h2>${DAYN[weekday(S.doy)]}, ${dateOf(S.doy)} 1978</h2>${bj||ramazan(S.doy)?`<p>${bj||'Ramazan'}</p>`:''}<div class="purse">${lifeNote()}${wearNote()}${foodNote()}</div><div class="chips" id="cp1"></div><ul>${q.map(e=>`<li class="${S.min>e.pr+15?'past':''}"><span>${e.name}</span><b>${fmt(e.ez||e.pr)}</b></li>`).join('')}</ul><div class="chips" id="cp2"></div>`;
+ bindWear();
  if($('eatPacked'))$('eatPacked').onclick=()=>{eatPacked();clockUI()};
  SPD.forEach(([v,l])=>{const b=document.createElement('button');b.textContent=l;b.setAttribute('aria-pressed',S.speed==v);b.onclick=()=>{setSpeed(v);clockUI();sync()};$('cp1').appendChild(b)});
  const go=(l,f)=>{const b=document.createElement('button');b.textContent=l;b.onclick=()=>{f();$('cp').classList.remove('on')};$('cp2').appendChild(b)};const nz=nextEz();{const d=document.createElement('div');d.className='ppl';d.innerHTML=peopleNote();$('cp').appendChild(d)}
@@ -4155,21 +4762,22 @@ let mapBg;function makeMap(){const c=document.createElement('canvas');c.width=c.
 const PLACES=[[0,0,17,'Stari Most'],[-22,-7,9,'Halebija tower'],[22,9,9,'Tara tower'],[20,-122,5.6,'Inside the mosque'],[18,-126,24,'Koski Mehmed-pašina'],[-92,50,11,'Kriva Ćuprija'],[-19,18,12,'Divers’ shore'],[-53,61,10,'Tabačica mosque'],[138,10,18,'Hill church'],[112,-62,9,'Clock tower'],[38,-44,8,'Bazaar square']];
 const addrHere=()=>{let b=null,bd=5;for(const a of ADDR){const x=a.door.x-ME.x,z=a.door.z-ME.z,d=Math.hypot(x,z)+(x*Math.sin(ME.yaw)+z*Math.cos(ME.yaw)<0?2.5:0);if(d<bd){bd=d;b=a}}return b&&b.label};
 const jobAt=()=>{const j=YOU.sv.job;if(!j)return null;const n=BYID[j.to];if(!n)return null;return j.k=='carry'&&!(n.out&&Math.hypot(n.x-ME.x,n.z-ME.z)<25)?[n.home.a.door.x,n.home.a.door.z]:n.out?[n.x,n.z]:[n.home.a.door.x,n.home.a.door.z]};
-function mapDots(c){const dot=(x,z,col,r)=>{let dx=(x-ME.x)*4,dz=(z-ME.z)*4;const d=Math.hypot(dx,dz),R=(104)/.52;if(d>R){dx*=R/d;dz*=R/d}c.beginPath();c.arc(dx,dz,r,0,7);c.fillStyle=col;c.fill();c.lineWidth=5;c.strokeStyle='#fff';c.stroke()};for(const f of counters)if((f.bread||f.open)&&foodDistance(f)<=55)dot(f.x,f.z,'#d36118',10);if(HOMEA.a)dot(HOMEA.a.door.x,HOMEA.a.door.z,'#2b5fa8',13);const j=jobAt();if(j)dot(j[0],j[1],'#e0a21b',17)}
+function mapDots(c){const dot=(x,z,col,r)=>{let dx=(x-ME.x)*4,dz=(z-ME.z)*4;const d=Math.hypot(dx,dz),R=(104)/.52;if(d>R){dx*=R/d;dz*=R/d}c.beginPath();c.arc(dx,dz,r,0,7);c.fillStyle=col;c.fill();c.lineWidth=5;c.strokeStyle='#fff';c.stroke()};for(const f of counters)if(f.open&&foodDistance(f)<=55)dot(f.x,f.z,'#d36118',10);if(HOMEA.a)dot(HOMEA.a.door.x,HOMEA.a.door.z,'#2b5fa8',13);const j=jobAt();if(j)dot(j[0],j[1],'#e0a21b',17)}
 function hud(){const pl=PLACES.find(q=>Math.hypot(ME.x-q[0],ME.z-q[1])<q[2]);const s=nearStreet(ME.x,ME.z);$('place').textContent=inRoom(ME.x,ME.z,ME.y)?'Your room':ME.swim?`In the Neretva, ${waterC().toFixed(0)}°`:pl?pl[3]:s.d<14?addrHere()||s.s[0]:'Mostar';{const z=S.rate==0?'paused':S.rate!=S.speed?'normal speed inside':S.speed>.06?'fast':'';$('clockT').textContent=`${fmt(S.min)}, ${dateOf(S.doy)}${z?' · '+z:''}`}
  const c=$('map').getContext('2d');c.save();c.clearRect(0,0,224,224);c.beginPath();c.arc(112,112,112,0,7);c.clip();c.fillStyle='#ddd0b0';c.fillRect(0,0,224,224);c.translate(112,112);c.rotate(ME.yaw-PI);c.scale(.52,.52);c.drawImage(mapBg,-(ME.x-GX0)*4,-(ME.z-GZ0)*4);mapDots(c);c.restore();c.fillStyle='#c9371f';c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.moveTo(112,96);c.lineTo(123,124);c.lineTo(112,117);c.lineTo(101,124);c.closePath();c.stroke();c.fill();{const a=ME.yaw-PI;c.fillStyle='#1c2421';c.font='bold 22px Jost,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('N',112+Math.sin(a)*96,112-Math.cos(a)*96)}
  const g=$('sunbox').getContext('2d');g.clearRect(0,0,256,128);const X=m=>8+m/1440*240,Y=a=>84-a*180/PI*.98;g.strokeStyle='#f3ead8cc';g.lineWidth=2;g.beginPath();g.moveTo(8,84);g.lineTo(248,84);g.stroke();g.beginPath();for(let m=0;m<=1440;m+=30)g.lineTo(X(m),Y(solar(S.doy,m).alt));g.strokeStyle='#f3ead888';g.lineWidth=3;g.stroke();g.beginPath();for(let m=Math.ceil(sol.rise);m<=sol.set;m+=15)g.lineTo(X(m),Y(solar(S.doy,m).alt));g.strokeStyle='#ffd27a';g.stroke();g.fillStyle=sol.alt>0?'#ffdf8c':'#c9d6e6';g.beginPath();g.arc(X(S.min),Y(sol.alt),sol.alt>0?10:7,0,7);g.fill();if($('panel').classList.contains('on'))sync()}
 // inside the mosque the town waits; a prayer that is due begins once you have come in
 function waitPrayer(){for(let d=0;d<2;d++){const q=(S.doy-1+d)%365+1;for(const e of prayers(q))if(d||e.pr>S.min){S.doy=q;S.min=e.pr-2;lastMin=S.min;envT=0;cap('The rows are forming. Stand at the back.',6);$('hint').innerHTML=$('hint')._w='';return}}}
 // a short list of what is possible here, nearest first: each is [label, what it does]
-function acts(){if(ME.dead)return[];if(LAW.face){const F=LAW.face,A=[[F.law?'Hand it all over':'Give it back',giveNow]];if(F.t&&YOU.purse>=F.t.price&&F.t.type!='auto'&&F.t.owner!='you')A.push([`Pay ${F.t.price} din`,payNow]);return A}
+function acts(){if(ME.dead)return[];if(LAW.face){const F=LAW.face,A=[[F.law?LAW.wanted?.why?'Go along with it':'Hand it all over':'Give it back',giveNow]];if(F.t&&YOU.purse>=F.t.price&&F.t.type!='auto'&&F.t.owner!='you')A.push([`Pay ${F.t.price} din`,payNow]);return A}
  if(ME.car)return Math.abs(ME.car.v)<2.5?[['Get out',leaveCar]]:[];if(ME.bike)return ME.bike.v<2.4?[['Get off',()=>getOff()]]:[];if(ME.swim||ME.air)return[];
  const O=LAW.opt;if(O){if(simT>O.t||Math.hypot(O.n.x-ME.x,O.n.z-ME.z)>4.2||O.n.task&&O.n.task.chase){LAW.opt=null}else return O.A.map(([l,f])=>[l,()=>{LAW.opt=null;f()}])}
- if(inRoom(ME.x,ME.z,ME.y)){const b=ROOM.bed;return Math.hypot(b[0]-ME.x,b[1]-ME.z)<1.9?[['Sleep until morning',sleep]]:[]}
+ if(inRoom(ME.x,ME.z,ME.y)){const b=ROOM.bed;return[...mannersActs(),...(Math.hypot(b[0]-ME.x,b[1]-ME.z)<1.9?[['Sleep until morning',sleep]]:[]),['Look behind the cupboard',lookBehind]]}
  if(onBridge()&&Math.abs(ME.z)>.9&&Math.abs(ME.x)<10)return[['Climb over the railing',climbOut]];
- const A=[],n=closest(),j=YOU.sv.job;if(n&&j&&j.to==n.id)A.push([j.k=='carry'?'Hand over the parcel':'Pass on the message',()=>handOver(n)]);
+ const A=mannersActs(),n=closest(),j=YOU.sv.job;if(n&&j&&j.to==n.id)A.push([j.k=='carry'?'Hand over the parcel':'Pass on the message',()=>handOver(n)]);
  const counter=indF<.5?counterHere():null;
- if(counter)A.push(['Buy food · '+(counter.bread&&!counter.open?'Bread stand':counter.name),()=>orderAt(counter)]);
+ if(counter)A.push(['Buy food · '+counter.name,()=>orderAt(counter)]);
+ A.push(...supplyActs());
  const th=indF<.5?thingAhead():null;if(th){const P=PRICE[th.type],k=BYID[th.owner];return[...A,[`${P[1]}, ${th.price} din · Buy`,()=>buyThing(th)],['Take it',()=>{takeThing(th,{see:9,loud:3});hideThing(th);cap(th.taken&&th.taken.known?'':'In your pocket. Nobody said anything.',3)}]]}
  const b=RIDE.map(b=>[Math.hypot(b.x-ME.x,b.z-ME.z),b]).sort((a,b)=>a[0]-b[0])[0],c=nearCar(),d=indF<.5?doorNear():null;
  if(n&&!(b&&b[0]<1.1))A.push([`Talk to ${ent(n).met?ent(n).name:'them'}`,talk]);
@@ -4202,14 +4810,14 @@ function loop(now){if(!loop.stop)requestAnimationFrame(loop);const raw=(now-last
 const BAR=(p,t)=>{document.querySelector('#bar i').style.width=p*100+'%';$('go').textContent=t;return new Promise(r=>setTimeout(r,16))};
 async function boot(saved){
  try{const dir=coarse?'lo':'hi';makeNoise();makeSurf('copper',256);let dn=0;await BAR(.04,'Cutting the stone…');await Promise.all([loadBodies('ppl/',coarse).then(t=>peopleT=t),...SCAN.concat('linen').map(n=>scanSurf(n,dir).then(()=>BAR(.04+.36*++dn/13,'Cutting the stone…')))]);if(!TEX.linen)TEX.linen=TEX.copper;TEX.cloth=TEX.linen
-  makeMats();await BAR(.42,'Raising the bridge…');landmarks();await BAR(.52,'Building the bazaar…');placeHouses();buildTerrain();await BAR(.66,'Setting out the copper…');streetLife();breadStands();buildCars();plant();await BAR(.76,'Planting the figs…');beyond();B.flush();people();linkWorld();prepareCounters();airLife();buildWater();makeMap();await BAR(.88,'Waiting for the light…');
+  makeMats();await BAR(.42,'Raising the bridge…');landmarks();await BAR(.52,'Building the bazaar…');placeHouses();buildTerrain();await BAR(.66,'Setting out the copper…');streetLife();cafeShelves();buildCars();plant();await BAR(.76,'Planting the figs…');beyond();B.flush();people();linkWorld();prepareCounters();supplyMeshes();mannersReady();airLife();buildWater();makeMap();await BAR(.88,'Waiting for the light…');
   if(saved&&saved.S){Object.assign(S,saved.S);Object.assign(ME,saved.P);if(saved.q)Q=QUAL[qName=saved.q]}  else S.min=prayers(S.doy).find(e=>e.k=='bajram').pr-13;
   street=streetLifeSim();sizeAll();ui();sky(0,0,true);tick(.016);
   await BAR(.94,'Opening the shutters…');draw({y:0});draw({y:0});$('intro').classList.remove('dark');document.querySelector('#bar').remove();$('go').disabled=false;$('go').textContent='Walk in';
   $('go').onclick=()=>{started=true;document.body.classList.remove('pre');$('intro').style.opacity=0;setTimeout(()=>$('intro').remove(),600);audio();if(!saved?.P){goTo('West gate');setTimeout(()=>{const b=prayers(S.doy).find(e=>e.k=='bajram');if(b)cap(`${bajramOf(S.doy)} morning. The namaz begins at ${fmt(b.pr)}. Follow the tekbiri over the bridge.`,12);setTimeout(()=>cap(`You rent a room at ${HOMEA.a.label}, the blue dot on the map. Tap the clock to see your life here.`,10),14000)},1600)}};
   if(saved?.P&&saved.on)$('go').onclick();
   window.claude?.hot?.snapshot?.(()=>({S:{...S},P:{x:ME.x,y:ME.y,z:ME.z,yaw:ME.yaw,pitch:ME.pitch},q:qName,on:started}));
-  window.__m={street,pursuit,WORLD,YOU,BYID,ent,JP,climbOut,leap,press,stepBack,where,talk,closest,thingAhead,buyThing,saveWorld,lookAt,joy,sendTo,ST,SV,CARS,prayers,jumpTo,enterCar,leaveCar,MQ,mqW,LAW,RIDE,getOn,getOff,acts,doActN,knock,options,speakTo,askWork,handOver,takeThing,stolen,sleep,landlady,full,lifeNote,peopleNote,get ROOM(){return ROOM},HOMEA,inRoom,inp,own,mineNow,officers,pursue,passTime,ADDR,PL,SHOPS,planFor,placeAll,townClock,setOut,PRAYS,indoor:()=>indF,riverStep,drive,VOX,ME,walkT:walk,jump,people:stepPeople,near:nearStreet,S,P:ME,W,U,FG,cam,scene,renderer,tick,draw,loop,sky,compMat,finMat,fogMat,FILM,NPC,HOUSES,gH,GO,goTo,setQ,pace,PACE,get px(){return[VW,VH,dyn,load,qName]},start(){started=true;$('intro')?.remove();document.body.classList.remove('pre')},DIV,THREE,B,floorAt,LAMPS,sizeAll,get fr(){return fr},get tri(){return renderer.info.render}};
+  window.__m={LAW,clockUI,acts,customs,MAN,takeOff,putOn,npcLook,placeTags,EPIS,youLook,counters,mannersActs,ledger,SUP,CUPSHELF,stepSupplies,readingRound,askAbout,street,pursuit,WORLD,YOU,BYID,ent,JP,climbOut,leap,press,stepBack,where,talk,closest,thingAhead,buyThing,saveWorld,lookAt,joy,sendTo,ST,SV,CARS,prayers,jumpTo,enterCar,leaveCar,MQ,mqW,LAW,RIDE,getOn,getOff,acts,doActN,knock,options,speakTo,askWork,handOver,takeThing,stolen,sleep,landlady,full,lifeNote,peopleNote,get ROOM(){return ROOM},HOMEA,inRoom,inp,own,mineNow,officers,pursue,passTime,ADDR,PL,SHOPS,planFor,placeAll,townClock,setOut,PRAYS,indoor:()=>indF,riverStep,drive,VOX,ME,walkT:walk,jump,people:stepPeople,near:nearStreet,S,P:ME,W,U,FG,cam,scene,renderer,tick,draw,loop,sky,compMat,finMat,fogMat,FILM,NPC,HOUSES,gH,GO,goTo,setQ,pace,PACE,get px(){return[VW,VH,dyn,load,qName]},start(){started=true;$('intro')?.remove();document.body.classList.remove('pre')},DIV,THREE,B,floorAt,LAMPS,sizeAll,get fr(){return fr},get tri(){return renderer.info.render}};
   last=performance.now();if(!window.__hold)requestAnimationFrame(loop)}
  catch(e){console.error(e);$('go').textContent='This browser could not start the 3D view';const p=document.createElement('p');p.textContent=String(e.message||e).slice(0,160);$('intro').appendChild(p)}}
 document.body.classList.add('pre');

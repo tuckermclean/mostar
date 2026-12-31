@@ -69,6 +69,7 @@ def check(page):
     click('#network .hub')
     assert 'Wary' in page.inner_text('#atlasContent')
     click('#atlasRaw summary')
+    page.wait_for_function("document.querySelector('#atlasRaw pre').textContent")
     assert json.loads(page.inner_text('#atlasRaw pre'))['id'] == owner
     click('#atlasContent [data-ref="bike/1"]')
     assert 'Returned' in page.inner_text('#atlasContent')
@@ -134,14 +135,17 @@ def check(page):
     assert not errors, errors
     print('Reset passed with cancellation, storage failure and preserved audio')
 
-    # Enter via the real start button on Bajram morning. Nobody is on shift yet.
+    # Enter via the real start button on Bajram morning. The baker has been up since half past two.
     click('#go')
     page.wait_for_selector('#intro', state='detached')
     ev('__m.tick(.04)')
+    ev("""() => {const m=__m,c=m.counters.find(c=>c.type==='pekara');if(!c.open)throw Error('no baker');
+      Object.assign(m.ME,{x:c.x+Math.sin(c.n.yaw)*1.2,z:c.z+Math.cos(c.n.yaw)*1.2,y:c.y,yaw:c.n.yaw+Math.PI});for(let i=0;i<12;i++)m.tick(.05)}""")
     stall = '#hint button:has-text("Buy food")'
-    assert 'Bread stand' in page.inner_text(stall)
+    assert 'Bakery' in page.inner_text(stall)
     click(stall)
-    assert 'Self-service' in page.inner_text('#foodMenu')
+    assert 'hot from the oven' in page.inner_text('#foodMenu') or 'warm' in page.inner_text('#foodMenu')
+    assert 'Self-service' not in page.content()
     stock = '() => __m.street.engine.sources.reduce((n,s)=>n+s.stock,0)'
     before = ev(stock)
     click('#foodChoices div:has-text("Sirnica") button:has-text("Pack")')
@@ -153,7 +157,7 @@ def check(page):
       const m=__m, p=m.ME;
       for(const q of m.NPC)q.out=false;
       const n=m.NPC.find(q=>m.ent(q).age>21&&m.ent(q).job==='soko');
-      Object.assign(n,{x:p.x+1,y:p.y,z:p.z,out:true,here:null,mode:'spot',task:null});
+      Object.assign(n,{x:p.x+Math.sin(p.yaw)*.7,y:p.y,z:p.z+Math.cos(p.yaw)*.7,out:true,here:null,mode:'spot',task:null});
       m.talk();
       m.acts().find(a=>a[0]==='Have you eaten?')[1]();
       return n.id;
@@ -173,7 +177,7 @@ def check(page):
     page.wait_for_selector('#network [data-ref^="shop/"]')
     assert 'served at' in page.inner_text('#network')
     click('#recordTab')
-    assert 'Bridge lane 2' in page.inner_text('#atlasContent')
+    assert 'Bakery' in page.inner_text('#atlasContent')
     click('#atlasClose')
     # No second crowd. Visible bodies, decisions, atlas and save refer to the same IDs.
     assert ev("""() => {

@@ -4,7 +4,7 @@ const WORLD=makeWorld(1978),YOU=WORLD.add({kind:'person',id:'you',name:'you',at:
 const ent=n=>WORLD.get(n.id);
 const townSaveKey='mostar78';
 let resetting=false;
-function linkWorld(){for(const t of WORLD.all('thing')){const s=t.shop&&WORLD.get(t.shop);if(s)t.owner=s.owner;if(t.owner0===undefined)t.owner0=t.owner}
+function linkWorld(){{const n=NPC.find(n=>ent(n).job=='cevap');if(n)WORLD.add({kind:'shop',id:'counter/grill',type:'grill',at:[PL.cook.x,gH(PL.cook.x,PL.cook.z),PL.cook.z],owner:n.id,name:'Bridge lane grill'})}YOU.wears=['gace','carape','pantalone','kosulja','cipele'];for(const t of WORLD.all('thing')){const s=t.shop&&WORLD.get(t.shop);if(s)t.owner=s.owner;if(t.owner0===undefined)t.owner0=t.owner}
  try{const snapshot=JSON.parse(localStorage.getItem(townSaveKey)||'null');if(WORLD.load(snapshot))savedStreet=snapshot.street}catch(e){}for(const t of WORLD.all('thing'))if(t.held)hideThing(t);restoreThings()}
 function saveWorld(){if(resetting||!WORLD.dirty)return;try{localStorage.setItem(townSaveKey,JSON.stringify({...WORLD.save(),street:street?.save()}))}catch(e){}}
 const where=()=>{WORLD.now=S.doy*1440+S.min;for(const n of NPC){const p=ent(n);if(p){p.at[0]=n.x;p.at[1]=n.y;p.at[2]=n.z}}YOU.at=[ME.x,ME.y,ME.z]};

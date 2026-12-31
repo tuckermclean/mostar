@@ -12,13 +12,11 @@ then open http://localhost:8000. Three.js 0.169 loads from jsDelivr. PCs start o
 
 If the streets are invisible, try http://localhost:8000/?ground=simple to force the reduced terrain material. The game also tries this automatically on terrain shader link failure.
 
-## Breakfast on Bridge lane
+## Breakfast
 
-At the West gate, choose **Buy food · Bread stand**. The café shutters are still down. Take somun or sirnica from the outdoor stand and leave the money in the tin. The four café stands are self-service around the clock. Staffed cafés also offer coffee and baklava. Look for the fruit stalls and the grill on Bridge lane when the vendors are working.
+The bakery at Kujundžiluk 18 is lit from half past two in the morning and sells until about half past eleven. In Ramazan it opens again before sunset. Somun and sirnica come out every 40 minutes, so they're hot, then warm. A packed one goes cold. Cafés sell coffee and baklava when the keeper is in, and the grill sells ćevapi when the cook is. Orange marks on the map show who is serving now.
 
-Orange dots on the compass mark nearby food. Tap the clock or press **T** to check your purse, appetite and nearest counter. **Eat** works immediately. **Pack** saves one portion for later. Eat it from the clock panel or talk to a resident, ask **Have you eaten?** and offer to split it. Someone who is full, fasting or wary can say no. A neighbour you fed may offer to pay for two the next time you talk near a counter when they're hungry again.
-
-Food prices, the self-service stands and the rules for hospitality are gameplay choices. Somun, sirnica and ćevapi have daily stock shared with the neighbourhood. Other dishes are unlimited. A portion represents one purchase, with no spoilage timer.
+Pack something and talk to someone nearby to share it. They'll remember.
 
 ## Who else is on Bridge lane?
 
@@ -70,6 +68,12 @@ The browser test serves `dist/` under `/mostar/` on a temporary local server. Us
 Residents can use free time to follow leads and earn money. See [a week without the player](EXPERIMENT.md) for the comparison, limitations and test commands.
 
 People, goods and events are entities: see [ENTITIES.md](ENTITIES.md). `npm test` checks the rules.
+
+## How you carry yourself
+
+Take your shoes off at the mosque door. Nobody will stop you from keeping them on, or from walking down Kujundžiluk with nothing on at all. People will see it, each in their own way, and they'll remember. Tap the clock (or T) for what you have on. What you take off stays where you left it.
+
+Open the World atlas (O) on any person, home, shop or object to see what they wear, what's in the cupboard and what nobody has looked at. If there's one cup of coffee standing by a café door, ask who it's for. See `ENTITIES.md` for how it all works and which numbers are sourced.
 
 ## Known stand-ins
 

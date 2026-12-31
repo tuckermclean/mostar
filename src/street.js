@@ -37,13 +37,13 @@ function streetLifeSim(){
  const stalls=new Map(),products=resources.map(g=>g.key);
  for(const c of counters){
   const owner=ids.get(c.owner);
-  if(owner==null||!c.bread&&c.shop!=='counter/grill')continue;
+  if(owner==null||!c.sells.some(k=>products.includes(k)))continue;
   const site=connect(c.x,c.z);
   stalls.set(owner,{site,c});
   for(const [resource,key] of products.entries()){
-   if(!key||!(c.bread?c.menu.includes(key):key==='cevap'))continue;
+   if(!key||!c.sells.includes(key))continue;
    const price=dishes[products[resource]].price;
-   sources.push({site,owner,resource,price,daily:resources[resource].batch*18});
+   sources.push({site,owner,resource,price,daily:resources[resource].batch*Math.max(18,c.day(key))});
   }
  }
  const tables=new Set();

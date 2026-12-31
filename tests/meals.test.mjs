@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 const read=name=>fs.readFileSync(new URL('../src/'+name+'.js',import.meta.url),'utf8');
-const {makeWorld,mealRules}=Function(read('world')+read('meals').split('const meals=')[0]+
+const {makeWorld,mealRules}=Function(read('world')+read('vocabulary')+read('meals').split('const meals=')[0]+
   ';return {makeWorld,mealRules}')();
 
 function scene(){

@@ -1,4 +1,5 @@
 /* ───────── 4. Landmarks ───────── */
+const MQSHOES=[]; // [where, yaw, colour] by the mosque door
 const deckY=x=>19.95-2.65*Math.pow(Math.min(1,Math.abs(x)/18.5),1.4);       // crown of the Stari Most deck
 const deckK=z=>16.2-1.4*Math.pow(Math.min(1,Math.abs(z-50)/8),1.4);          // Kriva Ćuprija
 const tint=(r,a=.12,base=1)=>{const k=base*(1-a+2*a*r()),w=(r()-.5)*.05;return[k*(1+w),k,k*(1-w)]};
@@ -116,12 +117,12 @@ function mosque(){const r=rng(1618),H=8.8,S=6.2,D=.95,I=S-D,wc=[1.05,1.03,.98],p
    B.at(-I+.08,2.15,1.2,PI/2,()=>{B.box('wood',0,0,.06,.42,.95,.18,[.55,.35,.22]);B.tilt(0,.18,.16,PI/2,0,0,()=>B.cyl('plaster',0,0,0,.15,.15,.012,18,[1.1,1.08,1]))})}
   // brass chandelier on a long chain
   B.rod('iron',[0,14.9,0],[0,4.4,0],.012,[.7,.6,.4],4);for(const[R2,y,n]of[[1.55,3.55,16],[.95,3.95,10]]){let p=null;for(let i=0;i<=24;i++){const a=i/24*2*PI,q=[Math.sin(a)*R2,y,Math.cos(a)*R2];if(p)B.rod('copper',p,q,.018,[.95,.72,.3],5);p=q}for(let i=0;i<n;i++){const a=i/n*2*PI;B.lathe('lamp',Math.sin(a)*R2,y+.04,Math.cos(a)*R2,[[.02,0],[.045,.05],[.04,.10],[.0,.13]],7,[.8,.8,0]);if(i%2==0)B.rod('iron',[Math.sin(a)*R2,y,Math.cos(a)*R2],[0,4.6,0],.006,[.9,.7,.35],3)}}
-  // portico of three bays, matting, and the shoes left at the door
+  // portico of three bays, matting, and the places where shoes are left; manners.js puts as many there as there are people inside
   const C=[-5.7,-1.95,1.95,5.7],zf=S+4;for(const x of C)B.lathe('plaster',x,0,zf,[[.36,0],[.36,.16],[.24,.24],[.215,3.1],[.30,3.2],[.38,3.5],[.40,3.6]],16,[.98,.95,.89]);
   for(let i=0;i<3;i++){B.archFace('ashlar',C[i]+.2,C[i+1]-.2,3.6,1.75,6,zf+.22,[1.08,1.05,1],0,14,.44);B.archFace('ashlar',C[i]+.2,C[i+1]-.2,3.6,1.75,6,zf-.22,[1.08,1.05,1],1,14);const cx=(C[i]+C[i+1])/2;B.lathe('lead',cx,6.25,S+2,[[1.95,0],...domeP(1.8,.8,8).map(p=>[p[0],p[1]+.3])],20,LEAD);B.at(cx,7.9,S+2,0,()=>alem(0,.5))}
   for(const x of C)B.box('ashlar',x,4.8,zf,.42,2.4,.44,[1.08,1.05,1]);for(const s of[1,-1])B.at(s*5.7,0,S+2,s*PI/2,()=>{B.archFace('ashlar',-1.95,1.8,3.6,1.7,6,.2,[1.08,1.05,1],0,12,.4);B.archFace('ashlar',-1.95,1.8,3.6,1.7,6,-.2,[1.08,1.05,1],1,12)});
   B.box('ashlar',0,6.12,S+2.05,12.3,.28,4.7,[1.1,1.07,1.02]);B.box('pave',0,-.03,S+2.2,12.4,.36,4.8);for(const s of[-1,1])B.box('cloth',s*3.9,.16,S+2,3.8,.02,3.4,[.30,.10,.08]);
-  for(let i=0;i<46;i++){const s=i%2?1:-1,x=s*(1.35+r()*1.1),z=S+.25+r()*.75,a=(r()-.5)*.9,c=[[.05,.035,.03],[.13,.07,.04],[.03,.03,.035]][r()*3|0];for(const q of[-1,1])B.at(x+q*.055,.155,z,a,()=>loft('paint',[[-.12,.035,.05],[-.05,.045,.07],[.05,.05,.045],[.13,.03,.025]].map(([z,w,h])=>[[-w,0,z],[w,0,z],[w*.8,h,z],[-w*.8,h,z]].reverse()),c))}
+  for(let i=0;i<46;i++){const s=i%2?1:-1,x=s*(1.35+r()*1.1),z=S+.25+r()*.75,a=(r()-.5)*.9,c=[[.05,.035,.03],[.13,.07,.04],[.03,.03,.035]][r()*3|0];MQSHOES.push([wp(x,.155,z),a+MQ.yaw,c])}
   for(const s of[-1,1])lantern(s*1.7,3.0,S+.02,0);
   B.at(7.6,0,4.2,0,()=>{minaret(H+.4,1.06);const y=H+.4+16+1.2+1.3;for(let i=0;i<4;i++)hornSp(0,y,0,i*PI/2+.4,1.75)})
  });
