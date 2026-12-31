@@ -69,6 +69,7 @@ def check(page):
     click('#network .hub')
     assert 'Wary' in page.inner_text('#atlasContent')
     click('#atlasRaw summary')
+    page.wait_for_function("document.querySelector('#atlasRaw pre').textContent")
     assert json.loads(page.inner_text('#atlasRaw pre'))['id'] == owner
     click('#atlasContent [data-ref="bike/1"]')
     assert 'Returned' in page.inner_text('#atlasContent')

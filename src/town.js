@@ -62,6 +62,7 @@ function planFor(n,doy){const p=ent(n),r=WORLD.rng(p.id+'@'+doy),A=n.home,J=p.jo
  if(J=='putn'){let c=560+r()*120;c=fun(c,1080+r()*120);home(c)}
  else if(n.job){const Sh=n.job.k=='shop',off=feast&&p.devout>.06?(r()<.45?660+r()*60:0):0,shut=feast&&p.devout>.06&&!off;let a=(sun||bj?555:440)+r()*35;if(off)a=off;
   if(J=='mil'){const s=p.shift|0,b=[400,870,1290][s];if(s==2){L[0]={t:-1,k:'patrol',pl:n.job.pl};last=n.job.pl;let c=0;while(c<400){const w=PL.way[r()*6|0];c=go(c,'patrol',wayPlace(w,r),6+r()*14)}home(c)}else{let c=b;const e=b+475;while(c<e){const w=r()<.45?null:PL.way[r()*PL.way.length|0];c=go(c,'patrol',w?wayPlace(w,r):n.job.pl,8+r()*22)}c=home(c)+40;if(s==0)fun(1040,1240+r()*60)}}
+  else if(J=='ink'){if(sun||sat||bj){fun(620,1180);home(1190)}else{let c=465+r()*20;for(const q of readingRound(doy)){c=go(c,'meter',q.step,2.5+r()*2);L[L.length-1].hid=q.hid}home(Math.max(c,700));fun(990,1230);home(1240)}}
   else if(J=='imam'){fun(600,680)<720&&home(700);fun(1000,1060);home(1070)}
   else if(J=='skak'){if(warm){let c=630+r()*50;const e=1090+r()*50;while(c<e){c=go(c,n.job.dive?'dive':'swim',n.job.dive?n.job.pl:{spec:'swim',q:r(),x:-20,z:17},n.job.dive?400:70+r()*90);if(c<e&&r()<.4)c=go(c,'walk',wayPlace(PL.way[0],r),6)}home(c);fun(1180,1310+r()*60);home(1360)}else{fun(620,1130);home(1140)}}
   else if(shut){fun(690+r()*90,1180);home(1190)}
@@ -71,11 +72,12 @@ function planFor(n,doy){const p=ent(n),r=WORLD.rng(p.id+'@'+doy),A=n.home,J=p.jo
   else if(works){free=520+r()*60;const c=fun(free,720);home(Math.max(c,730));go(795+r()*15,'away',n.exit,0);home(1335+r()*15);free=1440}
   else if(school||uni){go(432+r()*14,'away',n.exit,0);home(775+r()*35);free=885+r()*60}
   if(free<1440){let c=free;if(free<700){c=fun(c,(p.fem?690:735)+r()*30);c=home(c);c=Math.max(c+70,930+r()*70)}fun(c,bed);home(Math.min(bed+10,1400))}}
+ haveCoffee(n,p,doy,L,r); // the café they always go to, at the hour they always go
  // prayers cut into the day for those who go; afterwards they pick up where they were
  for(const e of prayers(doy)){if(p.job!='imam'&&(!PRAYS(p,e.k)||e.n<40&&WORLD.rng(p.id+e.k+doy)()<.25))continue;const te=e.pr+e.seq.dur/60+1,arr=p.job=='imam'?20:e.k=='bajram'||e.k=='dzuma'?1.5+r()*r()*13:1.5+r()*9;let i=0;while(i<L.length-1&&L[i+1].t<=e.pr-arr)i++;if(L[i].k=='away'||L[i].k=='mosque'||L[i].k=='patrol'&&e.k!='dzuma')continue;const from=L[i],tl=Math.max(from.t+.3,e.pr-arr-far(P0(from.pl),{x:20,z:-122}));let j=i+1,res=from;while(j<L.length&&L[j].t<te)res=L[j++];if(L[j]&&L[j].t<tl)continue;L.splice(i+1,j-i-1,{t:tl,k:'mosque',pl:{spec:'mosque',x:20,z:-122},e},{t:te+.2,k:res.k,pl:res.pl})}
  for(let i=1;i<L.length;i++)if(L[i].t<=L[i-1].t)L[i].t=L[i-1].t+.3;return L}
 /* Turning "a seat in a café" into this chair, for this person, while they want it */
-function claim(n,a){const q=a.pl;if(!q.spec)return q;const F=L=>{const f=L.filter(p=>!p.by||p.by==n.id);return f};
+function claim(n,a){const q=a.pl;if(!q.spec)return q;const F=L=>{const f=L.filter(p=>!p.by||p.by==n.id),g=q.haunt&&f.filter(p=>p.shopId==q.haunt);return g&&g.length?g:f};
  if(q.spec=='cafe'||q.spec=='bench'||q.spec=='swim'){const L=F(PL[q.spec]);if(!L.length)return null;let c=L[Math.min(L.length-1,q.q*L.length|0)];if(q.spec=='cafe'&&q.q<.6){const m=PL.cafe.find(p=>p.by&&p.by!=n.id&&(ent(n).bonds[p.by]||0)>.2);const s=m&&L.find(p=>p.tb==m.tb);if(s)c=s}c.by=n.id;return c}
  if(q.spec=='market'){const O=SHOPS.filter(s=>s.open&&(s.cust|0)<2);const s=O[q.q*O.length|0];if(!s)return null;const side=(s.cust|0)?.55:-.45,h=s.h;s.cust=(s.cust|0)+1;const p=place('market',...h.at(-h.w*.12+side,1.55),{yaw:h.yaw+PI+side*.5,pose:1,shop:s});p.free=()=>{s.cust--};return p}
  if(q.spec=='play'){const u=new Set(NPC.filter(m=>m!=n&&(m.goal||m.here)?.k=='play').map(m=>(m.goal||m.here).i));let i=0;while(u.has(i))i++;if(i>7)return null;const p=place('play',-86+Math.cos(i)*3,74+Math.sin(i)*3);p.i=i;return p}
@@ -131,12 +133,12 @@ function people(){const r=rng(230);streetsReady();openGround();addresses();place
  const near=(x,z,k=0)=>ADDR.filter(a=>!a.h.shop&&!a.head&&!a.you).sort((a,b)=>Math.hypot(a.pl.x-x,a.pl.z-z)-Math.hypot(b.pl.x-x,b.pl.z-z))[k];
  // your own door first: a room to let near the old bridge
  const mine=ADDR.find(a=>a.h.mine)||near(26,16);mine.you=1;HOMEA.a=mine;if(ROOM){const R=ROOM,y=R.y+.035;mine.door.mine=1;mine.pl=place('home',...R.at(R.sx,R.z1-.7),{y,in:1,door:mine.door,yaw:mine.h.yaw,via:[[...R.at(R.sx,R.z1+.7),y],[...R.at(R.bx,-1.4),y],[...R.at(R.bx,.8)]]})}
- set(near(30,-140),{type:'imam',job:'imam',fam:'a'});set(near(-39,12),{type:'smith',job:'cevap',at:'cook',fam:'a'});KIOSKS.forEach((k,i)=>set(near(k.x,k.z),{type:i?'lady':'worker',job:'trafik',at:i}));for(let i=0;i<3;i++)set(near([60,-50,40][i],[-40,-30,60][i]),{type:'officer',job:'mil',at:i});for(let i=0;i<5;i++)set(near(-36,-10+i*3),{type:i%2?'lad2':'lad',job:'skak',age:17+i*2,at:i});
+ set(near(30,-140),{type:'imam',job:'imam',fam:'a'});set(near(-70,-20),{type:'worker',job:'ink'});set(near(-39,12),{type:'smith',job:'cevap',at:'cook',fam:'a'});KIOSKS.forEach((k,i)=>set(near(k.x,k.z),{type:i?'lady':'worker',job:'trafik',at:i}));for(let i=0;i<3;i++)set(near([60,-50,40][i],[-40,-30,60][i]),{type:'officer',job:'mil',at:i});for(let i=0;i<5;i++)set(near(-36,-10+i*3),{type:i%2?'lad2':'lad',job:'skak',age:17+i*2,at:i});
  for(const A of ADDR){if(A.h.shop){const k=A.h.shop.type;A.head=k=='copper'?{type:'smith',job:'kaz'}:{type:['worker','elder','mum','coat'][r()*4|0],job:k=='cafe'?'kaf':'trg'};if(A.head.type=='elder')A.head.age=62+r()*8|0}
   const F=makeHousehold(WORLD,A.hid,A.label,{head:A.head,fam:A.head&&A.head.fam});A.fam=F.map(p=>p.id);const B_=F.map(p=>body(p,A)),n=B_[0],H=A.head;if(!H)continue;const h=A.h;
   if(h.shop){const c=h.shop.type=='copper',x0=-h.w/2+.35,W=h.w-1.1,lx=c?x0+W*.35:x0+.1+W*.31,s=SHOPS.find(q=>q.h==h);s.who=n;h.shop.owner=n.id;h.shop.name=A.label;job(n,'shop',place('work',...h.at(lx,c?-.9:-.62),{y:h.fy+(c?.40:.02),yaw:h.yaw,pose:c?3:H.type=='elder'?0:1,sit:c,via:[[...h.at(h.dx,-.95),h.fy+.03],[...h.at(h.dx,1.25)]],shop:s}));}
   else if(H.job=='cevap')job(n,'cook',PL.cook);else if(H.job=='trafik'){const k=KIOSKS[H.at];job(n,'kiosk',place('work',k.x-Math.sin(k.yaw)*1.0,k.z-Math.cos(k.yaw)*1.0,{in:1,via:[[k.x-Math.sin(k.yaw)*1.9,k.z-Math.cos(k.yaw)*1.9]]}));k.who=n.id}
-  else if(H.job=='mil'){ent(n).shift=H.at;job(n,'mil',place('patrol',88.6,-36.5,{yaw:1.2}))}else if(H.job=='imam')job(n,'imam',null);else if(H.job=='skak'){job(n,'skak',place('dive',0,1.2,{}),{dive:H.at==0});if(H.at==0){DIV=n;n.t=0;n.st='stand'}}}
+  else if(H.job=='mil'){ent(n).shift=H.at;job(n,'mil',place('patrol',88.6,-36.5,{yaw:1.2}))}else if(H.job=='imam')job(n,'imam',null);else if(H.job=='ink')job(n,'ink',null);else if(H.job=='skak'){job(n,'skak',place('dive',0,1.2,{}),{dive:H.at==0});if(H.at==0){DIV=n;n.t=0;n.st='stand'}}}
  // visitors sleep at the hotel across town and come in by the high street
  const hotel={st:'Hotel Neretva',label:'Hotel Neretva',hid:'hotel',fam:[],pl:PL.exits[2]};for(let i=0;i<9;i++){const p=WORLD.add(makePerson(WORLD,'hotel/'+(i+1),i%3==2?'girl':'tourist','tourist',{job:'putn',home:'Hotel Neretva, room '+(11+i)}));p.type=i%3==2?'girl':'tourist';const A={...hotel,pl:place('home',i%2?96:-199,i%2?-189:38,{in:1,ed:1})};A.step=A.pl;const n=body(p,A)}
  ownThings();crowdMaterial()}

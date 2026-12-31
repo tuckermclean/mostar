@@ -71,6 +71,10 @@ Residents can use free time to follow leads and earn money. See [a week without 
 
 People, goods and events are entities: see [ENTITIES.md](ENTITIES.md). `npm test` checks the rules.
 
+## The things under the things
+
+Everybody's shoes wear out by how far they walk. Cafés run through coffee by the cup. A man comes to read the meter. Open the World atlas (O) on any person, home, café or object to see it, or look behind the cupboard in your own room. If there is one cup of coffee standing by a café door, ask who it's for. See `ENTITIES.md` for how it works and which numbers are sourced.
+
 ## Known stand-ins
 
 - **Voices** are synthesised. Real recordings can be loaded under Settings and stay on that device.

@@ -46,6 +46,29 @@ Wary witnesses look over when you are nearby and in view. They decline loans and
 
 A goal is data (`{k:'save', need:42000}`, `{k:'see', verb:'jumped'}`), and whether it is met is worked out from the World, never stored. During a leisure slot, a person can act on a memory, ask others for information or take paid work. `src/pursuit.js` scores offers against unmet goals. `src/intentions.js` finds opportunities, checks the route and handles arrival and interruptions. The save keeps attempts, follow-ups and shift dates. Reloading or jumping the clock drops an outing in progress. Waiting wishes still have no action provider. See [the experiment](EXPERIMENT.md).
 
+## Shoes, coffee and the light bill
+
+`src/ledger.js` holds the rules (no drawing, no clock), `src/supplies.js` connects them to the town, `tests/ledger.test.mjs` checks them.
+
+**Nothing is made up until someone looks.** A pair of shoes, a meter or the back of a cupboard is worked out from the entity's id and from what is already true of it: age, trade, household, neighbours. So it is the same every time, can't contradict the rest, and costs nothing until it is read. Looking stores nothing. Only change is stored, in `e.sv`: kilometres walked, grams of coffee, kilowatt-hours, who came in for coffee and when.
+
+- **Shoes** wear by the distance in each person's own plan. Leather goes to the leather shop for new soles, the rest is replaced. Children's come out of a parent's purse.
+- **Coffee.** Seven grams a cup. A café has green coffee in a sack and roasted coffee in a tin, roasts to what it has been selling, orders a sack when low, and can run out. The sack stands by the door on a delivery morning. Homes buy a quarter kilo at a time, and on a Sunday borrow from next door.
+- **Electricity.** Each home and shop has a meter and appliances. A meter reader does the whole town in 21 working days. If someone with money is in, they pay at the door. If not, a slip goes under it.
+- **Regulars.** Some people have a café and an hour. Showing up is what warms the keeper to them, and each pair has a limit, so most never become friends. A friend gets a cup set out a little before their hour. Nothing guarantees they come. You can become one.
+- **Time you skip** is lived through from everyone's plans, chairs included, up to 40 days. Setting the calendar further than that only sets the calendar.
+- **Bread starter** passes from house to house, and every jar traces back to one.
+
+| Figure | Used | Where from |
+|---|---|---|
+| Electricity | 0.92 din a kWh | 1978 household average in SR Croatia, [Ivanović 1988](https://hrcak.srce.hr/file/332966). Bosnia set its own, not found |
+| Use | about 1,900 kWh a home a year | Mostar 855 (1966) and 978 (1967), Bosnia 1,180 (1970), [Sarač-Rujanac](https://iis.unsa.ba/wp-content/uploads/Prilozi51ClanciiraspraveDzenitaSaracRujanac.pdf), drawn on by hand to 1978 |
+| Fridges, televisions, washing machines | 64, 66, 44% of homes | Raised by hand from 1973 figures: [Đelmo](https://www.muzejhercegovine.com/wp-content/uploads/2025/04/Hercegovina-br18-9.-Azra-DJjelmo-MODERNIZACIJA-I-OBLIKOVANJE-POTROSACKE-KULTURE-U-MOSTARU-RANIH-1970-IH.pdf) for Herzegovina, [YU Historija](https://yuhistorija.com/society_txt01c.html) for Yugoslavia |
+| Razvitak | department store, wholesaler | Opened in Mostar in 1970 (Đelmo). That it sold cafés their coffee is invented |
+| Elektro-Hercegovina | the power company | Named in the 1960s, later merged (Sarač-Rujanac). The 1978 name is unchecked |
+| Paying a meter reader at the door | | Assumed. Ask someone who remembers |
+| Coffee, soles, shoe prices, shoe life | `COST`, `SHOES` | Invented |
+
 ## Limits to know about
 
 - Memories: 24 a person. Log: 600 events, smallest dropped first.

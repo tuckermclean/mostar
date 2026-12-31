@@ -14,6 +14,7 @@ canvas{display:block}button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0}
 :focus-visible{outline:3px solid #ffd9a0;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#atlas .found{margin:0;padding:10px 0;border-bottom:1px solid #ddcfb4;line-height:1.45}
 </style></head><body>
 <style>
 #view{position:fixed;inset:0;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -656,7 +657,7 @@ const LORE={
  mah:['Brankovcu','Luci','Cernici','Donjoj Mahali','Mazoljicama','Carini','Podhumu','Zaliku'],mahE:['Brankovac','Luka','Cernica','Donja Mahala','Mazoljice','Carina','Podhum','Zalik'],
  from:[['Nevesinja','Nevesinje'],['Stoca','Stolac'],['Konjica','Konjic'],['Jablanice','Jablanica'],['Čapljine','Čapljina'],['Blagaja','Blagaj'],['Lištice','Lištica'],['Počitelja','Počitelj']],
  // key, title, male, female, English, monthly pay in dinars (placeholder)
- job:{kaf:['café keeper','Držim ovu kafanu. Kafa je svježa.','Držim ovu kafanu. Kafa je svježa.','I run the café. The coffee’s fresh.',4300],trafik:['kiosk keeper','Držim trafiku. Novine, cigare, žvake.','Držim trafiku. Novine, cigare, žvake.','I keep the kiosk. Papers, cigarettes, chewing gum.',3600],taksi:['taxi driver','Taksiram. Gdje ćemo?','Taksiram. Gdje ćemo?','I drive a taxi. Where to?',4500],voza:['bread van driver','Razvozim hljeb od četiri ujutro.','Razvozim hljeb od četiri ujutro.','I’ve been delivering bread since four this morning.',3900],soko:['aircraft worker','Radim u Sokolu, na avionima.','Radim u Sokolu, u montaži.','I work at Soko, on the aircraft.',5200],duhan:['tobacco worker','Radim u Fabrici duhana.','Radim u Fabrici duhana, na pakovanju.','I work at the tobacco factory.',3900],salaj:['mill hand','Radim u „Đuri Salaju“, kod razboja.','Tkam u „Đuri Salaju“, tri smjene.','I work the looms at the cotton mill, three shifts.',3700],voz:['railwayman','Na željeznici sam, pruga Sarajevo–Ploče.','Prodajem karte na stanici.','I’m on the railway, the Sarajevo to Ploče line.',4300],ucit:['teacher','Učitelj sam, četvrti razred.','Učiteljica sam, četvrti razred.','I teach the fourth grade.',4600],stud:['student','Studiram ovdje, univerzitet je tek otvoren.','Studiram ovdje, univerzitet je tek otvoren.','I’m a student. The university has only just opened.',900],gast:['guest worker','Radim u Stuttgartu. Kući sam do ponedjeljka.','Radim u Münchenu. Kući sam do ponedjeljka.','I work in Germany. I’m home until Monday.',14000],penz:['pensioner','U penziji sam. Sad radim samo na sebi.','U penziji sam, ali unuci ne daju mira.','I’m retired. The grandchildren disagree.',2600],kuca:['at home','Kod kuće sam.','Kod kuće sam, a to je dva posla.','I keep house, which is two jobs.',600],kaz:['coppersmith','Kazandžija sam, treće koljeno.','Kazandžija sam, treće koljeno.','I’m a coppersmith, third generation.',4100],trg:['shopkeeper','Držim dućan u čaršiji.','Držim dućan u čaršiji.','I keep a shop in the bazaar.',4400],cevap:['ćevapi cook','Roštilj je moj zanat.','Roštilj je moj zanat.','The grill is my trade.',4000],mil:['militia officer','U miliciji sam dvanaest godina.','U miliciji sam.','Twelve years in the militia.',4800],imam:['imam','Služim ovu džamiju.','','I serve this mosque.',2900],skola:['pupil','Idem u školu. Nažalost.','Idem u školu. Odlikašica sam!','I go to school, sadly.',40],skak:['diver','Skačem s mosta od četrnaeste.','Skačem s mosta od četrnaeste.','I’ve been diving off the bridge since I was fourteen.',1500],putn:['visitor','','','Just passing through, with too much luggage.',9000]},
+ job:{kaf:['café keeper','Držim ovu kafanu. Kafa je svježa.','Držim ovu kafanu. Kafa je svježa.','I run the café. The coffee’s fresh.',4300],trafik:['kiosk keeper','Držim trafiku. Novine, cigare, žvake.','Držim trafiku. Novine, cigare, žvake.','I keep the kiosk. Papers, cigarettes, chewing gum.',3600],taksi:['taxi driver','Taksiram. Gdje ćemo?','Taksiram. Gdje ćemo?','I drive a taxi. Where to?',4500],voza:['bread van driver','Razvozim hljeb od četiri ujutro.','Razvozim hljeb od četiri ujutro.','I’ve been delivering bread since four this morning.',3900],soko:['aircraft worker','Radim u Sokolu, na avionima.','Radim u Sokolu, u montaži.','I work at Soko, on the aircraft.',5200],duhan:['tobacco worker','Radim u Fabrici duhana.','Radim u Fabrici duhana, na pakovanju.','I work at the tobacco factory.',3900],salaj:['mill hand','Radim u „Đuri Salaju“, kod razboja.','Tkam u „Đuri Salaju“, tri smjene.','I work the looms at the cotton mill, three shifts.',3700],voz:['railwayman','Na željeznici sam, pruga Sarajevo–Ploče.','Prodajem karte na stanici.','I’m on the railway, the Sarajevo to Ploče line.',4300],ucit:['teacher','Učitelj sam, četvrti razred.','Učiteljica sam, četvrti razred.','I teach the fourth grade.',4600],stud:['student','Studiram ovdje, univerzitet je tek otvoren.','Studiram ovdje, univerzitet je tek otvoren.','I’m a student. The university has only just opened.',900],gast:['guest worker','Radim u Stuttgartu. Kući sam do ponedjeljka.','Radim u Münchenu. Kući sam do ponedjeljka.','I work in Germany. I’m home until Monday.',14000],penz:['pensioner','U penziji sam. Sad radim samo na sebi.','U penziji sam, ali unuci ne daju mira.','I’m retired. The grandchildren disagree.',2600],kuca:['at home','Kod kuće sam.','Kod kuće sam, a to je dva posla.','I keep house, which is two jobs.',600],kaz:['coppersmith','Kazandžija sam, treće koljeno.','Kazandžija sam, treće koljeno.','I’m a coppersmith, third generation.',4100],trg:['shopkeeper','Držim dućan u čaršiji.','Držim dućan u čaršiji.','I keep a shop in the bazaar.',4400],cevap:['ćevapi cook','Roštilj je moj zanat.','Roštilj je moj zanat.','The grill is my trade.',4000],ink:['meter reader','Čitam brojila. Znam svaka vrata u ovom gradu.','Čitam brojila. Znam svaka vrata u ovom gradu.','I read the electricity meters. I know every door in this town.',4200],mil:['militia officer','U miliciji sam dvanaest godina.','U miliciji sam.','Twelve years in the militia.',4800],imam:['imam','Služim ovu džamiju.','','I serve this mosque.',2900],skola:['pupil','Idem u školu. Nažalost.','Idem u školu. Odlikašica sam!','I go to school, sadly.',40],skak:['diver','Skačem s mosta od četrnaeste.','Skačem s mosta od četrnaeste.','I’ve been diving off the bridge since I was fourteen.',1500],putn:['visitor','','','Just passing through, with too much luggage.',9000]},
  // what they want: kind, dinars or event, male, female, English
  want:[['save',42000,'Štedim za fiću. Još malo pa ću ga i vidjeti.','Štedim za fiću. Muž misli da je za njega.','I’m saving for a Fićo.'],['save',9000,'Hoću televizor u boji prije zime.','Hoću televizor u boji prije zime.','I want a colour television before winter.'],['save',15000,'Kćerka se udaje na proljeće. Svadba košta.','Kćerka se udaje na proljeće. Svadba košta.','My daughter marries in spring. Weddings cost money.'],['save',60000,'Sprat po sprat, zidam kuću. Već sedam godina.','Sprat po sprat, zidamo kuću. Već sedam godina.','I’m building a house, floor by floor. Seven years now.'],['see','jumped','Volio bih još jednom vidjeti pravu lastu s mosta.','Voljela bih još jednom vidjeti pravu lastu s mosta.','I’d love to see one more proper swallow dive off the bridge.'],['wait','son','Čekam sina iz Njemačke. Piše, ali ne dolazi.','Čekam sina iz Njemačke. Piše, ali ne dolazi.','I’m waiting for my son to come home from Germany. He writes, but he doesn’t come.'],['wait','sea','Šezdeset kilometara do mora, a nikako da odem.','Šezdeset kilometara do mora, a nikako da odem.','Sixty kilometres to the sea, and I never get there.']],
  wantK:[['see','jumped','Hoću vidjeti skok. Pravi!','Hoću vidjeti skok. Pravi!','I want to see a jump. A real one!'],['save',350,'Skupljam za loptu, onu kožnu.','Skupljam za rošule.','I’m saving up for a proper ball.']],
@@ -701,6 +702,209 @@ function tellMemory(w,p,m,you='you'){const e=w.event(m.e);if(!e)return null;cons
  if(e.verb=='drove_at'&&mine)return['Polako s tim autom! Ovdje se živi.','Slow down in that car! People live here.'];
  if(e.verb=='swam'&&mine)return['Mokri se ne sjeda na moju stolicu.','No sitting on my chair while you’re wet.'];
  return null}
+/* The material side of life: shoes, coffee, electricity, wages, and the backs of cupboards.
+   Pure rules, like world.js: no drawing, no clock of its own.
+
+   Two ideas hold it up.
+   1. Nothing is made up until someone looks. A description is worked out from the entity's id and from what is already true of it
+      (age, trade, household, neighbours), so it is the same every time and cannot contradict the rest. Looking stores nothing.
+   2. Only change is stored, in e.sv: metres walked, grams of coffee, kilowatt-hours, who came in for coffee and when.
+   Sourced figures and invented ones are listed in ENTITIES.md. */
+const TARIFF=.92; // dinars per kWh: the 1978 household average in neighbouring Croatia
+const CUP=7,BAG=250,SACK=10000,ROAST=.84; // grams; coffee loses about a sixth of its weight in the roasting
+const COST={kafa:140,sirova:100,djon:90}; // dinars: retail coffee per kg, green coffee per kg, a new pair of soles. All invented
+const SHOES={
+ patike:['Platnene patike','canvas plimsolls','Borovo, Vukovar',450,120,0],
+ startas:['Startas','Startas canvas shoes','Borovo, Vukovar',620,190,0],
+ borosana:['Borosana','Borosana work shoes','Borovo, Vukovar',1100,260,0],
+ cipele:['Kožne cipele','leather lace-ups','Borovo, Vukovar',850,420,1],
+ radne:['Radne cipele','work boots','issued at the plant',1300,380,1],
+ cizme:['Službene cipele','uniform shoes','issued by the militia',1000,400,1],
+ salonke:['Salonke','court shoes','bought on a day trip to Trieste',520,480,1],
+ opanci:['Opanci','leather opanci','made by hand in the bazaar',700,180,1],
+ sandale:['Sandale','leather sandals','Borovo, Vukovar',600,220,1]};
+const APPL={ // name, share of homes in 1978, kWh a day, watts on the plate
+ frizider:['fridge',.64,1.05],tv:['television',.66,.42],sporet:['electric cooker',.60,1.0],bojler:['water heater',.42,1.15],masina:['washing machine',.44,.30],
+ usisivac:['vacuum cleaner',.35,.05],pegla:['iron',.93,.10],radio:['radio',.92,.06],grijalica:['electric heater',.36,0]};
+// what an average household used in a year: Mostar in 1966 and 1967, Bosnia in 1970, then drawn on to 1978
+const YEARKWH=y=>y<1960?480:y<1966?600+(y-1960)*42:y<1970?855+(y-1966)*81:1180+(y-1970)*95;
+
+function makeLedger(w){
+ const L={},memo=new Map(),D=1440;
+ const once=(k,f)=>{if(!memo.has(k))memo.set(k,f());return memo.get(k)};
+ const day=()=>Math.floor(w.now/D),sv=e=>e.sv||(e.sv={}),pick=(r,a)=>a[r()*a.length|0];
+ const body=(id,name)=>w.get(id)||w.add({kind:'body',id,name,purse:5e6,purse0:5e6});
+ const struja=body('struja','Elektro-Hercegovina'),razvitak=body('razvitak','Razvitak, department store and wholesaler'),carsija=body('privreda','Employers and shops across town');
+ const pay=(a,b,din)=>din>0&&w.pay(a,b,din);
+ const full=p=>p.name+(p.sur?' '+p.sur:'');
+ const homes=()=>once('homes',()=>w.all('home'));
+ const people=hid=>once('hh/'+hid,()=>w.all('person').filter(p=>p.hid===hid));
+ const shops=()=>once('shops',()=>w.all('shop'));
+ const cafes=()=>once('cafes',()=>shops().filter(s=>s.type==='cafe'));
+ const cobbler=()=>once('cobbler',()=>shops().find(s=>s.type==='leather')||null);
+ // whoever in the house has the money: a child's shoes come out of a parent's purse
+ const payer=(p,din)=>p.age>=18&&p.purse>=din?p:people(p.hid).filter(q=>q.age>=18&&q.purse>=din).sort((a,b)=>b.purse-a.purse)[0]||null;
+ const book=(e,bs,en,din)=>{const s=sv(e);(s.book||(s.book=[])).unshift([Math.floor(w.now),bs,en,din]);if(s.book.length>10)s.book.length=10;w.dirty=1};
+
+ /* ── Shoes ── */
+ L.shoes=p=>{
+  const b=once('shoe/'+p.id,()=>{
+   const r=w.rng('shoe/'+p.id),f=p.fem,a=p.age,j=p.job,q=r();
+   const k=a<14?(q<.7?'patike':'sandale'):j==='mil'?'cizme':(j==='soko'||j==='voz'||j==='ink')&&q<.6?'radne':f&&['salaj','duhan','ucit','trg'].includes(j)&&q<.6?'borosana':
+    p.type==='shawl'||p.type==='elder'&&q<.12?'opanci':a<27?(q<.55?'startas':f?'sandale':'cipele'):f&&p.type==='lady'?(q<.5?'salonke':'sandale'):q<.88?'cipele':'sandale';
+   const S=SHOES[k],daily=a<14?4.2:a>61?2.1:3.4,made=k==='opanci'&&cobbler();
+   // how far they have gone, and so how old they are and how often they have been under the hammer
+   const total=r()*S[3]*(S[5]?2.6:.96),n=Math.floor(total/S[3]),yr=1978+(246-total/daily)/365;
+   const size=a<14?Math.round(27+(a-7)*1.35):f?36+(r()*4|0):41+(r()*5|0);
+   const side=pick(r,['The left heel is worn on the outside. The right one isn’t.','The lace on the left has been broken and knotted.','A folded piece of newspaper under the insole, for the fit.',
+    'Lime dust in the welt that no brush gets out.','A name inked under the tongue: '+full(p)+'.','One eyelet is missing and has been for some time.','Newer laces than shoes.','A size too big. They were on offer.',
+    ...(p.kin||[]).map(i=>w.get(i)).filter(q=>q&&!!q.fem===!!f&&q.age>a&&a<17).map(q=>'Handed down from '+q.name+'. The initials inside are not theirs.')]);
+   return{k,size,n,km:total-n*S[3],got:k==='startas'?Math.max(1976.3,yr):yr,side,made:made?made.id:null}});
+  const s=p.sv?.shoe||{},k=s.k||b.k,S=SHOES[k],km=(s.km??b.km)+(p.sv?.km||0);
+  return{k,bs:S[0],en:S[1],maker:b.made&&!s.bought?null:S[2],madeBy:s.bought?null:b.made,size:b.size,km,life:S[3],wear:km/S[3],mends:s.n??b.n,sole:!!S[5],
+   got:s.bought!=null?s.bought:null,year:b.got,side:s.bought!=null?'Still stiff at the heel. A week of blisters in them yet.':b.side,mend:s.mend>day()-1?s.mend:null}};
+ L.walk=(p,km)=>{const s=sv(p);s.km=Math.round(((s.km||0)+km)*100)/100;w.dirty=1};
+ // worn through: a leather pair goes to be resoled, anything else is replaced. No money, and they go on being worn
+ L.mend=(p,must)=>{
+  const s=L.shoes(p);if(s.wear<1&&!must||s.mend)return null;
+  const c=cobbler(),o=c&&w.get(c.owner),st=sv(p);
+  if(s.sole&&s.mends<4&&o&&o!==p){
+   const q=p.id==='you'?(p.purse>=COST.djon?p:null):payer(p,COST.djon+40);if(!q||!pay(q,o,COST.djon))return null;
+   st.shoe={...st.shoe,k:s.k,n:s.mends+1,km:0,mend:day()+2};st.km=0;
+   const l=sv(c).bench||(sv(c).bench=[]);l.unshift({p:p.id,k:s.k,till:day()+2});if(l.length>14)l.length=14;
+   if(p.hid&&w.get(p.hid))book(w.get(p.hid),'Đon, '+p.name,'New soles, '+p.name,COST.djon);return'mended'}
+  if(p.id==='you')return null;
+  const S=SHOES[s.k],q=payer(p,S[4]+60);if(!q||!pay(q,razvitak,S[4]))return null;
+  st.shoe={k:s.k,n:0,km:0,bought:day()};st.km=0;if(w.get(p.hid))book(w.get(p.hid),S[0]+', '+p.name,'Shoes for '+p.name,S[4]);return'bought'};
+ L.bench=c=>(c.sv?.bench||[]).filter(b=>b.till>=day());
+
+ /* ── Electricity ── */
+ L.power=e=>once('pow/'+e.id,()=>{
+  const r=w.rng('pow/'+e.id),shop=e.kind==='shop',F=shop?[]:people(e.id),n=F.length||1,kids=F.some(p=>p.age<18),rich=F.some(p=>p.job==='gast')?.25:0;
+  const has=shop?[]:Object.keys(APPL).filter(k=>r()<APPL[k][1]+rich+(k==='masina'&&kids?.12:0));
+  const wired=shop?1954+(r()*14|0):1949+Math.floor(r()*r()*20),rooms=shop?1:2+(r()*3|0),lamp=shop?.25:.10*rooms;
+  const base=shop?(e.type==='cafe'?7.5:e.type==='fruit'?1.6:.8):has.reduce((s,k)=>s+APPL[k][2],0)+n*(has.includes('sporet')?.42:.05)+n*(has.includes('bojler')?.55:0);
+  let read=0;for(let y=wired;y<1978;y++)read+=YEARKWH(y)*(shop?base/5:(base+.5)/4.6);
+  return{has,wired,rooms,base,lamp,heat:has.includes('grijalica'),no:String(100000+(r()*899999|0)),read0:Math.round(read+YEARKWH(1978)*.67*(shop?base/5:(base+.5)/4.6))}});
+ L.kwhDay=(e,doy)=>{const P=L.power(e),c=Math.cos((doy-15)/365*2*Math.PI); // 1 in January, -1 in July
+  return e.sv?.cut?0:P.base+P.lamp*(2.6+1.9*c)+(P.heat?Math.max(0,c-.35)*7:0)};
+ L.meter=e=>{const P=L.power(e);return P.read0+(e.sv?.kwh||0)};
+ L.lastRead=e=>e.sv?.last||once('last/'+e.id,()=>{const k=e.readAgo??Math.floor(w.rng('read/'+e.id)()*28)+1;return{day:246-k,read:L.power(e).read0-k*L.kwhDay(e,230)}});
+ L.due=e=>Math.round((L.meter(e)-L.lastRead(e).read)*TARIFF);
+ const settle=(e,q,din)=>{if(!q||!pay(q,struja,din))return false;const s=sv(e);s.owed=0;s.slip=0;if(s.cut)s.cut=0;book(e,'Struja','Electricity',din);return true};
+ const owner=e=>e.kind==='shop'?w.get(e.owner):null;
+ const holder=(e,din)=>e.kind==='shop'?(owner(e)?.purse>=din?owner(e):null):people(e.id).filter(p=>p.age>=18&&p.purse>=din).sort((a,b)=>b.purse-a.purse)[0]||null;
+ // the reader writes down the number. If somebody with money is in, they pay on the step; if not, a slip goes under the door
+ L.read=(e,inside)=>{
+  const s=sv(e),kwh=L.meter(e)-L.lastRead(e).read,bill=Math.max(5,Math.round(kwh*TARIFF));s.last={day:day(),read:L.meter(e)};s.bill=bill;s.used=Math.round(kwh);s.owed=(s.owed||0)+bill;w.dirty=1;
+  const q=holder(e,s.owed);const paid=!!(inside&&settle(e,q,s.owed));if(!paid&&!s.slip)s.slip=day();return{kwh:s.used,bill,paid,owed:s.owed||0}};
+
+ /* ── Coffee at home. A household drinks what it drinks, buys a quarter kilo when the tin is empty, and on a Sunday knocks next door ── */
+ L.tin=e=>e.sv?.kafa??once('tin/'+e.id,()=>Math.round(20+w.rng('tin/'+e.id)()*380));
+ const thirst=e=>once('thirst/'+e.id,()=>people(e.id).filter(p=>p.age>=16).length*6.3*(.5+w.rng('thirst/'+e.id)()));
+ const next=(e,k=0)=>once('next/'+e.id,()=>homes().filter(h=>h!==e&&people(h.id).length).sort((a,b)=>dist(a,e)-dist(b,e)).slice(0,6))[k];
+ const dist=(a,b)=>Math.hypot(a.at[0]-b.at[0],a.at[2]-b.at[2]);
+ const coffeeDay=(e,shut)=>{
+  if(!people(e.id).length)return;const s=sv(e);s.kafa=Math.round(L.tin(e)-thirst(e)*(.7+.6*w.rng(e.id+'c'+day())()));
+  if(s.kafa>0)return;
+  if(!shut){const din=Math.round(COST.kafa*BAG/1000),q=people(e.id).filter(p=>p.age>=16&&p.purse>=din).sort((a,b)=>b.purse-a.purse)[0];
+   if(q&&pay(q,razvitak,din)){s.kafa=BAG;book(e,'Kafa, četvrt kile','Coffee, a quarter kilo',din);
+    if(s.owes){const h=w.get(s.owes.to);if(h){sv(h).kafa=L.tin(h)+s.owes.g;s.kafa-=s.owes.g}delete s.owes}}else s.kafa=0;return}
+  s.kafa=0;if(s.owes)return;
+  for(let k=0;k<6;k++){const h=next(e,k);if(!h||L.tin(h)<120)continue;const a=people(e.id).find(p=>p.age>=16),b=people(h.id).find(p=>p.age>=16);if(!a||!b||w.bond(a,b)<-.1)continue;
+   sv(h).kafa=L.tin(h)-60;s.kafa=60;s.owes={to:h.id,by:b.id,g:60,day:day()};w.bond(a,b,.05);w.bond(b,a,.03);a.touched=b.touched=1;book(e,'Fildžan kafe od '+full(b),'Borrowed a cup of ground coffee from '+full(b),0);return}};
+
+ /* ── The café’s store: green coffee in a sack, roasted in a tin, seven grams to a cup ── */
+ L.store=c=>c.sv?.green!=null?c.sv:once('store/'+c.id,()=>{const r=w.rng('store/'+c.id);return{green:2600+(r()*7600|0),tin:250+(r()*900|0),got:246-(r()*18|0),cups:0,sold:0}});
+ const store=c=>{const s=sv(c);if(s.green==null)Object.assign(s,{...L.store(c)});return s};
+ L.hasCoffee=c=>L.store(c).tin>=CUP;
+ L.morning=(c,shut)=>{const s=store(c),o=w.get(c.owner);s.yest=s.cups;const want0=((s.yest||0)+(s.turned||0))*CUP;s.cups=s.turned=0;s.in=0;
+  if(s.order&&s.order<=day()&&!shut){const din=COST.sirova*SACK/1000;if(o&&pay(o,razvitak,din)){s.green+=SACK;s.got=day();s.in=day();s.order=0;book(c,'Sirova kafa, vreća','Green coffee, one sack',din)}}
+  // roast enough for a day like the last few, a kilo or so at a time in the drum
+  s.need=Math.round(s.need?s.need*.6+Math.max(280,want0)*.4:(c.seats||5)*11*CUP);const want=s.need*1.5-s.tin;
+  if(want>120&&s.green>0){const g=Math.round(Math.min(want/ROAST,s.green,3000));s.green-=g;s.tin=Math.round(s.tin+g*ROAST);s.roast=day()}
+  if(s.green<Math.max(2500,s.need*4)&&!s.order)s.order=day()+1;w.dirty=1};
+
+ /* ── Regulars. Some people have a café and an hour. Coming in day after day is what makes a friend of the keeper; nobody has to be watching ── */
+ L.haunt=p=>once('haunt/'+p.id,()=>{
+  if(p.id==='you'||p.job==='putn'||p.age<20||p.job==='kaf'||!p.hid)return null;const C=cafes().filter(c=>c.seats!==0);if(!C.length)return null;
+  const r=w.rng('haunt/'+p.id),q=r(),old=p.age>61,works=['soko','duhan','salaj','voz','ink'].includes(p.job);
+  if(q>(p.fem?.05:old?.34:.13))return null;const h=w.get(p.hid),c=C.slice().sort((a,b)=>dist(a,h)*(.5+w.rng(p.id+a.id)())-dist(b,h)*(.5+w.rng(p.id+b.id)()))[0];
+  const m=old?(r()<.6?525+r()*120:985+r()*75):works?1000+r()*110:(r()<.5?1010+r()*120:560+r()*90);return{shop:c.id,min:Math.round(m/5)*5}});
+ L.regulars=c=>(c.sv?.reg)||once('reg/'+c.id,()=>{const o={};for(const p of w.all('person')){const h=L.haunt(p);if(!h||h.shop!==c.id)continue;const r=w.rng('reg/'+p.id);
+   o[p.id]={n:3+(r()*60|0),avg:h.min+8,last:0,warm:Math.round((.05+.52*r()*(.6+.4*(p.chatty??.5)))*100)/100}}return o});
+ const fresh=(c,id)=>{const s=sv(c);if(!s.reg)s.reg=structuredClone(L.regulars(c));return s.reg[id]||(s.reg[id]={n:0,avg:w.now%D,last:0,warm:0})};
+ L.visit=(c,p)=>{const k=w.get(c.owner),d=day(),m=w.now%D;if(!k||k===p)return;
+  const known=L.regulars(c)[p.id];if(!known&&p.id!=='you'&&!(w.bond(k,p)>.2)){return}
+  const g=fresh(c,p.id);if(g.last===d)return;g.missed=0;g.n++;g.last=d;g.avg=Math.round(g.n<3?m:g.avg+(m-g.avg)*.18);
+  // not everybody clicks: each pair has a warmth it will settle at, and most settle short of friendship
+  const top=p.id==='you'?1:.12+.72*Math.pow(w.rng('click/'+k.id+p.id)(),1.3);
+  g.warm=Math.round(Math.max(g.warm,Math.min(top,g.warm+(p.id==='you'?.13:.008+.018*(k.kind_??.5)*(.5+(p.chatty??.5)))))*1000)/1000;w.dirty=1;
+  if(g.warm>=.5&&!g.friend){g.friend=d;w.bond(k,p,Math.max(0,.3-w.bond(k,p)));w.bond(p,k,Math.max(0,.3-w.bond(p,k)));k.touched=p.touched=1}};
+ // one coffee over the counter: money one way, seven grams the other
+ L.serve=(c,p,price)=>{const s=store(c),k=w.get(c.owner);if(s.tin<CUP){s.turned=(s.turned||0)+1;return false}if(p!==k&&price&&!pay(p,k,price))return false;s.tin-=CUP;s.cups++;s.sold=(s.sold||0)+1;w.dirty=1;L.visit(c,p);return true};
+ /* The extra cup. A keeper sets one out for a friend a little before their hour. Nothing says it will be drunk. */
+ L.cup=c=>{const d=day(),m=w.now%D,R=L.regulars(c);let b=null;
+  for(const id in R){const g=R[id];if(g.warm<.5||g.n<5||g.last===d)continue;const t=m-(g.avg-14);if(t<0||t>170)continue;if(!b||g.warm>b.g.warm)b={who:id,g,since:g.avg-14,late:m-g.avg-12,cold:t>48}}return b};
+ L.waited=c=>{const d=day(),R=c.sv?.reg;if(!R)return null;for(const id in R)if(R[id].missed===d-1||R[id].missed===d&&R[id].last!==d)return id;return null};
+ L.evening=c=>{const d=day();for(const id in L.regulars(c)){const g=L.regulars(c)[id];if(g.warm>=.5&&g.n>=5&&g.last!==d)fresh(c,id).missed=d}w.dirty=1};
+
+ /* ── A day goes by. km(p) is how far their own plan took them ── */
+ L.dayEnds=o=>{const doy=o.doy??day();
+  for(const p of w.all('person')){if(p.id==='you'||p.job==='putn')continue;L.walk(p,o.km(p));if(L.shoes(p).wear>=1)L.mend(p)}
+  for(const e of homes()){if(!people(e.id).length)continue;const s=sv(e);s.kwh=Math.round(((s.kwh||0)+L.kwhDay(e,doy))*10)/10;coffeeDay(e,o.shut);
+   if(s.slip&&day()-s.slip>=4&&!o.shut)settle(e,holder(e,s.owed+40),s.owed);if(s.slip&&day()-s.slip>62)s.cut=day()}
+  for(const e of shops()){const s=sv(e);s.kwh=Math.round(((s.kwh||0)+L.kwhDay(e,doy))*10)/10;if(s.slip&&day()-s.slip>=4&&!o.shut)settle(e,holder(e,s.owed),s.owed)}
+  for(const c of cafes())L.evening(c);
+  if(o.dom===10)L.payday();w.dirty=1};
+ // wages in, and most of them out again on food and everything else this file does not follow
+ L.payday=()=>{for(const p of w.all('person')){const j=LORE.job[p.job];if(p.id==='you'||p.job==='putn'||!j||p.age<18)continue;const wage=j[4];w.pay(carsija,p,wage);const out=Math.round(wage*(.84+.1*w.rng('sp/'+p.id)()));pay(p,carsija,Math.min(out,p.purse));p.touched=1}w.dirty=1};
+
+ /* ── What nobody has looked at ── */
+ const starter=e=>once('kvas/'+e.id,()=>{const H=homes().filter(h=>people(h.id).length),i=H.indexOf(e),r=w.rng('kvas/'+e.id);if(i<0||i&&r()>.42)return null;
+   if(!i)return{hands:0,from:null,year:1911};let j=-1;for(let k=0;k<40&&j<0;k++){const q=r()*i|0;if(q===0||starter(H[q]))j=q}const from=H[Math.max(0,j)],up=starter(from);return{from:from.id,hands:up.hands+1,year:Math.min(1977,up.year+1+(r()*14|0))}});
+ L.starter=starter;
+ // the back of the cupboard at an address
+ L.behind=e=>once('back/'+e.id,()=>{
+  const r=w.rng('back/'+e.id),F=people(e.id),out=[],kids=F.filter(p=>p.age<20),M=F.find(p=>!p.fem&&p.age>27),W_=F.find(p=>p.fem&&p.age>23),yr=1958+(r()*18|0);
+  out.push(['Behind the cupboard','The boards are lined with '+pick(r,['Oslobođenje','Sloboda','Sport'])+' from '+pick(r,['March','June','October','January'])+' '+yr+'. Someone has done half the crossword.']);
+  if(kids.length&&r()<.75){const k=kids[0],a=Math.max(3,k.age-1-(r()*4|0));out.push(['Pencil marks on the door frame',k.name+' at '+a+', '+(88+(a-3)*6.4|0)+' cm'+(kids[1]?'. '+kids[1].name+' is on the other side, because they argued':'')+'.'])}
+  if(M&&W_&&r()<.6){const y=1978-Math.min(M.age,W_.age)+20+(r()*5|0);if(y<1978)out.push(['Slid down behind the drawer','A photograph, '+M.name+' and '+W_.name+', '+y+'. Nobody has missed it.'])}
+  out.push(['At the back of a drawer',pick(r,['A key that opens nothing in this house.','Eleven buttons, no two alike, and a tooth.','A tram ticket from Sarajevo with a phone number on it.','The guarantee for a radio that was thrown out in 1969.','Two candles and a dead battery, for power cuts.','A wrapped sugar cube from the Hotel Neretva.','A ration book, kept in case.','String. All the pieces too short to be of use.'])]);
+  out.push(['Under the table',pick(r,['The joiner wrote “3 od 7” in pencil. The other six are somewhere.','A matchbox folded small, under the short leg.','A dried drip of the varnish, which never got sanded.','A child has written their own name, and then a rude word.','Chewing gum, two colours, two generations.'])]);
+  const s=starter(e);if(s)out.push(['A jar at the back, under a cloth',s.from?'Bread starter.':'Bread starter. As far as anyone can say, this street’s began here, in '+s.year+'.',s.from,s.hands]);return out});
+ // and the underside of a thing
+ L.under=e=>once('under/'+e.id,()=>{
+  const r=w.rng('under/'+e.id),o=w.get(e.owner0||e.owner),y=1978-(1+r()*r()*24|0),out=[],shop=e.shop&&w.get(e.shop),smith=shop?.type==='copper'&&w.get(shop.owner);
+  const P={fildzan:[['Made',pick(r,['Porcelain, Jugokeramika, Zaprešić','Porcelain, Titov Veles']),'A thumbprint in the glaze under the foot, from whoever dipped it.','A hair crack that has been there since the kiln.','The seconds mark, half rubbed off.']],
+   dzezva:[['Made','','The tinning inside was done in one go and shows where he turned it.','Two hammer strokes closer together than the rest. Somebody spoke to him.','A tiny punch mark by the handle: his, not his father’s.']],
+   bicikl:[['Made',pick(r,['Rog, Ljubljana','Partizan, Subotica']),'Frame number '+(120000+(r()*700000|0))+' under the crank, under the dirt.','A coin wedged beneath the saddle clip to stop it squeaking.','The back tyre is newer than the front. It always is.']],
+   auto:[['Made','Zastava, Kragujevac','Under the driver’s seat: a comb, a hotel pencil, forty-one dinars nobody knows about.','The spare has never been out of the boot.','Someone has written a mileage on the door post and the word “ulje”.']],
+   cilim:[['Woven','By hand, '+pick(r,['Stolac','Sarajevo','Gacko']),'On the back you can see where she ran out of one red and started another.','One row goes the wrong way. It was left in on purpose, or that is what is said.']],
+   sto:[['Made','A joiner’s shop across the river','Underneath in pencil: “kafana, 6 kom.”','A folded beer mat under one foot.','A ring from every glass since '+y+'.']],
+   klupa:[['Made','The town workshop','The boards were painted on the side you can see.','Two sets of initials, one crossed out.']],
+   lampa:[['Made','Cast in Ilijaš','The hatch at the bottom is held by a screw that doesn’t belong to it.','A swallow’s nest was scraped off the bracket in the spring.']]}[e.type]||[['Made',pick(r,['Here in the bazaar','In a factory nobody here has seen']),'The side against the wall is a different colour.','A price in pencil, older than the money.']];
+  const q=P[0];if(smith||['dzezva','ibrik','tepsija'].includes(e.type)){const a=smith||null;out.push(['Made',a?'By '+full(a)+', here, '+pick(r,['this spring','in the winter, when it is quiet','last month']):'In the bazaar, '+y,a?.id])}else out.push([q[0],q[1]+(shop?'':', '+y)]);
+  const n=q.slice(2);out.push([['bicikl','auto'].includes(e.type)?'If you got down and looked':'Underneath',pick(r,n)]);
+  if(!shop&&o&&o.kind==='person'&&['bicikl','auto'].includes(e.type)&&y<1977){const h=homes()[r()*homes().length|0],was=people(h.id).find(p=>p.age>30);if(was&&was!==o)out.push(['Before '+o.name,'It was '+full(was)+'’s until '+Math.min(1977,y+3+(r()*5|0))+'. They have never mentioned it to each other since.',was.id])}
+  return out});
+
+ /* ── What is on their mind, if any of this is. Always true, or not said ── */
+ L.grumble=p=>{
+  const h=w.get(p.hid),f=p.fem,s=L.shoes(p),d=day(),shop=shops().find(q=>q.owner===p.id);
+  if(shop?.type==='cafe'){const c=L.cup(shop),m=L.waited(shop),q=m&&w.get(m);if(c&&c.who!=='you')return L.askCup(shop);if(q&&m!=='you')return[`${q.name} jučer nije ${q.fem?'svratila':'svratio'}. Nadam se da je sve u redu.`,`${q.name} didn’t come by yesterday. I hope everything’s all right.`];
+   const g=L.store(shop);if(g.tin<120&&g.green<200)return['Kafe više nema. Čekam robu.','There’s no more coffee. I’m waiting for the delivery.'];if(g.order)return[`Ostalo mi je ${(g.green/1000).toFixed(1).replace('.',',')} kila sirove kafe. Sutra stiže vreća.`,`I’m down to ${(g.green/1000).toFixed(1)} kilos of green coffee. A sack comes tomorrow.`]}
+  if(shop?.type==='leather'){const b=L.bench(shop);if(b.length)return[`Čeka me ${b.length} ${b.length===1?'par':b.length<5?'para':'pari'} cipela. Cijeli grad hoda na mojim đonovima.`,`I’ve ${b.length} pair${b.length===1?'':'s'} of shoes waiting. The whole town walks on my soles.`]}
+  if(h?.sv?.slip&&p.age>17)return[`Ostavili nam papirić za struju. ${h.sv.owed} dinara.`,`They left us a slip for the electricity. ${h.sv.owed} dinars.`];
+  if(s.mend)return['Dobre su mi cipele kod majstora. Ove me žuljaju.','My good shoes are being resoled. These ones pinch.'];
+  if(s.wear>=1)return['Propao mi đon. Čuvaj se kiše, kažu.','I’ve gone through the sole. Stay out of the rain, they tell me.'];
+  if(h?.sv?.owes&&p.age>15){const q=w.get(h.sv.owes.by);return[`Ostali smo bez kafe u nedjelju. Hvala Bogu za komšiluk.`,`We ran out of coffee with the shops shut. ${q?full(q)+' lent us some. ':''}Thank God for neighbours.`]}
+  if(h?.sv?.last&&h.sv.bill&&d-h.sv.last.day<8&&p.age>24)return[`Struja ${h.sv.bill} dinara! ${L.power(h).has.includes('bojler')?'To je onaj bojler.':'A ugasim svako svjetlo.'}`,`${h.sv.bill} dinars for electricity! ${L.power(h).has.includes('bojler')?'It’s that water heater.':'And I turn off every light.'}`];
+  return null};
+ const oclock=m=>{m=Math.round(m/15)*15;return String(m/60|0)+':'+String(m%60).padStart(2,'0')};
+ L.askCup=c=>{const q=L.cup(c);if(!q)return null;if(q.who==='you')return q.cold?['Tvoja je. Ohladila se.','It’s yours. It’s gone cold.']:['Tvoja je. Sjedi.','It’s yours. Sit down.'];
+  const p=w.get(q.who),n=full(p);return q.late>0?[`${p.name}? Obično je dosad tu.`,`${n}? … Usually here by now.`]:[`To čeka na nekog. ${p.name} dođe oko ${oclock(q.g.avg)}.`,`That’s for ${n}. Comes in around ${oclock(q.g.avg)}.`]};
+ Object.assign(L,{homes,people,shops,cafes,cobbler,struja,razvitak,carsija,day,full,next});return L}
 // The batch runner and the street both advance this engine one decision at a time.
 // Scenario profiles describe capabilities. Labels never enter a bid.
 const Neighbourhood=(()=>{
@@ -1824,7 +2028,7 @@ function streetLife(){const r=rng(62);
  for(const[x,z,k]of[[88.2,-2,0],[88.2,1.5,1],[88.2,5,0],[-31,-3.6,0]])G(x,z,0,()=>{B.rod('iron',[0,0,0],[0,6.8,0],.045,[1.2,1.2,1.2],6);B.at(0,6.7,0,.6,()=>cloth(AT(k*512,1536,512,256),2.3,1.15,10,3,r(),1,1))});
  // posters on walls near the bridge, ćevapi grill with its smoke
  for(const[x,z,y,k]of[[-24.4+.35,-2.3,0,0]])0;
- G(-39.6,12.4,2.6,()=>{B.box('rubble',0,.42,0,1.3,.85,.7);B.box('iron',0,.88,0,1.2,.05,.6,[.2,.2,.2]);for(let i=0;i<18;i++)B.rod('paint',[-.5+(i%9)*.12,.93,-.18+Math.floor(i/9)*.22],[-.5+(i%9)*.12,.93,-.05+Math.floor(i/9)*.22],.018,[.26,.12,.07],6);B.quad('lamp',[-.5,.60,.36],[.5,.60,.36],[.5,.75,.36],[-.5,.75,.36],[.45,0,0]);SMOKE.push(wp(0,1.1,0));SMOKE.big=SMOKE.length-1;spot(0,0,-.75,0,{pose:6,cook:1})});
+ G(-39.6,12.4,2.6,()=>{B.box('rubble',0,.42,0,1.3,.85,.7);B.box('iron',0,.88,0,1.2,.05,.6,[.2,.2,.2]);B.quad('lamp',[-.5,.60,.36],[.5,.60,.36],[.5,.75,.36],[-.5,.75,.36],[.45,0,0]);SMOKE.push(wp(0,1.1,0));SMOKE.big=SMOKE.length-1;spot(0,0,-.75,0,{pose:6,cook:1})});
  B.fine=3;
  for(const[x,z,y,k]of[[-20.6,14.4,.3,2],[-22.4,16.6,.1,5],[-19.6,20.6,-.2,6],[21.8,35,.1,3]])B.at(x,gH(x,z)+.04,z,y,()=>{const u=aWash(k);B.quad('sign',[-.45,.0,.9],[.45,0,.9],[.45,0,-.9],[-.45,0,-.9],W1,[u[0],u[3],u[2],u[3],u[2],u[1],u[0],u[1]]);if(k!=5)spot(0,.05,-.25,0,{pose:7,swim:1})});
  B.fine=0;G(-24.6,24,.7,()=>{const R=[];for(let i=0;i<=8;i++){const t=i/8*2-1,w=.62*Math.sqrt(1-t*t*.94),h=.45+.25*t*t;R.push([[-w,h,t*1.9],[-w*.7,.1,t*1.8],[0,0,t*1.75],[w*.7,.1,t*1.8],[w,h,t*1.9],[w*.9,h-.03,t*1.85],[w*.6,.14,t*1.75],[0,.06,t*1.7],[-w*.6,.14,t*1.75],[-w*.9,h-.03,t*1.85]].reverse())}loft('wood',R,[.75,.85,.7]);B.box('wood',0,.32,.4,1.1,.04,.25);B.box('wood',0,.32,-.6,1.05,.04,.25);B.rod('wood',[.3,.45,-1.5],[.55,.42,1.5],.022,[1.3,1.2,1])});
@@ -2049,7 +2253,7 @@ const warmF=()=>sst(125,165,S.doy)*(1-sst(262,285,S.doy)); // is anyone swimming
 function stepPeople(dt,t,P,env){ // env: {night, rain}
  for(const k in CROWD)CROWD[k].n=[0,0];let un=0,full=0;const rm=Q.msaa?(Q.npc>120?16:10):5,cap=Q.msaa?(Q.npc>120?16:8):4;cam.getWorldDirection(FWD);
  const limit=Math.min(BMAX-2,Q.npc*(1-.15*load)),D=stepPeople.D;D.length=0;let drawn=0;
- townClock(dt);backgroundContacts();stepService(dt,t);stepChats(dt,t,P);stepShops(dt);tableCompany();stepDoors(dt);stepLaw(dt,t,P);
+ townClock(dt);backgroundContacts();stepService(dt,t);stepChats(dt,t,P);stepShops(dt);tableCompany();stepSupplies(dt,t);stepDoors(dt);stepLaw(dt,t,P);
  for(const n of NPC){
   if(n.joy&&(n.joy.s-=dt)<=0){n.joy=null;n.smile=n.jaw=n.brow=0}
   if(n.outing)checkOuting(n);
@@ -2247,6 +2451,7 @@ function planFor(n,doy){const p=ent(n),r=WORLD.rng(p.id+'@'+doy),A=n.home,J=p.jo
  if(J=='putn'){let c=560+r()*120;c=fun(c,1080+r()*120);home(c)}
  else if(n.job){const Sh=n.job.k=='shop',off=feast&&p.devout>.06?(r()<.45?660+r()*60:0):0,shut=feast&&p.devout>.06&&!off;let a=(sun||bj?555:440)+r()*35;if(off)a=off;
   if(J=='mil'){const s=p.shift|0,b=[400,870,1290][s];if(s==2){L[0]={t:-1,k:'patrol',pl:n.job.pl};last=n.job.pl;let c=0;while(c<400){const w=PL.way[r()*6|0];c=go(c,'patrol',wayPlace(w,r),6+r()*14)}home(c)}else{let c=b;const e=b+475;while(c<e){const w=r()<.45?null:PL.way[r()*PL.way.length|0];c=go(c,'patrol',w?wayPlace(w,r):n.job.pl,8+r()*22)}c=home(c)+40;if(s==0)fun(1040,1240+r()*60)}}
+  else if(J=='ink'){if(sun||sat||bj){fun(620,1180);home(1190)}else{let c=465+r()*20;for(const q of readingRound(doy)){c=go(c,'meter',q.step,2.5+r()*2);L[L.length-1].hid=q.hid}home(Math.max(c,700));fun(990,1230);home(1240)}}
   else if(J=='imam'){fun(600,680)<720&&home(700);fun(1000,1060);home(1070)}
   else if(J=='skak'){if(warm){let c=630+r()*50;const e=1090+r()*50;while(c<e){c=go(c,n.job.dive?'dive':'swim',n.job.dive?n.job.pl:{spec:'swim',q:r(),x:-20,z:17},n.job.dive?400:70+r()*90);if(c<e&&r()<.4)c=go(c,'walk',wayPlace(PL.way[0],r),6)}home(c);fun(1180,1310+r()*60);home(1360)}else{fun(620,1130);home(1140)}}
   else if(shut){fun(690+r()*90,1180);home(1190)}
@@ -2256,11 +2461,12 @@ function planFor(n,doy){const p=ent(n),r=WORLD.rng(p.id+'@'+doy),A=n.home,J=p.jo
   else if(works){free=520+r()*60;const c=fun(free,720);home(Math.max(c,730));go(795+r()*15,'away',n.exit,0);home(1335+r()*15);free=1440}
   else if(school||uni){go(432+r()*14,'away',n.exit,0);home(775+r()*35);free=885+r()*60}
   if(free<1440){let c=free;if(free<700){c=fun(c,(p.fem?690:735)+r()*30);c=home(c);c=Math.max(c+70,930+r()*70)}fun(c,bed);home(Math.min(bed+10,1400))}}
+ haveCoffee(n,p,doy,L,r); // the café they always go to, at the hour they always go
  // prayers cut into the day for those who go; afterwards they pick up where they were
  for(const e of prayers(doy)){if(p.job!='imam'&&(!PRAYS(p,e.k)||e.n<40&&WORLD.rng(p.id+e.k+doy)()<.25))continue;const te=e.pr+e.seq.dur/60+1,arr=p.job=='imam'?20:e.k=='bajram'||e.k=='dzuma'?1.5+r()*r()*13:1.5+r()*9;let i=0;while(i<L.length-1&&L[i+1].t<=e.pr-arr)i++;if(L[i].k=='away'||L[i].k=='mosque'||L[i].k=='patrol'&&e.k!='dzuma')continue;const from=L[i],tl=Math.max(from.t+.3,e.pr-arr-far(P0(from.pl),{x:20,z:-122}));let j=i+1,res=from;while(j<L.length&&L[j].t<te)res=L[j++];if(L[j]&&L[j].t<tl)continue;L.splice(i+1,j-i-1,{t:tl,k:'mosque',pl:{spec:'mosque',x:20,z:-122},e},{t:te+.2,k:res.k,pl:res.pl})}
  for(let i=1;i<L.length;i++)if(L[i].t<=L[i-1].t)L[i].t=L[i-1].t+.3;return L}
 /* Turning "a seat in a café" into this chair, for this person, while they want it */
-function claim(n,a){const q=a.pl;if(!q.spec)return q;const F=L=>{const f=L.filter(p=>!p.by||p.by==n.id);return f};
+function claim(n,a){const q=a.pl;if(!q.spec)return q;const F=L=>{const f=L.filter(p=>!p.by||p.by==n.id),g=q.haunt&&f.filter(p=>p.shopId==q.haunt);return g&&g.length?g:f};
  if(q.spec=='cafe'||q.spec=='bench'||q.spec=='swim'){const L=F(PL[q.spec]);if(!L.length)return null;let c=L[Math.min(L.length-1,q.q*L.length|0)];if(q.spec=='cafe'&&q.q<.6){const m=PL.cafe.find(p=>p.by&&p.by!=n.id&&(ent(n).bonds[p.by]||0)>.2);const s=m&&L.find(p=>p.tb==m.tb);if(s)c=s}c.by=n.id;return c}
  if(q.spec=='market'){const O=SHOPS.filter(s=>s.open&&(s.cust|0)<2);const s=O[q.q*O.length|0];if(!s)return null;const side=(s.cust|0)?.55:-.45,h=s.h;s.cust=(s.cust|0)+1;const p=place('market',...h.at(-h.w*.12+side,1.55),{yaw:h.yaw+PI+side*.5,pose:1,shop:s});p.free=()=>{s.cust--};return p}
  if(q.spec=='play'){const u=new Set(NPC.filter(m=>m!=n&&(m.goal||m.here)?.k=='play').map(m=>(m.goal||m.here).i));let i=0;while(u.has(i))i++;if(i>7)return null;const p=place('play',-86+Math.cos(i)*3,74+Math.sin(i)*3);p.i=i;return p}
@@ -2316,12 +2522,12 @@ function people(){const r=rng(230);streetsReady();openGround();addresses();place
  const near=(x,z,k=0)=>ADDR.filter(a=>!a.h.shop&&!a.head&&!a.you).sort((a,b)=>Math.hypot(a.pl.x-x,a.pl.z-z)-Math.hypot(b.pl.x-x,b.pl.z-z))[k];
  // your own door first: a room to let near the old bridge
  const mine=ADDR.find(a=>a.h.mine)||near(26,16);mine.you=1;HOMEA.a=mine;if(ROOM){const R=ROOM,y=R.y+.035;mine.door.mine=1;mine.pl=place('home',...R.at(R.sx,R.z1-.7),{y,in:1,door:mine.door,yaw:mine.h.yaw,via:[[...R.at(R.sx,R.z1+.7),y],[...R.at(R.bx,-1.4),y],[...R.at(R.bx,.8)]]})}
- set(near(30,-140),{type:'imam',job:'imam',fam:'a'});set(near(-39,12),{type:'smith',job:'cevap',at:'cook',fam:'a'});KIOSKS.forEach((k,i)=>set(near(k.x,k.z),{type:i?'lady':'worker',job:'trafik',at:i}));for(let i=0;i<3;i++)set(near([60,-50,40][i],[-40,-30,60][i]),{type:'officer',job:'mil',at:i});for(let i=0;i<5;i++)set(near(-36,-10+i*3),{type:i%2?'lad2':'lad',job:'skak',age:17+i*2,at:i});
+ set(near(30,-140),{type:'imam',job:'imam',fam:'a'});set(near(-70,-20),{type:'worker',job:'ink'});set(near(-39,12),{type:'smith',job:'cevap',at:'cook',fam:'a'});KIOSKS.forEach((k,i)=>set(near(k.x,k.z),{type:i?'lady':'worker',job:'trafik',at:i}));for(let i=0;i<3;i++)set(near([60,-50,40][i],[-40,-30,60][i]),{type:'officer',job:'mil',at:i});for(let i=0;i<5;i++)set(near(-36,-10+i*3),{type:i%2?'lad2':'lad',job:'skak',age:17+i*2,at:i});
  for(const A of ADDR){if(A.h.shop){const k=A.h.shop.type;A.head=k=='copper'?{type:'smith',job:'kaz'}:{type:['worker','elder','mum','coat'][r()*4|0],job:k=='cafe'?'kaf':'trg'};if(A.head.type=='elder')A.head.age=62+r()*8|0}
   const F=makeHousehold(WORLD,A.hid,A.label,{head:A.head,fam:A.head&&A.head.fam});A.fam=F.map(p=>p.id);const B_=F.map(p=>body(p,A)),n=B_[0],H=A.head;if(!H)continue;const h=A.h;
   if(h.shop){const c=h.shop.type=='copper',x0=-h.w/2+.35,W=h.w-1.1,lx=c?x0+W*.35:x0+.1+W*.31,s=SHOPS.find(q=>q.h==h);s.who=n;h.shop.owner=n.id;h.shop.name=A.label;job(n,'shop',place('work',...h.at(lx,c?-.9:-.62),{y:h.fy+(c?.40:.02),yaw:h.yaw,pose:c?3:H.type=='elder'?0:1,sit:c,via:[[...h.at(h.dx,-.95),h.fy+.03],[...h.at(h.dx,1.25)]],shop:s}));}
   else if(H.job=='cevap')job(n,'cook',PL.cook);else if(H.job=='trafik'){const k=KIOSKS[H.at];job(n,'kiosk',place('work',k.x-Math.sin(k.yaw)*1.0,k.z-Math.cos(k.yaw)*1.0,{in:1,via:[[k.x-Math.sin(k.yaw)*1.9,k.z-Math.cos(k.yaw)*1.9]]}));k.who=n.id}
-  else if(H.job=='mil'){ent(n).shift=H.at;job(n,'mil',place('patrol',88.6,-36.5,{yaw:1.2}))}else if(H.job=='imam')job(n,'imam',null);else if(H.job=='skak'){job(n,'skak',place('dive',0,1.2,{}),{dive:H.at==0});if(H.at==0){DIV=n;n.t=0;n.st='stand'}}}
+  else if(H.job=='mil'){ent(n).shift=H.at;job(n,'mil',place('patrol',88.6,-36.5,{yaw:1.2}))}else if(H.job=='imam')job(n,'imam',null);else if(H.job=='ink')job(n,'ink',null);else if(H.job=='skak'){job(n,'skak',place('dive',0,1.2,{}),{dive:H.at==0});if(H.at==0){DIV=n;n.t=0;n.st='stand'}}}
  // visitors sleep at the hotel across town and come in by the high street
  const hotel={st:'Hotel Neretva',label:'Hotel Neretva',hid:'hotel',fam:[],pl:PL.exits[2]};for(let i=0;i<9;i++){const p=WORLD.add(makePerson(WORLD,'hotel/'+(i+1),i%3==2?'girl':'tourist','tourist',{job:'putn',home:'Hotel Neretva, room '+(11+i)}));p.type=i%3==2?'girl':'tourist';const A={...hotel,pl:place('home',i%2?96:-199,i%2?-189:38,{in:1,ed:1})};A.step=A.pl;const n=body(p,A)}
  ownThings();crowdMaterial()}
@@ -2989,6 +3195,7 @@ function breadStands(){
    B.box('iron',.41,1.052,0,.09,.006,.02,[.06,.06,.06]);
   });
   solidBox(x,z,h.yaw,.54,.24,y,y+1.05);
+  cafeShelf(h);
  }
 }
 function prepareCounters(){
@@ -3047,7 +3254,7 @@ function orderAt(c){
   const row=document.createElement('div');
   row.innerHTML=`<b lang="bs">${d.bs}</b><strong>${d.price} din</strong><small>${d.en} · +${Math.round(d.food*100)}%</small>`;
   $('foodChoices').append(row);
-  if(c.available?.(key)===false){row.append('Sold out');continue}
+  if(c.available?.(key)===false||key==='kafa'&&noCoffee(c)){row.append(key==='kafa'?'No coffee until the delivery':'Sold out');continue}
   const buy=pack=>{
    where();
    if(foodDistance(c)>4.5||!meals.order(YOU,c,key,pack))return;
@@ -3160,6 +3367,107 @@ function tableCompany(){
   }
  }
 }
+/* The town side of the ledger: whose coffee is this, who is at the door about the electricity, and what is standing on the counter.
+   ledger.js holds the rules. This file tells it what the bodies in the street really did, and shows what it says. */
+const ledger=makeLedger(WORLD);
+/* 1. In the plan: the meter reader's round, and the coffee people have where they always have it */
+// every address is read once in 21 working days, street by street
+let ROUND=null;
+function readingRound(doy){ROUND??=ADDR.filter(a=>a.fam.length).sort((a,b)=>a.st<b.st?-1:a.st>b.st?1:a.no-b.no);const n=Math.ceil(ROUND.length/21),w=slotOf(doy);return ROUND.slice(w*n,w*n+n)}
+function haveCoffee(n,p,doy,L,r){
+ if(L.length<2)return;const h=ledger.haunt(p);if(!h)return;const q=r(),u=r(),v=r();if(q>.84)return; // some days they just don't come
+ if(ramazan(doy)&&p.fam=='a'&&p.devout>.25&&h.min<1150)return;
+ const t=h.min+(u-.5)*16;let i=0;while(i<L.length-1&&L[i+1].t<=t)i++;const a=L[i];if(!['home','walk','cafe','bench','market','step','visit'].includes(a.k)||a.k=='home'&&i==0&&t<500)return;
+ const end=t+24+v*26,pl={spec:'cafe',q:u,haunt:h.shop,x:-40,z:-20};let j=i+1,back=a;while(j<L.length&&L[j].t<end)back=L[j++];if(L.slice(i+1,j).some(b=>!LEIS.has(b.k)&&b.k!='home'))return;
+ L.splice(i+1,j-i-1,{t,k:'cafe',pl},{t:end,k:back.k,pl:back.pl})}
+/* 2. What really happened. While you are here it is read off the bodies; for hours slept through or skipped it is read off their plans */
+const SUP={last:null,tried:null,walk:null};
+const isShut=doy=>weekday(doy)==0||!!bajramOf(doy);
+const slotOf=doy=>(Math.floor((doy-1)/7)*5+weekday(doy)-1)%21;
+function seatShops(){const C=SHOPS.filter(s=>s.e.type=='cafe');for(const p of PL.cafe)p.shopId=C.slice().sort((a,b)=>Math.hypot(a.h.x-p.x,a.h.z-p.z)-Math.hypot(b.h.x-p.x,b.h.z-p.z))[0]?.e.id;for(const s of C)s.e.seats=PL.cafe.filter(p=>p.shopId==s.e.id).length;
+ // when the reader last came to each door, before the day the story opens
+ readingRound(246);const n=Math.ceil(ROUND.length/21);ROUND.forEach((A,i)=>{const slot=i/n|0;for(let k=1;k<45;k++){const d=246-k,wd=weekday(d);if(wd==0||wd==6||slotOf(d)!=slot)continue;for(const e of[WORLD.get(A.hid),A.h.shop&&WORLD.get(A.h.shop.id)])if(e)e.readAgo=k;break}})}
+const legs=n=>{let km=0,a=n.home;for(const b of n.plan){const p=b.pl,c={x:p.x??a.x,z:p.z??a.z};km+=Math.hypot(c.x-a.x,c.z-a.z)*1.4/1000;if(b.k=='away')km+=1.2;if(b.k=='patrol')km+=.12;a=c}return km+.5};
+function coffeeFor(n,shopId,t){const p=ent(n),s=p.sv||(p.sv={});if(s.cup!==undefined&&t-s.cup>=0&&t-s.cup<45)return;const c=WORLD.get(shopId);if(!c||c.owner==p.id)return;const was=WORLD.now;WORLD.now=t;if(ledger.serve(c,p,dishes.kafa.price))s.cup=t;WORLD.now=was}
+function readDoor(A,t,near){const was=WORLD.now;WORLD.now=t;const inside=A.fam.some(i=>{const m=BYID[i];if(!m||ent(m).age<18)return false;if(near!==undefined)return m.here==m.home;const L=planOn(m,Math.floor(t/1440)),q=t%1440;let k=0;while(k<L.length-1&&L[k+1].t<=q)k++;return L[k].k=='home'}),e=WORLD.get(A.hid),R=ledger.read(e,inside),s=A.h.shop&&WORLD.get(A.h.shop.id);if(s)ledger.read(s,SHOPS.find(q=>q.e==A.h.shop)?.open);WORLD.now=was;
+ if(near){openDoor(A.door,inside?4:0);const k=near;say(full(ent(k)),R.paid?`Struja! ${R.bill} dinara. Hvala, prijatno.`:'Nema nikog. Ostavljam papirić.',R.paid?`Electricity! ${R.bill} dinars. Thank you, good day.`:'Nobody in. I’m leaving a slip.')}}
+// one stretch of time nobody saw, on one day
+const planOn=(n,doy)=>doy==S.doy&&n.plan||planFor(n,doy);
+function skipped(doy,from,to){if(to<=from)return;const E=[],busy={};
+ for(const n of NPC){const plan=planOn(n,doy);plan.forEach((a,i)=>{if((a.k=='cafe'||a.k=='meter')&&a.t<=to&&a.t>from)E.push([a.t+(a.k=='cafe'?6:0),n,a,plan[i+1]?.t??1440])})}
+ // in the order it happened: a full café serves nobody new
+ for(const[t,n,a,end]of E.sort((x,y)=>x[0]-y[0])){if(a.k=='meter'){const A=ADDR.find(q=>q.hid==a.hid);if(A)readDoor(A,doy*1440+a.t);continue}
+  const id=a.pl.haunt||PL.cafe[Math.min(PL.cafe.length-1,a.pl.q*PL.cafe.length|0)]?.shopId,c=WORLD.get(id);if(!c)continue;const B_=busy[id]=(busy[id]||[]).filter(e=>e>t);if(B_.length>=c.seats)continue;B_.push(end);coffeeFor(n,id,doy*1440+t)}}
+// a café with no tables lives off the bazaar: a boy goes round the open shops with a tray, mid-morning and mid-afternoon
+const TRAY=[602,872];
+function tray(doy,m,live){const c=ledger.cafes().find(c=>!c.seats);if(!c)return;for(const s of SHOPS){const n=s.who;if(!n||s.e.type=='cafe')continue;if(live?n.here?.k!='work':!planOn(n,doy).some((a,i,L)=>a.k=='work'&&a.t<=m&&(L[i+1]?.t??1440)>m))continue;coffeeFor(n,c.id,doy*1440+m)}}
+const stretch=(d,a,b)=>{if(a<385&&b>=385){skipped(d,a,385);opening(d);skipped(d,385,b)}else skipped(d,a,b);for(const m of TRAY)if(a<m&&b>=m)tray(d,m)};
+const opening=doy=>{const was=WORLD.now;WORLD.now=doy*1440+385;for(const c of ledger.cafes())ledger.morning(c,isShut(doy));WORLD.now=was};
+function closing(doy){const was=WORLD.now,dom=new Date(Date.UTC(1978,0,doy)).getUTCDate(),plans=doy==S.doy;WORLD.now=doy*1440+1439;ledger.dayEnds({doy,dom,shut:isShut(doy),km:p=>{const n=BYID[p.id];return n?legs(plans?n:{home:n.home,plan:planFor(n,doy)}):0}});WORLD.now=was}
+function stepSupplies(dt,t){
+ const now=S.doy*1440+S.min,L=SUP.last;if(L===null){const v=YOU.sv.sup;SUP.last=v!==undefined&&v<=now&&now-v<1440*3?v:now;if(YOU.sv.sup===undefined&&S.min>385){const d=S.doy;opening(d)}return}
+ supplyLook(t);
+ // your own soles
+ if(started&&!ME.car&&!ME.bike&&!ME.swim){const w=SUP.walk,d=w?Math.hypot(ME.x-w[0],ME.z-w[1]):0;if(d>.5||!w){if(d>.5&&d<12)ledger.walk(YOU,d/1000);if(d>.5)SUP.m=(SUP.m||0)+d;SUP.walk=[ME.x,ME.z]}}else SUP.walk=null;
+ let gap=now-L;if(gap<-180*1440)gap+=365*1440;if(gap<0){SUP.last=YOU.sv.sup=now;return}if(gap<.5)return;
+ const d0=Math.floor(L/1440),d1=S.doy,m0=L-d0*1440;
+ if(gap>40*1440){SUP.last=YOU.sv.sup=now;return} // the calendar was set, not lived through
+ if(gap>12||d1!=d0){ // slept, waited, or midnight
+  if(d1==d0){stretch(d1,m0,S.min-1)}
+  else{const N=(d1-d0+365)%365;for(let k=0;k<=N;k++){const d=(d0-1+k)%365+1,a=k?0:m0,b=k==N?S.min-1:1440;if(gap>12)stretch(d,a,b);else if(a<385&&b>=385)opening(d);if(k<N)closing(d)}}
+ }else{
+  if(m0<385&&S.min>=385)opening(d1);for(const m of TRAY)if(m0<m&&S.min>=m)tray(d1,m,1);
+  for(const n of NPC){const h=n.here;if(!h)continue;if(h.k=='cafe'&&n._cof!==n.act&&h.shopId){n._cof=n.act;coffeeFor(n,h.shopId,now)}
+   else if(n.act&&n.act.k=='meter'&&h.k=='step'&&n._red!==n.act){n._red=n.act;const A=ADDR.find(q=>q.hid==n.act.hid);if(A)readDoor(A,now,Math.hypot(n.x-ME.x,n.z-ME.z)<14?n:null)}}}
+ SUP.last=YOU.sv.sup=now;WORLD.dirty=1}
+/* 3. What you can see of it: a shelf by each café door, the sack on a delivery morning, the tray on the grill, and the extra cup */
+const CUPSHELF=[];
+function cafeShelf(h){const lx=-h.w*.27-.86,[x,z]=h.at(lx,1.30),y=gH(x,z);B.at(x,y,z,h.yaw,()=>{B.box('wood',0,.45,0,.50,.90,.34,[.62,.45,.32]);B.box('slab',0,.925,0,.58,.05,.42,[1,.98,.94]);B.box('wood',0,.30,.175,.40,.42,.02,[.8,.6,.44])});solidBox(x,z,h.yaw,.29,.21,y,y+.95);CUPSHELF.push({h,x,y:y+.95,z,yaw:h.yaw})}
+let GRILL=null;
+// ten kilos of green coffee: a sewn jute sack, full at the belly, pinched flat at the seam, with two ears
+function coffeeSack(){const G=new THREE.BoxGeometry(2,2,2,16,20,8),P=G.attributes.position,uv=G.attributes.uv;
+ for(let i=0;i<P.count;i++){let x=P.getX(i),y=P.getY(i),z=P.getZ(i);const v=(y+1)/2,fat=Math.pow(Math.max(0,1-Math.pow(Math.abs(v*1.16-.42)/.76,3.2)),.55),edge=Math.sqrt(Math.max(0,1-Math.pow(Math.abs(x),3.4)));
+  const lump=.012*Math.sin(x*5+y*4)+.009*Math.sin(y*11-x*7+z*3)+.006*Math.sin(x*17+y*13);uv.setXY(i,(x+1)/2,v);
+  P.setXYZ(i,x*(.185+.03*fat-(v>.9?0:.0))+(v>.93?Math.sign(x)*Math.pow(Math.abs(x),6)*.03:0),v*.50-(v>.9?.018*Math.cos(x*2.4):0),z*(.012+.125*fat*(.25+.75*edge))+lump*(z>0?1:-.6)*fat+.02*v)}
+ G.computeVertexNormals();
+ const c=document.createElement('canvas');c.width=256;c.height=384;const g=c.getContext('2d');g.fillStyle='#8d7146';g.fillRect(0,0,256,384);for(let y=0;y<384;y+=3)for(let x=0;x<256;x+=3){const k=((x+y)/3%2?26:-14)+(h2(x,y)-.5)*34;g.fillStyle=`rgb(${141+k},${113+k*.9},${70+k*.7})`;g.fillRect(x,y,2.4,2.4)}
+ g.fillStyle='rgba(38,30,24,.72)';g.textAlign='center';g.font='bold 40px Georgia';g.fillText('BRASIL',128,190);g.font='bold 24px Georgia';g.fillText('SIROVA KAFA',128,226);g.fillText('10 kg',128,258);g.strokeStyle='rgba(235,220,180,.8)';g.lineWidth=3;g.setLineDash([9,6]);g.beginPath();g.moveTo(4,26);g.lineTo(252,26);g.stroke();
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return{sackG:G,jute:new THREE.MeshStandardMaterial({map:t,bumpMap:t,bumpScale:1.2,roughness:.97,color:0xb9bdc6})}}
+function supplyMeshes(){seatShops();
+ const std=(c,r,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m}),china=std(0xf1ece0,.22),cop=std(0xb5673a,.34,.85),brew=std(0x1c0e07,.12),dry=std(0x3a2417,.8),meat=std(0x3d1d12,.62);
+ const lathe=(pts,m,n=20)=>new THREE.Mesh(new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(...p)),n),m);
+ const soft=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),q=g.createRadialGradient(32,32,2,32,32,31);q.addColorStop(0,'rgba(255,255,255,.55)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
+ const{sackG,jute}=coffeeSack();
+ for(const s of CUPSHELF){s.shop=SHOPS.find(q=>q.h==s.h);const g=new THREE.Group();g.position.set(s.x,s.y,s.z);g.rotation.y=s.yaw;
+  const cup=new THREE.Group();cup.add(lathe([[0,.004],[.052,.006],[.062,.014],[.058,.017],[.03,.011],[0,.011]],china),lathe([[0,.013],[.017,.014],[.020,.024],[.031,.046],[.034,.062],[.0315,.062],[.028,.046],[.016,.026],[0,.024]],china));
+  const c=new THREE.Mesh(new THREE.CircleGeometry(.0305,20),brew);c.rotation.x=-PI/2;c.position.y=.055;cup.add(c);
+  const pot=lathe([[0,.002],[.040,.004],[.043,.012],[.036,.045],[.025,.066],[.029,.078],[.026,.078],[.022,.066],[0,.06]],cop);pot.position.set(-.13,0,-.03);const arm=new THREE.Mesh(new THREE.CylinderGeometry(.004,.0055,.15,7),cop);arm.position.set(-.205,.085,-.03);arm.rotation.z=1.15;cup.add(pot,arm);cup.position.set(.05,0,.05);
+  const st=[0,1,2].map(()=>{const p=new THREE.Sprite(new THREE.SpriteMaterial({map:soft,transparent:true,depthWrite:false,opacity:0}));cup.add(p);return p});
+  const sack=new THREE.Mesh(sackG,jute);const[X,Z]=s.h.at(-s.h.w*.27-.86,1.80);sack.position.set(0,gH(X,Z)-s.y,.50);sack.rotation.set(-.10,.35,.03);
+  for(const m of[...cup.children,sack])if(m.isMesh)m.castShadow=m.receiveShadow=true;cup.visible=sack.visible=false;g.add(cup,sack);scene.add(g);Object.assign(s,{cup,brew:c,mats:[brew,dry],steam:st,sack})}
+ const g=new THREE.InstancedMesh(new THREE.CapsuleGeometry(.015,.065,3,8),meat,18),o=new THREE.Object3D();o.rotation.x=PI/2;for(let i=0;i<18;i++){const a=2.6,x=-.5+(i%9)*.12,z=-.115+Math.floor(i/9)*.22;o.position.set(-39.6+x*Math.cos(a)+z*Math.sin(a),gH(-39.6,12.4)+.93,12.4-x*Math.sin(a)+z*Math.cos(a));o.rotation.set(PI/2,0,-a,'XYZ');o.updateMatrix();g.setMatrixAt(i,o.matrix)}g.frustumCulled=false;g.castShadow=true;g.count=0;scene.add(g);GRILL=g;
+ SUP.cook=NPC.find(n=>ent(n).job=='cevap')}
+const atWork=s=>s.shop&&s.shop.who&&s.shop.who.here&&s.shop.who.here.k=='work';
+function supplyLook(t){if(!GRILL)return;if((SUP.lk=(SUP.lk??0)-1)>0){for(const s of CUPSHELF)if(s.cup.visible)steam(s,t);return}SUP.lk=20;
+ WORLD.now=S.doy*1440+S.min;const stall=counters.find(c=>c.shop=='counter/grill');GRILL.count=SUP.cook&&SUP.cook.here==PL.cook?(stall?.available?.('cevap')===false?0:18):0;
+ for(const s of CUPSHELF){const e=s.shop?.e,q=e&&atWork(s)&&ledger.cup(e);s.q=q||null;s.cup.visible=!!q;if(q)s.brew.material=s.mats[q.cold?1:0];s.hot=q?clamp(1-(S.min-q.since)/45):0;
+  // the van leaves the sack by the door; it goes in when the keeper comes
+  s.sack.visible=!!e&&!atWork(s)&&S.min>330&&S.min<640&&(e.sv?.order&&e.sv.order<=S.doy||e.sv?.in==S.doy)&&!isShut(S.doy);steam(s,t)}}
+function steam(s,t){s.steam.forEach((p,i)=>{const k=(t*.22+i/3)%1;p.position.set(Math.sin(t*1.3+i*2.1+k*3)*.014*k*2,.075+k*.15,0);p.scale.set(.022+k*.05,.06+k*.10,1);p.material.color.setScalar(mix(.75,.10,nightF));p.material.opacity=s.hot*.075*Math.sin(k*PI)})}
+/* 4. What you can ask and do about it */
+const shelfHere=()=>CUPSHELF.find(s=>s.q&&Math.hypot(s.x-ME.x,s.z-ME.z)<2.1&&Math.abs(s.y-.95-ME.y)<1.6);
+const noCoffee=c=>c.bread&&!ledger.hasCoffee(WORLD.get(c.shop));
+function askAbout(s){const n=s.shop.who,A=(WORLD.now=S.doy*1440+S.min,ledger.askCup(s.shop.e)),q=s.q;if(!A)return;n.talk=5;if(q.late>0&&q.who!='you'){n.talk=0;lookAt(n,-26,30,-6,1.7);setTimeout(()=>{n.talk=3;say(full(ent(n)),...A)},1500)}else say(full(ent(n)),...A)}
+function drinkMine(s){WORLD.now=S.doy*1440+S.min;const e=s.shop.e,n=s.shop.who;if(!ledger.serve(e,YOU,0))return;YOU.sv.food=Math.min(1,YOU.sv.food+dishes.kafa.food);WORLD.bond(ent(n),YOU,.04);ent(n).touched=1;s.q=null;s.cup.visible=false;n.talk=4;joy(n,3);say(full(ent(n)),'Prijatno. Danas ne plaćaš.','Enjoy it. Today you don’t pay.');saveWorld()}
+const cobblerNear=()=>{const c=ledger.cobbler(),s=c&&SHOPS.find(q=>q.e==c);return s&&s.who&&s.who.here?.k=='work'&&Math.hypot(s.who.x-ME.x,s.who.z-ME.z)<3.6?s:null};
+function supplyActs(){const s=shelfHere(),A=[];if(s)A.push(s.q.who=='you'?['Drink your coffee',()=>drinkMine(s)]:['Who is the coffee for?',()=>askAbout(s)]);
+ const c=cobblerNear(),w=c&&ledger.shoes(YOU);if(w&&w.wear>.6&&!w.mend)A.push([`New soles, ${COST.djon} din`,()=>{WORLD.now=S.doy*1440+S.min;const k=c.who;k.talk=5;if(YOU.purse<COST.djon){say(full(ent(k)),`Fali ti ${COST.djon-YOU.purse} dinara.`,`You’re ${COST.djon-YOU.purse} dinars short.`);return}ledger.mend(YOU,true);WORLD.bond(ent(k),YOU,.04);coin();say(full(ent(k)),'Daj ih ovamo. Ovo je više rupa nego đon.','Hand them over. This is more hole than sole.');saveWorld()}]);return A}
+// what is on their mind, once a day each and only if it is so
+function countAsk(n,who){const p=ent(n);if(p.job=='putn'||p.age<15||indF>.5||n.mode=='cong'||p.sv?.moan===S.doy||!p.met||Math.random()>.45)return false;const L=ledger.grumble(p);if(!L)return false;(p.sv??={}).moan=S.doy;say(who,...L);return true}
+WORLD.on.ate=(WORLD.on.ate||[]).concat(e=>{if(e.who!='you'||e.data.dish!=dishes.kafa.bs)return;const c=WORLD.get(e.place);if(c)ledger.serve(c,YOU,0)});
+function shoeNote(){const s=ledger.shoes(YOU);return s.wear>.6?`<p class="ln">${s.wear>=1?'<em>Your shoes are worn through.</em>':'Your shoes are wearing thin.'} The leather shop puts on new soles for ${COST.djon} dinars.</p>`:''}
+let BACK=0;function lookBehind(){const L=ledger.behind(WORLD.get(HOMEA.a.hid)),q=L[BACK++%L.length];cap(q[0]+'. '+q[1]+(q[2]?` It came from the ${homeName(q[2])}, ${q[3]} pair${q[3]==1?'':'s'} of hands from the first.`:''),9)}
+const homeName=id=>{const h=WORLD.get(id),p=ledger.people(id)[0];return(p&&p.sur?p.sur+' household, ':'')+(h?.label||'')};
 // Bridge between the town clock, bodies, wallets, and the decision engine.
 let street,savedStreet;
 function streetLifeSim(){
@@ -3722,6 +4030,19 @@ function initAtlas(){
  const playerTrust=p=>p===YOU?'':row('Introduced',p.met?'Yes':'No')+
    row('Recognises your face',p.met||p.faces?.[YOU.id]?'Yes':'No')+
    row('Attitude',WORLD.waryOf(p,YOU)?'Wary':(p.bonds?.you||0)<-.05?'Distrustful':(p.bonds?.you||0)>.1?'Friendly':'Neutral');
+ const doyText=d=>dateOf(d>365?d-365:d<1?d+365:d);
+ const hands=q=>q[2]?(q[3]!==undefined?'Bread starter, from '+link(q[2],homeName(q[2]))+', '+q[3]+' pair'+(q[3]===1?'':'s')+' of hands from the first jar.':text(q[1])+' '+link(q[2])):text(q[1]);
+ const looked=(title,L)=>section(title,items(L,q=>`<p class="found"><small class="muted">${text(q[0])}</small><br>${hands(q)}</p>`));
+ const bookOf=e=>detailList('Money out',e.sv?.book||[],b=>entry(text(b[2])+`<small class="muted">${text(b[1])} · ${doyText(Math.floor(b[0]/1440))}</small>`,b[3]?money(b[3]):'—'));
+ const meter=e=>{const P=ledger.power(e),l=ledger.lastRead(e),v=e.sv||{};return section('Electricity',
+  row('Meter no. '+P.no,Math.round(ledger.meter(e)).toLocaleString('en-GB')+' kWh')+row('Connected',P.wired)+
+  row('Last read',doyText(l.day))+(v.bill?row('Last bill',money(v.bill)+' for '+v.used+' kWh'):'')+row('Since then',money(ledger.due(e)))+
+  (v.owed?row('Unpaid slip',money(v.owed)):'')+(v.cut?row('Supply','Cut off'):'')+
+  (P.has.length?`<p class="found"><small class="muted">Plugged in</small><br>${text(capWord(P.has.map(k=>APPL[k][0]).join(', ')))}</p>`:''))};
+ const feet=p=>{const s=ledger.shoes(p),yr=Math.floor(s.year);return section('On their feet',row(capWord(s.en),text(s.bs)+', size '+s.size)+
+  row(s.madeBy?'Made by':'Made',s.madeBy?link(WORLD.get(s.madeBy).owner):text(s.maker))+row('Got them',s.got!=null?doyText(s.got):String(yr))+
+  row('Walked on these soles',Math.round(s.km)+' km')+row('Wear',s.wear>=1?'Worn through':pct(s.wear))+(s.mends?row('Resoled',s.mends===1?'Once':s.mends===2?'Twice':s.mends+' times'):'')+
+  (s.mend?row('At the cobbler until',doyText(s.mend)):'')+`<p class="quote">${text(s.side)}</p>`)};
  function person(p){
   const n=BYID[p.id],you=p===YOU,home=you?HOMEA.a?.hid:p.hid;
   const lastMeal=p.sv?.lastMeal;
@@ -3753,7 +4074,8 @@ function initAtlas(){
   const job=you&&p.sv.job;
   return columns(section('Profile',bio)+section('Meals',dining)+section('Goals',goals)+(job?section('Current job',row('From',link(job.by))+row('To',link(job.to))+row('Pay',money(job.pay))):'')+schedule,
    section('In their words',story)+section('Household',kin))+
-   columns(section('Temperament',traits)+section('Personal belongings',text((p.has||[]).join(', ')))+
+   columns(section('Temperament',traits)+section('Personal belongings',text((p.has||[]).join(', ')))+(p.job==='putn'||p.job===undefined&&p!==YOU?'':feet(p))+
+    ((h=>h?section('Their café',row('Goes to',link(h.shop))+row('Usually around',fmt(h.min))):'')(ledger.haunt(p)))+
     detailList('Bonds',bonds,([id,v])=>entry(link(id),v.toFixed(2))),
     objects('Businesses',recordsOf('shop',e=>e.owner===p.id))+
     objects('Owns',recordsOf('thing',e=>e.owner===p.id))+
@@ -3772,19 +4094,27 @@ function initAtlas(){
    (borrowed?row('On loan to',link(e.lent.to))+row('Due',time(e.lent.till)):'')+
    (e.taken?row('Taken by',link(e.taken.by))+row('Taken at',time(e.taken.t))+row('Known theft',e.taken.known?'Yes':'No'):'')
   ),section('Details',row('Bosnian',text(PRICE[e.type]?.[1]||e.type))+row('Value',money(e.price))+
-   (e.why?row('Context',text(e.why)):'')+(e.home?row('Usual spot',text(nearStreet(...e.home).s[0])):'')));
+   (e.why?row('Context',text(e.why)):'')+(e.home?row('Usual spot',text(nearStreet(...e.home).s[0])):''))+looked('If you looked closer',ledger.under(e)));
  }
  function nearby(at,exclude){
   return [...records.values()].filter(r=>r.at&&r.id!==exclude&&r.kind!=='event'&&r.kind!=='body')
    .map(r=>({r,d:dist(r.at,at)})).sort((a,b)=>a.d-b.d);
  }
+ const storeRoom=e=>{if(e.type!=='cafe')return'';const s=ledger.store(e),kg=g=>(g/1000).toFixed(1)+' kg';
+  return section('Store room',row('Green coffee, in the sack',kg(s.green))+row('Roasted, in the tin',kg(s.tin)+' · '+Math.floor(s.tin/CUP)+' cups')+
+   row('Cups today',s.cups||0)+(s.yest!==undefined?row('Cups yesterday',s.yest):'')+(s.roast?row('Last roasted',doyText(s.roast)):'')+row('Last sack',doyText(s.got))+
+   row('Next sack',s.order?'Ordered for '+doyText(s.order):'Not needed yet')+row('Comes from',link('razvitak')))};
+ const regularsOf=e=>{if(e.type!=='cafe')return'';const c=ledger.cup(e),L=Object.entries(ledger.regulars(e)).filter(([,g])=>g.n>2).sort((a,b)=>b[1].warm-a[1].warm);
+  return (c?section('On the counter',`<p class="quote">One cup of coffee, ${c.cold?'cold':'poured'}. ${c.late>0?'Usually here by now: ':'Waiting for '}${link(c.who)}.</p>`):'')+
+   detailList('Regulars',L,([id,g])=>entry(link(id)+`<small class="muted">around ${fmt(g.avg)}</small>`,g.warm>=.5?'Friend':g.warm>.3?'Warming to them':'Knows the order'))};
+ const benchOf=e=>{const L=e.type==='leather'?ledger.bench(e):[];return detailList('Shoes on the bench',L,b=>entry(link(b.p)+`<small class="muted">${text(SHOES[b.k][1])}</small>`,'Ready '+doyText(b.till)))};
  function places(r){
   const {e,id,kind}=r;
   if(kind==='home'){
    const shops=groups.shop.filter(s=>s.home===id);
    return columns(section('Address',row('Street',link('street/'+e.street,e.street))+row('Number',e.no)+
     (id===HOMEA.a?.hid?row('Your room','Rented here'):'')+
-    items(shops,s=>row('Business',link(s.id)))),people('Residents',recordsOf('person',p=>p.hid===id||(p===YOU&&HOMEA.a?.hid===id))));
+    items(shops,s=>row('Business',link(s.id)))),people('Residents',recordsOf('person',p=>p.hid===id||(p===YOU&&HOMEA.a?.hid===id))))+(ledger.people(id).length?columns(meter(e)+section('In the kitchen',row('Coffee in the tin',Math.round(ledger.tin(e))+' g')+(e.sv?.owes?row('Owes a cup of coffee to',link(e.sv.owes.by)):'')),bookOf(e))+looked('Where nobody looks',ledger.behind(e)):'');
   }
   if(kind==='shop'){
 
@@ -3793,7 +4123,7 @@ function initAtlas(){
    const stock=recordsOf('thing',t=>t.shop===id&&!t.held&&!t.taken&&t.owner===e.owner);
    return columns(section('Business',row('Proprietor',link(e.owner))+row('Address',r.home?link(r.home):link('street/'+r.sub,r.sub))+
     row('Doors',r.open?'Open':'Closed')+(r.helper?row('Helper',link(r.helper)):'')+
-    row('Goods on display',stock.length))+food,objects('Stock',stock));
+    row('Goods on display',stock.length))+food+storeRoom(e)+meter(e),regularsOf(e)+benchOf(e)+bookOf(e)+objects('Stock',stock));
   }
   if(e.line){
    const homes=recordsOf('home',h=>h.street===e.name);
@@ -3841,7 +4171,7 @@ function initAtlas(){
     section('Available now',items(sellers,s=>entry(link(s.id,s.name+' · '+s.sub),Math.round(dist(here(),s.at))+' m'))||'<p>No counter is serving this right now.</p>'));
   }
   else if(kind==='event')info=eventPage(e);
-  else if(kind==='body')info=objects('Public property',recordsOf('thing',q=>q.owner===id));
+  else if(kind==='body')info=(id==='struja'?section('Meters',row('Households connected',groups.home.filter(h=>ledger.people(h.id).length).length)+row('Unpaid slips',groups.home.filter(h=>h.e.sv?.slip).length)+row('Tariff',String(TARIFF).replace('.',',')+' din per kWh'))+people('Reads the meters',recordsOf('person',p=>p.job==='ink')):'')+objects('Public property',recordsOf('thing',q=>q.owner===id));
   else info=places(r);
   const street=at?nearStreet(at[0],at[2]).s[0]:null;
   const hero=`<div class="hero"><div><p class="kicker">${single[kind]}</p><h1>${text(name)}</h1>
@@ -3937,6 +4267,7 @@ function initAtlas(){
   filter.innerHTML='<option value="">All records</option>'+items(Object.keys(kinds),k=>
    `<option value="${k}">${kinds[k]} (${groups[k].length})</option>`);
   search.value='';query();
+  net?.destroy();
   net=atlasNetwork({records,groups,home:HOMEA.a.hid,now,w:WORLD,nearby,attr,text,single});
   dialog.showModal();show(YOU.id,false,true);
  }
@@ -3961,6 +4292,7 @@ function initAtlas(){
   if(b.hasAttribute('data-more')){limit+=70;renderList()}
  });
  dialog.onclose=()=>{
+  if(dialog.open)return; // reopened before this event arrived
   content.replaceChildren();list.replaceChildren();
   net.destroy();net=records=groups=results=history=null;
   $('menuB').focus({preventScroll:true});
@@ -3975,7 +4307,7 @@ const onBridge=()=>Math.abs(ME.x)<19.2&&Math.abs(ME.z)<2.3&&ME.y>deckY(ME.x)-.6;
 function jump(){if(ME.bike){bell();return}if(ME.car||ME.dead)return;if(JP.st){press();return}if(onBridge()&&Math.abs(ME.z)>.9&&Math.abs(ME.x)<10&&!ME.air){climbOut();return}if(ME.swim){ME.vy=3.2;return}if(ME.air)return;ME.vy=5.1;ME.air=1;if(onBridge()&&Math.abs(ME.z)>.75&&Math.abs(ME.x)<13){const s=Math.sign(ME.z);ME.vy=5.7;ME.vz=s*3.0;ME.vx*=.4;ME.dive=s;$('hint').innerHTML=$('hint')._w=''}}
 function walk(dt){
  const k=inp.k,ix=clamp(inp.x+(k.KeyD||k.ArrowRight?1:0)-(k.KeyA||k.ArrowLeft?1:0),-1,1),iy=clamp(inp.y+(k.KeyW||k.ArrowUp?1:0)-(k.KeyS||k.ArrowDown?1:0),-1,1),m=Math.min(1,Math.hypot(ix,iy)),run=inp.run||k.ShiftLeft||k.ShiftRight;
- const grip=ME.trap?.22:1-.62*ME.cold,weak=YOU.sv.food<.1,sp=(ME.swim?1.9*grip:run&&!weak?5.6:weak?1.9:2.5)*m,a=Math.atan2(ix,iy),fx=Math.sin(ME.yaw-a),fz=-Math.cos(ME.yaw-a)*-1;const tx=m?Math.sin(ME.yaw-a)*sp:0,tz=m?Math.cos(ME.yaw-a)*sp:0,ac=ME.air?1.2:ME.swim?3:11;
+ const grip=ME.trap?.22:1-.62*ME.cold,weak=YOU.sv.food<.1||ledger.shoes(YOU).wear>=1.15&&!ME.bike&&!run,sp=(ME.swim?1.9*grip:run&&!weak?5.6:weak?1.9:2.5)*m,a=Math.atan2(ix,iy),fx=Math.sin(ME.yaw-a),fz=-Math.cos(ME.yaw-a)*-1;const tx=m?Math.sin(ME.yaw-a)*sp:0,tz=m?Math.cos(ME.yaw-a)*sp:0,ac=ME.air?1.2:ME.swim?3:11;
  if(!ME.dive){ME.vx+=(tx-ME.vx)*Math.min(1,dt*ac);ME.vz+=(tz-ME.vz)*Math.min(1,dt*ac)}
  const br=onBridge();
  const go=(nx,nz)=>{const f=floorAt(nx,nz,ME.y),d=Math.hypot(nx-ME.x,nz-ME.z);if(!ME.air&&f-ME.y>Math.max(ME.y<2.5?.22:.10,d*(ME.y<2.5?3.5:1.5))&&!(ME.swim&&f<.6))return false;if(ME.air&&f>ME.y+.5)return false;ME.x=nx;ME.z=nz;return true};
@@ -4074,6 +4406,7 @@ function talk(){const n=closest();if(!n||n.task&&n.task.chase)return;where();spe
    :['Opet ti? Ništa mi ne diraj.','You again? Keep your hands off my things.']));
   return;
  }
+ if(countAsk(n,who))return;
  const shared=p.sv?.shared;
  if(shared&&!shared.repaid&&!shared.thanked&&WORLD.now>shared.at+10){
   shared.thanked=true;
@@ -4102,7 +4435,7 @@ const plain=t=>(PRICE[t.type]||['','','thing'])[2];
 function lifeNote(){const y=YOU.sv,L=pocket(),st=stolen(),W=RIDE.filter(b=>b.t.owner=='you'),j=y.job,a=HOMEA.a,f=y.food,sd=WORLD.standing('you'),R=y.rent-S.doy;const by=j&&WORLD.get(j.by),to=j&&WORLD.get(j.to);
  return `<p class="ln">You rent a room at <b>${esc(a.label)}</b> from ${esc(full(landlady()))}. ${y.late?`<em>The rent is late: ${RENT} dinars.</em>`:`Rent, ${RENT} dinars, is due in ${R} day${R==1?'':'s'}.`}</p><p class="ln"><b>${YOU.purse} dinars.</b> ${f>.6?'You’ve eaten well.':f>.3?'You could eat.':f>.1?'<em>You’re hungry.</em>':'<em>You’re faint with hunger.</em>'} ${sd.word}.${YOU.feats.jumps?` Jumps: ${YOU.feats.jumps}.`:''}</p>${j?`<p class="ln">${j.k=='carry'?`Parcel for <b>${esc(full(to))}</b>, ${esc(j.label)}, from ${esc(full(by))}. ${j.pay} dinars on delivery.`:`Tell <b>${esc(full(to))}</b> the food is ready at ${esc(by.home)}.`}</p>`:''}${L.length||W.length?`<p class="ln">Yours: ${esc([...W.map(()=>'a bicycle'),...L.filter(t=>t.owner=='you').map(plain)].join(', ')||'nothing yet')}.${st.length?` <em>Not yours: ${esc(st.map(t=>`${plain(t)} (${full(own(t))})`).join(', '))}.</em>`:''}</p>`:st.length?`<p class="ln"><em>Not yours: ${esc(st.map(t=>`${plain(t)} (${full(own(t))})`).join(', '))}.</em></p>`:''}${LAW.wanted?'<p class="ln"><em>The militia are looking for you.</em></p>':''}`}
 function peopleNote(){const K=(YOU.sv.known||[]).map(i=>WORLD.get(i)).filter(Boolean).slice(0,12);if(!K.length)return'<h2>People you’ve met</h2><p class="ln">No one yet. Say good day to somebody.</p>';return'<h2>People you’ve met</h2>'+K.map(p=>{const b=WORLD.bond(p,YOU),kin=p.kin.map(i=>WORLD.get(i)).filter(Boolean),w=p.wheels&&WORLD.get(p.wheels);return`<p class="ln"><b>${esc(full(p))}</b>, ${p.age}, ${LORE.job[p.job][0]}. ${esc(p.home||'')}${kin.length?`, with ${esc(kin.map(q=>q.name).join(', '))}`:''}. Owns ${esc([...p.has,...(w&&w.owner==p.id?[w.type=='auto'?'a car':'a bicycle']:[])].join(', '))}. <i>${b<-.3?'Won’t forgive you soon.':WORLD.waryOf(p,YOU)||b<-.05?'Wary of you.':b<.15?'Knows your face.':b<.45?'Likes you.':'Your friend.'}</i></p>`}).join('')}
-function clockUI(){const el=$('cp');const q=prayers(S.doy),bj=bajramOf(S.doy);el.innerHTML=`<h2>${DAYN[weekday(S.doy)]}, ${dateOf(S.doy)} 1978</h2>${bj||ramazan(S.doy)?`<p>${bj||'Ramazan'}</p>`:''}<div class="purse">${lifeNote()}${foodNote()}</div><div class="chips" id="cp1"></div><ul>${q.map(e=>`<li class="${S.min>e.pr+15?'past':''}"><span>${e.name}</span><b>${fmt(e.ez||e.pr)}</b></li>`).join('')}</ul><div class="chips" id="cp2"></div>`;
+function clockUI(){const el=$('cp');const q=prayers(S.doy),bj=bajramOf(S.doy);el.innerHTML=`<h2>${DAYN[weekday(S.doy)]}, ${dateOf(S.doy)} 1978</h2>${bj||ramazan(S.doy)?`<p>${bj||'Ramazan'}</p>`:''}<div class="purse">${lifeNote()}${shoeNote()}${foodNote()}</div><div class="chips" id="cp1"></div><ul>${q.map(e=>`<li class="${S.min>e.pr+15?'past':''}"><span>${e.name}</span><b>${fmt(e.ez||e.pr)}</b></li>`).join('')}</ul><div class="chips" id="cp2"></div>`;
  if($('eatPacked'))$('eatPacked').onclick=()=>{eatPacked();clockUI()};
  SPD.forEach(([v,l])=>{const b=document.createElement('button');b.textContent=l;b.setAttribute('aria-pressed',S.speed==v);b.onclick=()=>{setSpeed(v);clockUI();sync()};$('cp1').appendChild(b)});
  const go=(l,f)=>{const b=document.createElement('button');b.textContent=l;b.onclick=()=>{f();$('cp').classList.remove('on')};$('cp2').appendChild(b)};const nz=nextEz();{const d=document.createElement('div');d.className='ppl';d.innerHTML=peopleNote();$('cp').appendChild(d)}
@@ -4165,11 +4498,12 @@ function waitPrayer(){for(let d=0;d<2;d++){const q=(S.doy-1+d)%365+1;for(const e
 function acts(){if(ME.dead)return[];if(LAW.face){const F=LAW.face,A=[[F.law?'Hand it all over':'Give it back',giveNow]];if(F.t&&YOU.purse>=F.t.price&&F.t.type!='auto'&&F.t.owner!='you')A.push([`Pay ${F.t.price} din`,payNow]);return A}
  if(ME.car)return Math.abs(ME.car.v)<2.5?[['Get out',leaveCar]]:[];if(ME.bike)return ME.bike.v<2.4?[['Get off',()=>getOff()]]:[];if(ME.swim||ME.air)return[];
  const O=LAW.opt;if(O){if(simT>O.t||Math.hypot(O.n.x-ME.x,O.n.z-ME.z)>4.2||O.n.task&&O.n.task.chase){LAW.opt=null}else return O.A.map(([l,f])=>[l,()=>{LAW.opt=null;f()}])}
- if(inRoom(ME.x,ME.z,ME.y)){const b=ROOM.bed;return Math.hypot(b[0]-ME.x,b[1]-ME.z)<1.9?[['Sleep until morning',sleep]]:[]}
+ if(inRoom(ME.x,ME.z,ME.y)){const b=ROOM.bed;return[...(Math.hypot(b[0]-ME.x,b[1]-ME.z)<1.9?[['Sleep until morning',sleep]]:[]),['Look behind the cupboard',lookBehind]]}
  if(onBridge()&&Math.abs(ME.z)>.9&&Math.abs(ME.x)<10)return[['Climb over the railing',climbOut]];
  const A=[],n=closest(),j=YOU.sv.job;if(n&&j&&j.to==n.id)A.push([j.k=='carry'?'Hand over the parcel':'Pass on the message',()=>handOver(n)]);
  const counter=indF<.5?counterHere():null;
  if(counter)A.push(['Buy food · '+(counter.bread&&!counter.open?'Bread stand':counter.name),()=>orderAt(counter)]);
+ A.push(...supplyActs());
  const th=indF<.5?thingAhead():null;if(th){const P=PRICE[th.type],k=BYID[th.owner];return[...A,[`${P[1]}, ${th.price} din · Buy`,()=>buyThing(th)],['Take it',()=>{takeThing(th,{see:9,loud:3});hideThing(th);cap(th.taken&&th.taken.known?'':'In your pocket. Nobody said anything.',3)}]]}
  const b=RIDE.map(b=>[Math.hypot(b.x-ME.x,b.z-ME.z),b]).sort((a,b)=>a[0]-b[0])[0],c=nearCar(),d=indF<.5?doorNear():null;
  if(n&&!(b&&b[0]<1.1))A.push([`Talk to ${ent(n).met?ent(n).name:'them'}`,talk]);
@@ -4202,14 +4536,14 @@ function loop(now){if(!loop.stop)requestAnimationFrame(loop);const raw=(now-last
 const BAR=(p,t)=>{document.querySelector('#bar i').style.width=p*100+'%';$('go').textContent=t;return new Promise(r=>setTimeout(r,16))};
 async function boot(saved){
  try{const dir=coarse?'lo':'hi';makeNoise();makeSurf('copper',256);let dn=0;await BAR(.04,'Cutting the stone…');await Promise.all([loadBodies('ppl/',coarse).then(t=>peopleT=t),...SCAN.concat('linen').map(n=>scanSurf(n,dir).then(()=>BAR(.04+.36*++dn/13,'Cutting the stone…')))]);if(!TEX.linen)TEX.linen=TEX.copper;TEX.cloth=TEX.linen
-  makeMats();await BAR(.42,'Raising the bridge…');landmarks();await BAR(.52,'Building the bazaar…');placeHouses();buildTerrain();await BAR(.66,'Setting out the copper…');streetLife();breadStands();buildCars();plant();await BAR(.76,'Planting the figs…');beyond();B.flush();people();linkWorld();prepareCounters();airLife();buildWater();makeMap();await BAR(.88,'Waiting for the light…');
+  makeMats();await BAR(.42,'Raising the bridge…');landmarks();await BAR(.52,'Building the bazaar…');placeHouses();buildTerrain();await BAR(.66,'Setting out the copper…');streetLife();breadStands();buildCars();plant();await BAR(.76,'Planting the figs…');beyond();B.flush();people();linkWorld();prepareCounters();supplyMeshes();airLife();buildWater();makeMap();await BAR(.88,'Waiting for the light…');
   if(saved&&saved.S){Object.assign(S,saved.S);Object.assign(ME,saved.P);if(saved.q)Q=QUAL[qName=saved.q]}  else S.min=prayers(S.doy).find(e=>e.k=='bajram').pr-13;
   street=streetLifeSim();sizeAll();ui();sky(0,0,true);tick(.016);
   await BAR(.94,'Opening the shutters…');draw({y:0});draw({y:0});$('intro').classList.remove('dark');document.querySelector('#bar').remove();$('go').disabled=false;$('go').textContent='Walk in';
   $('go').onclick=()=>{started=true;document.body.classList.remove('pre');$('intro').style.opacity=0;setTimeout(()=>$('intro').remove(),600);audio();if(!saved?.P){goTo('West gate');setTimeout(()=>{const b=prayers(S.doy).find(e=>e.k=='bajram');if(b)cap(`${bajramOf(S.doy)} morning. The namaz begins at ${fmt(b.pr)}. Follow the tekbiri over the bridge.`,12);setTimeout(()=>cap(`You rent a room at ${HOMEA.a.label}, the blue dot on the map. Tap the clock to see your life here.`,10),14000)},1600)}};
   if(saved?.P&&saved.on)$('go').onclick();
   window.claude?.hot?.snapshot?.(()=>({S:{...S},P:{x:ME.x,y:ME.y,z:ME.z,yaw:ME.yaw,pitch:ME.pitch},q:qName,on:started}));
-  window.__m={street,pursuit,WORLD,YOU,BYID,ent,JP,climbOut,leap,press,stepBack,where,talk,closest,thingAhead,buyThing,saveWorld,lookAt,joy,sendTo,ST,SV,CARS,prayers,jumpTo,enterCar,leaveCar,MQ,mqW,LAW,RIDE,getOn,getOff,acts,doActN,knock,options,speakTo,askWork,handOver,takeThing,stolen,sleep,landlady,full,lifeNote,peopleNote,get ROOM(){return ROOM},HOMEA,inRoom,inp,own,mineNow,officers,pursue,passTime,ADDR,PL,SHOPS,planFor,placeAll,townClock,setOut,PRAYS,indoor:()=>indF,riverStep,drive,VOX,ME,walkT:walk,jump,people:stepPeople,near:nearStreet,S,P:ME,W,U,FG,cam,scene,renderer,tick,draw,loop,sky,compMat,finMat,fogMat,FILM,NPC,HOUSES,gH,GO,goTo,setQ,pace,PACE,get px(){return[VW,VH,dyn,load,qName]},start(){started=true;$('intro')?.remove();document.body.classList.remove('pre')},DIV,THREE,B,floorAt,LAMPS,sizeAll,get fr(){return fr},get tri(){return renderer.info.render}};
+  window.__m={ledger,SUP,CUPSHELF,stepSupplies,readingRound,askAbout,street,pursuit,WORLD,YOU,BYID,ent,JP,climbOut,leap,press,stepBack,where,talk,closest,thingAhead,buyThing,saveWorld,lookAt,joy,sendTo,ST,SV,CARS,prayers,jumpTo,enterCar,leaveCar,MQ,mqW,LAW,RIDE,getOn,getOff,acts,doActN,knock,options,speakTo,askWork,handOver,takeThing,stolen,sleep,landlady,full,lifeNote,peopleNote,get ROOM(){return ROOM},HOMEA,inRoom,inp,own,mineNow,officers,pursue,passTime,ADDR,PL,SHOPS,planFor,placeAll,townClock,setOut,PRAYS,indoor:()=>indF,riverStep,drive,VOX,ME,walkT:walk,jump,people:stepPeople,near:nearStreet,S,P:ME,W,U,FG,cam,scene,renderer,tick,draw,loop,sky,compMat,finMat,fogMat,FILM,NPC,HOUSES,gH,GO,goTo,setQ,pace,PACE,get px(){return[VW,VH,dyn,load,qName]},start(){started=true;$('intro')?.remove();document.body.classList.remove('pre')},DIV,THREE,B,floorAt,LAMPS,sizeAll,get fr(){return fr},get tri(){return renderer.info.render}};
   last=performance.now();if(!window.__hold)requestAnimationFrame(loop)}
  catch(e){console.error(e);$('go').textContent='This browser could not start the 3D view';const p=document.createElement('p');p.textContent=String(e.message||e).slice(0,160);$('intro').appendChild(p)}}
 document.body.classList.add('pre');

@@ -101,6 +101,7 @@ function breadStands(){
    B.box('iron',.41,1.052,0,.09,.006,.02,[.06,.06,.06]);
   });
   solidBox(x,z,h.yaw,.54,.24,y,y+1.05);
+  cafeShelf(h);
  }
 }
 function prepareCounters(){
@@ -159,7 +160,7 @@ function orderAt(c){
   const row=document.createElement('div');
   row.innerHTML=`<b lang="bs">${d.bs}</b><strong>${d.price} din</strong><small>${d.en} · +${Math.round(d.food*100)}%</small>`;
   $('foodChoices').append(row);
-  if(c.available?.(key)===false){row.append('Sold out');continue}
+  if(c.available?.(key)===false||key==='kafa'&&noCoffee(c)){row.append(key==='kafa'?'No coffee until the delivery':'Sold out');continue}
   const buy=pack=>{
    where();
    if(foodDistance(c)>4.5||!meals.order(YOU,c,key,pack))return;

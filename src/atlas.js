@@ -100,6 +100,19 @@ function initAtlas(){
  const playerTrust=p=>p===YOU?'':row('Introduced',p.met?'Yes':'No')+
    row('Recognises your face',p.met||p.faces?.[YOU.id]?'Yes':'No')+
    row('Attitude',WORLD.waryOf(p,YOU)?'Wary':(p.bonds?.you||0)<-.05?'Distrustful':(p.bonds?.you||0)>.1?'Friendly':'Neutral');
+ const doyText=d=>dateOf(d>365?d-365:d<1?d+365:d);
+ const hands=q=>q[2]?(q[3]!==undefined?'Bread starter, from '+link(q[2],homeName(q[2]))+', '+q[3]+' pair'+(q[3]===1?'':'s')+' of hands from the first jar.':text(q[1])+' '+link(q[2])):text(q[1]);
+ const looked=(title,L)=>section(title,items(L,q=>`<p class="found"><small class="muted">${text(q[0])}</small><br>${hands(q)}</p>`));
+ const bookOf=e=>detailList('Money out',e.sv?.book||[],b=>entry(text(b[2])+`<small class="muted">${text(b[1])} · ${doyText(Math.floor(b[0]/1440))}</small>`,b[3]?money(b[3]):'—'));
+ const meter=e=>{const P=ledger.power(e),l=ledger.lastRead(e),v=e.sv||{};return section('Electricity',
+  row('Meter no. '+P.no,Math.round(ledger.meter(e)).toLocaleString('en-GB')+' kWh')+row('Connected',P.wired)+
+  row('Last read',doyText(l.day))+(v.bill?row('Last bill',money(v.bill)+' for '+v.used+' kWh'):'')+row('Since then',money(ledger.due(e)))+
+  (v.owed?row('Unpaid slip',money(v.owed)):'')+(v.cut?row('Supply','Cut off'):'')+
+  (P.has.length?`<p class="found"><small class="muted">Plugged in</small><br>${text(capWord(P.has.map(k=>APPL[k][0]).join(', ')))}</p>`:''))};
+ const feet=p=>{const s=ledger.shoes(p),yr=Math.floor(s.year);return section('On their feet',row(capWord(s.en),text(s.bs)+', size '+s.size)+
+  row(s.madeBy?'Made by':'Made',s.madeBy?link(WORLD.get(s.madeBy).owner):text(s.maker))+row('Got them',s.got!=null?doyText(s.got):String(yr))+
+  row('Walked on these soles',Math.round(s.km)+' km')+row('Wear',s.wear>=1?'Worn through':pct(s.wear))+(s.mends?row('Resoled',s.mends===1?'Once':s.mends===2?'Twice':s.mends+' times'):'')+
+  (s.mend?row('At the cobbler until',doyText(s.mend)):'')+`<p class="quote">${text(s.side)}</p>`)};
  function person(p){
   const n=BYID[p.id],you=p===YOU,home=you?HOMEA.a?.hid:p.hid;
   const lastMeal=p.sv?.lastMeal;
@@ -131,7 +144,8 @@ function initAtlas(){
   const job=you&&p.sv.job;
   return columns(section('Profile',bio)+section('Meals',dining)+section('Goals',goals)+(job?section('Current job',row('From',link(job.by))+row('To',link(job.to))+row('Pay',money(job.pay))):'')+schedule,
    section('In their words',story)+section('Household',kin))+
-   columns(section('Temperament',traits)+section('Personal belongings',text((p.has||[]).join(', ')))+
+   columns(section('Temperament',traits)+section('Personal belongings',text((p.has||[]).join(', ')))+(p.job==='putn'||p.job===undefined&&p!==YOU?'':feet(p))+
+    ((h=>h?section('Their café',row('Goes to',link(h.shop))+row('Usually around',fmt(h.min))):'')(ledger.haunt(p)))+
     detailList('Bonds',bonds,([id,v])=>entry(link(id),v.toFixed(2))),
     objects('Businesses',recordsOf('shop',e=>e.owner===p.id))+
     objects('Owns',recordsOf('thing',e=>e.owner===p.id))+
@@ -150,19 +164,27 @@ function initAtlas(){
    (borrowed?row('On loan to',link(e.lent.to))+row('Due',time(e.lent.till)):'')+
    (e.taken?row('Taken by',link(e.taken.by))+row('Taken at',time(e.taken.t))+row('Known theft',e.taken.known?'Yes':'No'):'')
   ),section('Details',row('Bosnian',text(PRICE[e.type]?.[1]||e.type))+row('Value',money(e.price))+
-   (e.why?row('Context',text(e.why)):'')+(e.home?row('Usual spot',text(nearStreet(...e.home).s[0])):'')));
+   (e.why?row('Context',text(e.why)):'')+(e.home?row('Usual spot',text(nearStreet(...e.home).s[0])):''))+looked('If you looked closer',ledger.under(e)));
  }
  function nearby(at,exclude){
   return [...records.values()].filter(r=>r.at&&r.id!==exclude&&r.kind!=='event'&&r.kind!=='body')
    .map(r=>({r,d:dist(r.at,at)})).sort((a,b)=>a.d-b.d);
  }
+ const storeRoom=e=>{if(e.type!=='cafe')return'';const s=ledger.store(e),kg=g=>(g/1000).toFixed(1)+' kg';
+  return section('Store room',row('Green coffee, in the sack',kg(s.green))+row('Roasted, in the tin',kg(s.tin)+' · '+Math.floor(s.tin/CUP)+' cups')+
+   row('Cups today',s.cups||0)+(s.yest!==undefined?row('Cups yesterday',s.yest):'')+(s.roast?row('Last roasted',doyText(s.roast)):'')+row('Last sack',doyText(s.got))+
+   row('Next sack',s.order?'Ordered for '+doyText(s.order):'Not needed yet')+row('Comes from',link('razvitak')))};
+ const regularsOf=e=>{if(e.type!=='cafe')return'';const c=ledger.cup(e),L=Object.entries(ledger.regulars(e)).filter(([,g])=>g.n>2).sort((a,b)=>b[1].warm-a[1].warm);
+  return (c?section('On the counter',`<p class="quote">One cup of coffee, ${c.cold?'cold':'poured'}. ${c.late>0?'Usually here by now: ':'Waiting for '}${link(c.who)}.</p>`):'')+
+   detailList('Regulars',L,([id,g])=>entry(link(id)+`<small class="muted">around ${fmt(g.avg)}</small>`,g.warm>=.5?'Friend':g.warm>.3?'Warming to them':'Knows the order'))};
+ const benchOf=e=>{const L=e.type==='leather'?ledger.bench(e):[];return detailList('Shoes on the bench',L,b=>entry(link(b.p)+`<small class="muted">${text(SHOES[b.k][1])}</small>`,'Ready '+doyText(b.till)))};
  function places(r){
   const {e,id,kind}=r;
   if(kind==='home'){
    const shops=groups.shop.filter(s=>s.home===id);
    return columns(section('Address',row('Street',link('street/'+e.street,e.street))+row('Number',e.no)+
     (id===HOMEA.a?.hid?row('Your room','Rented here'):'')+
-    items(shops,s=>row('Business',link(s.id)))),people('Residents',recordsOf('person',p=>p.hid===id||(p===YOU&&HOMEA.a?.hid===id))));
+    items(shops,s=>row('Business',link(s.id)))),people('Residents',recordsOf('person',p=>p.hid===id||(p===YOU&&HOMEA.a?.hid===id))))+(ledger.people(id).length?columns(meter(e)+section('In the kitchen',row('Coffee in the tin',Math.round(ledger.tin(e))+' g')+(e.sv?.owes?row('Owes a cup of coffee to',link(e.sv.owes.by)):'')),bookOf(e))+looked('Where nobody looks',ledger.behind(e)):'');
   }
   if(kind==='shop'){
 
@@ -171,7 +193,7 @@ function initAtlas(){
    const stock=recordsOf('thing',t=>t.shop===id&&!t.held&&!t.taken&&t.owner===e.owner);
    return columns(section('Business',row('Proprietor',link(e.owner))+row('Address',r.home?link(r.home):link('street/'+r.sub,r.sub))+
     row('Doors',r.open?'Open':'Closed')+(r.helper?row('Helper',link(r.helper)):'')+
-    row('Goods on display',stock.length))+food,objects('Stock',stock));
+    row('Goods on display',stock.length))+food+storeRoom(e)+meter(e),regularsOf(e)+benchOf(e)+bookOf(e)+objects('Stock',stock));
   }
   if(e.line){
    const homes=recordsOf('home',h=>h.street===e.name);
@@ -219,7 +241,7 @@ function initAtlas(){
     section('Available now',items(sellers,s=>entry(link(s.id,s.name+' · '+s.sub),Math.round(dist(here(),s.at))+' m'))||'<p>No counter is serving this right now.</p>'));
   }
   else if(kind==='event')info=eventPage(e);
-  else if(kind==='body')info=objects('Public property',recordsOf('thing',q=>q.owner===id));
+  else if(kind==='body')info=(id==='struja'?section('Meters',row('Households connected',groups.home.filter(h=>ledger.people(h.id).length).length)+row('Unpaid slips',groups.home.filter(h=>h.e.sv?.slip).length)+row('Tariff',String(TARIFF).replace('.',',')+' din per kWh'))+people('Reads the meters',recordsOf('person',p=>p.job==='ink')):'')+objects('Public property',recordsOf('thing',q=>q.owner===id));
   else info=places(r);
   const street=at?nearStreet(at[0],at[2]).s[0]:null;
   const hero=`<div class="hero"><div><p class="kicker">${single[kind]}</p><h1>${text(name)}</h1>
@@ -315,6 +337,7 @@ function initAtlas(){
   filter.innerHTML='<option value="">All records</option>'+items(Object.keys(kinds),k=>
    `<option value="${k}">${kinds[k]} (${groups[k].length})</option>`);
   search.value='';query();
+  net?.destroy();
   net=atlasNetwork({records,groups,home:HOMEA.a.hid,now,w:WORLD,nearby,attr,text,single});
   dialog.showModal();show(YOU.id,false,true);
  }
@@ -339,6 +362,7 @@ function initAtlas(){
   if(b.hasAttribute('data-more')){limit+=70;renderList()}
  });
  dialog.onclose=()=>{
+  if(dialog.open)return; // reopened before this event arrived
   content.replaceChildren();list.replaceChildren();
   net.destroy();net=records=groups=results=history=null;
   $('menuB').focus({preventScroll:true});

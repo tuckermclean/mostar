@@ -16,7 +16,8 @@ arm=>{
     for(const p of seekers)for(const g of p.goals)if(g.k==='see')g.verb='worked';
     if(arm==='shops-control')brain.leads=()=>[];
   }
-  const cash=()=>w.all('person').reduce((s,p)=>s+p.purse,0),before=cash();
+  // Shops, bills and wages move money between people and institutions, never out of the world
+  const cash=()=>[...w.ents.values()].reduce((s,p)=>s+(p.purse||0),0),before=cash();
   const counters={},seen=new Set(),paid=new Set(),tipped=new Set(),onTrip=new Set(),departed=new Set();
   const stops={},visits=new Map(),days=[],events={},first={},earned={};
   // Keep enough evidence to inspect an individual's choices in the social run.
