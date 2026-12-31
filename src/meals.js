@@ -1,12 +1,4 @@
 /* Meals use game minutes, dinars and the existing world event log. */
-const dishes={
- somun:{bs:'Somun',en:'Flatbread',price:5,food:.22},
- sirnica:{bs:'Sirnica',en:'Cheese pie',price:15,food:.44},
- voce:{bs:'Hljeb i smokve',en:'Bread and figs',price:12,food:.35},
- kafa:{bs:'Kafa',en:'Bosnian coffee',price:6,food:.12,cup:true},
- baklava:{bs:'Baklava',en:'Walnut pastry',price:10,food:.20},
- cevap:{bs:'Ćevapi u somunu',en:'Grilled beef in flatbread with onion',price:28,food:.60}
-};
 function mealRules(w){
  function order(player,stall,key,pack){
   const d=dishes[key],vendor=w.get(stall.owner);
@@ -83,47 +75,35 @@ function mealRules(w){
 
 }
 const meals=mealRules(WORLD),counters=[];
-function breadStands(){
- for(const h of HOUSES){
-  if(h.shop?.type!=='cafe')continue;
-  const [x,z]=h.at(-h.w*.27,1.32),y=gH(x,z);
-  B.at(x,y,z,h.yaw,()=>{
-   const wood=[1,.78,.5];
-   for(const s of [-1,1]){
-    B.box('wood',s*.45,.4,0,.08,.82,.44,wood);
-    B.box('wood',0,.9,s*.225,1.08,.1,.04,wood);
-   }
-   B.box('wood',0,.82,0,1.08,.08,.48,wood);
-   B.box('cloth',-.1,.865,0,.84,.015,.42,[1,.93,.78]);
-   for(let i=0;i<3;i++)for(let j=0;j<3;j++)
-    B.lathe('cloth',-.37+i*.267,.87+j*.07,0,[[0,0],[.12,.01],[.128,.04],[.10,.07],[0,.08]],12,[.78,.41,.12]);
-   B.box('paint',.41,.955,0,.18,.19,.22,[.04,.26,.21]);
-   B.box('iron',.41,1.052,0,.09,.006,.02,[.06,.06,.06]);
-  });
-  solidBox(x,z,h.yaw,.54,.24,y,y+1.05);
-  cafeShelf(h);
- }
-}
+function cafeShelves(){for(const h of HOUSES)if(h.shop?.type==='cafe')cafeShelf(h)}
+// A counter is a trade with somebody behind it. Nobody there, nothing for sale.
 function prepareCounters(){
+ const counter=(o,e)=>{
+  const T=TRADES[e.type];
+  counters.push(Object.defineProperties({...o,owner:e.owner,shop:e.id,e,type:e.type,sells:Object.keys(T.serves),day:k=>T.serves[k].day||0},{
+   open:{get:o.isOpen},menu:{get(){return this.open?this.sells:[]}}}));
+ };
  for(const s of SHOPS){
-  const bread=s.e.type==='cafe';
-  if(!bread&&s.e.type!=='fruit')continue;
-  const [x,z]=s.h.at(bread?-s.h.w*.27:0,bread?1.32:1.25);
-  counters.push({x,z,y:s.h.fy,owner:s.e.owner,shop:s.e.id,n:s.who,
-    name:s.e.name,bread,get menu(){
-     return bread?['somun','sirnica',...(this.open?['kafa','baklava']:[])]:this.open?['voce']:[];
-    },get open(){return this.n.here?.k==='work'&&this.n.here.shop===s}});
+  if(!TRADES[s.e.type]?.serves)continue;
+  const cafe=s.e.type==='cafe',[x,z]=s.h.at(cafe?-s.h.w*.27:s.e.type==='pekara'?-s.h.w*.15:0,1.3);
+  counter({x,z,y:s.h.fy,n:s.who,name:s.e.type==='pekara'?'Bakery, '+s.e.name:s.e.name,isOpen:()=>s.who?.here?.k==='work'&&s.who.here.shop===s},s.e);
  }
- const n=NPC.find(n=>ent(n).job==='cevap');
- if(n)counters.push({x:PL.cook.x,z:PL.cook.z,y:gH(PL.cook.x,PL.cook.z),owner:n.id,n,
-  name:'Bridge lane grill',shop:'counter/grill',get open(){return n.here===PL.cook},get menu(){return this.open?['cevap']:[]}});
+ const e=WORLD.get('counter/grill'),n=e&&BYID[e.owner];
+ if(n)counter({x:PL.cook.x,z:PL.cook.z,y:gH(PL.cook.x,PL.cook.z),n,name:e.name,isOpen:()=>n.here===PL.cook},e);
 }
+// how long ago the last batch came out, if this trade bakes through its shift
+function sinceBaked(c){
+ const T=TRADES[c.type];if(!T.every)return 0;
+ const start=S.min<T.hours[1]+20?T.hours[0]:(prayers(S.doy).find(e=>e.k===T.before)?.pr||0)-170;
+ return Math.max(0,S.min-start)%T.every;
+}
+const heatOf=(key,min)=>{const K=kinds.get(Object.keys(dishes[key].uses)[0]);return K?.heat?heatWord(heatAt(K,min)):''};
 const foodDistance=c=>Math.hypot(ME.x-c.x,ME.z-c.z,ME.y-c.y);
 function nearestCounter(){
  let best,dist=Infinity;
  for(const c of counters){
   const d=foodDistance(c);
-  if(d<dist&&(c.bread||c.open)){best=c;dist=d}
+  if(d<dist&&c.open){best=c;dist=d}
  }
  return best;
 }
@@ -150,20 +130,20 @@ function choice(label,fn,disabled=false){
 }
 function orderAt(c){
  if(!c||!c.menu.length||foodDistance(c)>4.5)return;
- const basket=c.bread&&!c.open;
- if(!basket&&(ent(c.n).bonds?.you||0)<-.35){
+ if((ent(c.n).bonds?.you||0)<-.35){
   say(full(ent(c.n)),'Tebi ne prodajem.','I don’t sell to you.');return;
  }
- menuDialog(c.name,basket?'Self-service · Leave the money in the tin.':full(ent(c.n))+' · Prijatno!');
+ menuDialog(c.name,full(ent(c.n))+' · Prijatno!');
  for(const key of c.menu){
   const d=dishes[key];
-  const row=document.createElement('div');
-  row.innerHTML=`<b lang="bs">${d.bs}</b><strong>${d.price} din</strong><small>${d.en} · +${Math.round(d.food*100)}%</small>`;
+  const row=document.createElement('div'),heat=heatOf(key,sinceBaked(c));
+  row.innerHTML=`<b lang="bs">${d.bs}</b><strong>${d.price} din</strong><small>${d.en}${heat==='hot'?', hot from the oven':heat?', '+heat:''} · +${Math.round(d.food*100)}%</small>`;
   $('foodChoices').append(row);
-  if(c.available?.(key)===false||key==='kafa'&&noCoffee(c)){row.append(key==='kafa'?'No coffee until the delivery':'Sold out');continue}
+  if(c.available?.(key)===false||!ledger.canServe(c.e,key)){row.append('All gone');continue}
   const buy=pack=>{
    where();
    if(foodDistance(c)>4.5||!meals.order(YOU,c,key,pack))return;
+   if(pack)YOU.sv.packAt=WORLD.now-sinceBaked(c);
    $('foodMenu').close();coin();saveWorld();
    cap(pack?d.bs+' packed. Talk to someone to share it, or use the clock to eat.':d.bs+' · '+hunger()+' · '+YOU.purse+' din',5);
   };
@@ -174,8 +154,9 @@ function orderAt(c){
 }
 function eatPacked(){
  where();
+ const heat=YOU.sv.pack&&heatOf(YOU.sv.pack,WORLD.now-(YOU.sv.packAt??WORLD.now-600));
  if(!meals.eatPack(YOU)){cap('Already full. Keep it for later.');return}
- saveWorld();cap('Prijatno! · '+hunger());
+ saveWorld();cap((heat==='cold'?'It’s gone cold. · ':heat?'Still '+heat+'. · ':'Prijatno! · ')+hunger());
 }
 function foodNote(){
  const c=nearestCounter();
@@ -253,7 +234,7 @@ function tableCompany(){
  for(const [tb,group] of seated){
   if(group.length<2)continue;
   const {x,z}=group[0];
-  const c=counters.find(c=>c.bread&&c.open&&Math.hypot(c.x-x,c.z-z)<17);
+  const c=counters.find(c=>c.open&&c.sells.includes('baklava')&&Math.hypot(c.x-x,c.z-z)<17);
   if(!c)continue;
   if(!ready){where();ready=true}
   for(const n of group){

@@ -5,7 +5,7 @@
   "scripts": {
     "build": "sh build.sh",
     "site": "npm run build && node tools/site.mjs",
-    "test": "node tests/world.test.mjs && node --test tests/pursuit.test.mjs tests/recognition.test.mjs tests/meals.test.mjs tests/ledger.test.mjs experiments/lane/model.test.mjs"
+    "test": "node tests/world.test.mjs && node --test tests/pursuit.test.mjs tests/recognition.test.mjs tests/meals.test.mjs tests/ledger.test.mjs tests/kinds.test.mjs experiments/lane/model.test.mjs"
   },
   "dependencies": {
     "meshoptimizer": "^1.3.0",
